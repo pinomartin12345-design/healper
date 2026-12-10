@@ -6,7 +6,7 @@ import os,sys,shutil
 H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(H)
 rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
 sh=rd('shell.html');css=rd('app.css')
-common=['catalog.js','app.js','features.js','design.js','crypto.js']
+common=['catalog.js','app.js','features.js','design.js','qol.js','crypto.js']
 def bundle(parts):return sh.replace('/*CSS*/',css).replace('/*JS*/','\n'.join(rd(p) for p in parts))
 cid=rd('client_id.txt').strip() if os.path.exists(os.path.join(H,'client_id.txt')) else ''
 head=f"""<link rel="manifest" href="manifest.webmanifest">
@@ -17,7 +17,12 @@ head=f"""<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Healper">
 <script>window.HEALPER_CLIENT_ID={cid!r};</script>
 """
-web=bundle(common+['drive.js','webboot.js','boot.js']).replace('</title>','</title>\n'+head,1)
+import hashlib,json,re
+core=bundle(common+['drive.js','webboot.js','boot.js'])
+ver=re.search(r"APP_VERSION='([^']+)'",rd('qol.js')).group(1)
+bid=hashlib.sha1((core+cid).encode()).hexdigest()[:12]
+web=core.replace('</title>','</title>\n'+head.replace('</script>',f'window.HEALPER_BUILD={bid!r};</script>',1),1)
+json.dump({'v':ver,'build':bid},open(os.path.join(R,'version.json'),'w'))
 open(os.path.join(R,'index.html'),'w',encoding='utf-8').write(web)
 for f in ('manifest.webmanifest','sw.js'):shutil.copy(os.path.join(H,f),os.path.join(R,f))
 print('web',len(web))

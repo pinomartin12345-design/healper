@@ -10,9 +10,10 @@ La app publicada es un único `index.html` armado con estas piezas:
 | `app.js` | pantallas, ficha, sesiones, rutina, objetivos, bibliografía, respaldo |
 | `features.js` | exportar a Word, reevaluación, evolución, ficha en blanco |
 | `design.js` | piezas visuales: silueta, ilustraciones por zona, línea del tratamiento |
+| `qol.js` | versión y novedades, aviso de actualización, «atrás», menú contextual, deshacer, gestos, atajos y buscador rápido |
 | `crypto.js` | cifrado AES-GCM con clave derivada de la contraseña |
 | `drive.js` | sincronización cifrada con Google Drive (versión publicada) |
 | `cloud.js` | nube de Claude (versión que vive dentro de Claude) |
 | `webboot.js`, `boot.js` | arranque, descargas, instalación y uso sin internet |
 
-Para publicar cambios: `python3 build.py` y subir `index.html` (y `sw.js` si cambió).
+Para publicar cambios: subir el número en `APP_VERSION` y agregar la entrada en `CHANGELOG` (los dos en `qol.js`), correr `python3 build.py` y subir `index.html`, `version.json` y `sw.js` si cambió.

@@ -50,13 +50,13 @@ function pBandHTML(p){const zones=painZones(p),pct=fichaPct(p);
   const pain=zones.length?'Duele: '+[`<b>${esc(zones.join(', '))}</b>`,tipo,irr].filter(Boolean).join(' · '):(tipo||irr)?'Dolor '+[tipo,irr].filter(Boolean).join(' · '):'';
   return `<section class="pband" aria-label="Paciente">${regionArt(p)}
     <div class="pb-fig">${silhouette(p,84)}</div>
-    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
+    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.alta?`<span class="ptag altag">De alta · ${fmtD(p.alta)}</span>`:''}${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
       ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
     <div class="pb-stats">${painTrend(p)}<div class="stat" style="display:flex;align-items:center;gap:10px">${arcSmall(pct)}<div><b style="font-size:16px">${pct} %</b><small>de la ficha</small></div></div>
       <div class="pb-act"><button class="btn pri small" data-a="quickS">+ Sesión</button><button class="btn small" data-a="expOpen">Exportar</button></div></div></div></section>`}
 
 /* --- barra lateral: recientes --- */
-function recentsHTML(){const list=[...DATA.patients].sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
+function recentsHTML(){const list=[...DATA.patients].filter(p=>!p.alta).sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
   const L=2*Math.PI*19;
   return '<span class="rl">Recientes</span>'+list.map(p=>{const on=S.view==='patient'&&S.pid===p.id,pct=fichaPct(p),ini=(pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/).filter(Boolean)[0]||'?').slice(0,3).toUpperCase();
     return `<button class="av${on?' on':''}" data-a="openP" data-id="${esc(p.id)}" title="${esc(pcode(p))}" aria-label="Abrir ${esc(pcode(p))}"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#1b3034" stroke-width="3"/><circle cx="23" cy="23" r="19" fill="none" stroke="${on?'#2dd4bf':'#4f7a80'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(L*pct/100).toFixed(1)} 200" transform="rotate(-90 23 23)"/></svg><span>${esc(ini)}</span></button>`}).join('')}
@@ -69,7 +69,7 @@ function sideHTML(p){const last=[...p.ses].sort(bySesDate).pop(),nr=nextReeval(p
   const goal=(()=>{for(const o of p.objs){const s=o.spec.find(x=>x.status==='prog')||o.spec.find(x=>x.status==='pend');if(s)return s.text;if(o.status!=='ok')return o.text}return null})();
   const rems=[];
   if(last&&last.plan)rems.push(`<div class="rem">${icon('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>','#f5c76b')}<div><b>Para hoy</b><span>${esc(last.plan)}</span></div></div>`);
-  if(nr){const late=nr<today();rems.push(`<div class="rem">${icon('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>','#f5c76b')}<div><b>${late?'Reevaluación pendiente':'Próxima reevaluación'}</b><span>${late?'Sugerida desde el ':'Sugerida para el '}${fmtD(nr)}</span></div></div>`)}
+  if(nr&&!p.alta){const late=nr<today();rems.push(`<div class="rem">${icon('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>','#f5c76b')}<div><b>${late?'Reevaluación pendiente':'Próxima reevaluación'}</b><span>${late?'Sugerida desde el ':'Sugerida para el '}${fmtD(nr)}</span></div></div>`)}
   if(goal)rems.push(`<div class="rem">${icon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>','#2dd4bf')}<div><b>Objetivo en curso</b><span>${esc(goal)}</span></div></div>`);
   const ms=evoMeasures(p).filter(x=>x.pts.length>1&&!x.small).slice(0,5);
   const spark=x=>{const v=x.pts.slice(-6).map(q=>q.v),lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;return `<svg width="58" height="20" viewBox="0 0 58 20" aria-hidden="true"><polyline points="${v.map((y,i)=>`${(2+i*54/Math.max(1,v.length-1)).toFixed(1)},${(18-16*(y-lo)/r).toFixed(1)}`).join(' ')}" fill="none" stroke="${evoCol(evoStats(x).better)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`};

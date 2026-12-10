@@ -5,14 +5,14 @@
 const GCLIENT=window.HEALPER_CLIENT_ID||'';
 const DSCOPE='https://www.googleapis.com/auth/drive.appdata';
 const DAPI='https://www.googleapis.com/drive/v3/files',UAPI='https://www.googleapis.com/upload/drive/v3/files';
-const V={on:false,key:null,salt:null,iter:310000,meta:null,ready:false,tok:null,texp:0,linked:false,remoteU:{},fid:{},fprops:{},
+const V={on:false,key:null,salt:null,iter:310000,meta:null,ready:false,tok:null,texp:0,linked:false,remoteU:{},fid:{},fprops:{},base:{},
   upq:[],localEnc:null,last:0,mismatch:false,syncing:false,again:false,pending:false,autoT:null,err:''};
 let TC=null,tokWait=null,gisP=null;
 
 /* --- estado guardado en el dispositivo --- */
 async function kvGet(k){try{return await req('kv','readonly',s=>s.get(k))}catch(e){return null}}
 async function kvPut(k,v){try{await req('kv','readwrite',s=>s.put(v,k))}catch(e){}}
-const saveGState=()=>kvPut('gstate',{fid:V.fid,ru:V.remoteU,fp:V.fprops,last:V.last,meta:V.meta});
+const saveGState=()=>kvPut('gstate',{fid:V.fid,ru:V.remoteU,fp:V.fprops,last:V.last,meta:V.meta,base:V.base});
 const saveTok=()=>kvPut('gtok',V.tok?{t:V.tok,exp:V.texp}:null);
 const tokOk=()=>!!V.tok&&Date.now()<V.texp;
 
@@ -69,6 +69,18 @@ function pushSettings(){updSync();autoSync()}
 function pushAll(){updSync();autoSync()}
 function autoSync(){clearTimeout(V.autoT);if(V.on&&V.key&&tokOk()&&navigator.onLine)V.autoT=setTimeout(()=>syncNow(false),2500);updSync()}
 
+/* --- fusión: si un paciente cambió acá y en otro dispositivo desde la última sincronización,
+   se combinan sus listas (sesiones, ejercicios, objetivos, bibliografía, mediciones) en vez de pisar una con la otra --- */
+const isEmptyV=v=>v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+function unionBy(a,b,key){const out=(a||[]).slice(),seen=new Set(out.map(key));for(const x of b||[]){const k=key(x);if(!seen.has(k)){out.push(x);seen.add(k)}}return out}
+function mergePatient(r,l){const m=JSON.parse(JSON.stringify(r)),idk=x=>x&&x.id?x.id:JSON.stringify(x);
+  for(const k of ['ses','rut','bib'])m[k]=unionBy(m[k],l[k],idk);
+  m.tests=unionBy(m.tests,l.tests,x=>x.id||[x.k,x.ses,x.date,x.ts].join('|'));
+  m.objs=unionBy(m.objs,l.objs,idk).map(o=>{const lo=(l.objs||[]).find(x=>x.id===o.id);return lo?Object.assign(o,{spec:unionBy(o.spec,lo.spec,idk)}):o});
+  m.pops=[...new Set([...(m.pops||[]),...(l.pops||[])])];m.f=m.f||{};for(const [k,v] of Object.entries(l.f||{}))if(isEmptyV(m.f[k])&&!isEmptyV(v))m.f[k]=v;
+  if(!m.rutInd&&l.rutInd)m.rutInd=l.rutInd;return m}
+const localChanged=(name,lu)=>V.base[name]!=null&&lu>V.base[name];
+
 /* --- sincronizar: baja lo nuevo de Drive, sube lo nuevo de acá --- */
 async function syncNow(fromUser){
   if(!V.on||!V.key){if(fromUser){S.prev=S.view;go('backup')}return}
@@ -80,15 +92,18 @@ async function syncNow(fromUser){
     try{const ok=await decJSON(V.key,V.meta.check);V.mismatch=ok.ok!=='fichas-kine'}catch(e){V.mismatch=true}
     if(V.mismatch){V.err='Tu Drive tiene fichas con otra contraseña';setStatus(V.err,true);return}
     let changed=false;
+    for(const p of DATA.patients){const n='p_'+p.id;if(V.base[n]==null&&V.remoteU[n]!=null&&V.remoteU[n]===p.updated)V.base[n]=p.updated}
     for(const name of Object.keys(V.fid)){
       if(name.startsWith('p_')){const id=name.slice(2),ru=V.remoteU[name],loc=DATA.patients.find(p=>p.id===id),lu=loc?loc.updated:(DATA.del[id]||0);if(ru<=lu)continue;
-        const x=JSON.parse(await dText(V.fid[name]));
-        if(x.del){if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;changed=true;continue}
-        try{const np=migrate(await decJSON(V.key,x));np.updated=ru;const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];changed=true}catch(e){}}
+        const x=JSON.parse(await dText(V.fid[name])),both=loc&&localChanged(name,lu);
+        if(x.del){if(both){V.base[name]=ru;loc.updated=Date.now();changed=true;continue}
+          if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;V.base[name]=ru;changed=true;continue}
+        try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=mergePatient(np,loc);np.updated=Date.now()}
+          const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];V.base[name]=ru;changed=true}catch(e){}}
       else if(name==='s'&&V.remoteU.s>(DATA.su||0)){try{const st=await decJSON(V.key,JSON.parse(await dText(V.fid.s)));DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
     if(changed){await writeNow();refreshAfterRemote()}
-    for(const p of DATA.patients){const n='p_'+p.id,u=p.updated||0;if((V.remoteU[n]||0)<u){const e=await encJSON(V.key,p);await dPut(n,JSON.stringify(e),{u:String(u)},'application/json');V.remoteU[n]=u}}
-    for(const [id,u] of Object.entries(DATA.del)){const n='p_'+id;if((V.remoteU[n]||0)<u){await dPut(n,'{"del":true}',{u:String(u)},'application/json');V.remoteU[n]=u}}
+    for(const p of DATA.patients){const n='p_'+p.id,u=p.updated||0;if((V.remoteU[n]||0)<u){const e=await encJSON(V.key,p);await dPut(n,JSON.stringify(e),{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}
+    for(const [id,u] of Object.entries(DATA.del)){const n='p_'+id;if((V.remoteU[n]||0)<u){await dPut(n,'{"del":true}',{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}
     if((DATA.su||0)>(V.remoteU.s||0)){const e=await encJSON(V.key,{qtext:DATA.qtext,qfiles:DATA.qfiles});await dPut('s',JSON.stringify(e),{u:String(DATA.su)},'application/json');V.remoteU.s=DATA.su}
     const need=new Set(allFileIds());
     for(const id of need)if(!V.fid['f_'+id]&&!V.upq.includes(id)&&await getLocal(id))V.upq.push(id);
@@ -137,7 +152,7 @@ async function vaultLock(){await writeNow();try{V.localEnc=await req('kv','reado
 async function vaultReset(){
   if(tokOk()){try{await dList();for(const n of Object.keys(V.fid))await dDel(n)}catch(e){}}
   try{await req('kv','readwrite',s=>{s.delete('data');s.delete('vkey');s.delete('gstate');return s.delete('upq')});await req('files','readwrite',s=>s.clear())}catch(e){}
-  Object.assign(V,{on:false,key:null,salt:null,meta:null,localEnc:null,mismatch:false,upq:[],remoteU:{},fid:{},fprops:{},last:0,err:''});
+  Object.assign(V,{on:false,key:null,salt:null,meta:null,localEnc:null,mismatch:false,upq:[],remoteU:{},fid:{},fprops:{},base:{},last:0,err:''});
   DATA={v:2,patients:[],qtext:{},qfiles:{},del:{},su:0};S.view='home';closeSheet();render();toast('Listo: empezás de cero')}
 
 /* --- pantallas --- */
@@ -179,7 +194,7 @@ function cloudLine(){if(!V.on)return 'Guardado solo en este dispositivo';const n
 
 /* --- arranque --- */
 async function cloudConnect(){
-  const st=await kvGet('gstate');if(st){V.fid=st.fid||{};V.remoteU=st.ru||{};V.fprops=st.fp||{};V.last=st.last||0;if(st.meta)V.meta=st.meta}
+  const st=await kvGet('gstate');if(st){V.fid=st.fid||{};V.remoteU=st.ru||{};V.fprops=st.fp||{};V.last=st.last||0;V.base=st.base||{};if(st.meta)V.meta=st.meta}
   const tk=await kvGet('gtok');if(tk&&tk.t&&tk.exp>Date.now()){V.tok=tk.t;V.texp=tk.exp}
   V.linked=!!(await kvGet('glinked'));
   if(!$('#syncBtn')){$('#status').insertAdjacentHTML('afterend',`<button id="syncBtn" class="hb syncb" data-a="syncNow">${SYNC_IC}<span class="stx">Sincronizar</span><span class="bdg" hidden></span></button>`)}

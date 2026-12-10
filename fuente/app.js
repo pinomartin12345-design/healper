@@ -51,13 +51,15 @@ const bySesDate=(a,b)=>a.date.localeCompare(b.date);
 function fileIds(p){const ids=p.bib.map(b=>b.fileId).filter(Boolean);(p.f.est||[]).forEach(s=>(s.imgs||[]).forEach(i=>ids.push(i.id)));return ids}
 
 /* ================= INTERFAZ GENERAL ================= */
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
-function openSheet(html,wide){$('#sheetBody').innerHTML=html;$('.sheet-card').classList.toggle('wide',!!wide);$('#sheet').hidden=false;document.body.classList.add('lock');$('.sheet-card').scrollTop=0}
-function closeSheet(){const wasTest=!!(qDraft||tDraft);$('#sheet').hidden=true;document.body.classList.remove('lock');draft=null;stopTimer(true);qDraft=null;tDraft=null;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('act');el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+function openSheet(html,wide){const was=$('#sheet').hidden;$('#sheetBody').innerHTML=html;$('.sheet-card').classList.toggle('wide',!!wide);$('#sheet').hidden=false;document.body.classList.add('lock');$('.sheet-card').scrollTop=0;if(was&&typeof navSheetOpened==='function')navSheetOpened()}
+function closeSheet(force){if(!force&&typeof sesDirtyGuard==='function'&&sesDirtyGuard())return;closeSheetNow()}
+function closeSheetNow(keepNav){const wasTest=!!(qDraft||tDraft);$('#sheet').hidden=true;$('.sheet-card').style.transform='';document.body.classList.remove('lock');draft=null;stopTimer(true);qDraft=null;tDraft=null;
+  if(!keepNav&&typeof navSheetClosed==='function')navSheetClosed();
   if(S.reeval){if(wasTest){reevalSheet();return}S.reeval=null;if(S.view==='patient')rerender()}}
 function armed(b,label){if(b.dataset.armed)return true;b.dataset.armed='1';b.textContent=label||'¿Seguro? Tocá de nuevo';return false}
 function grow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,640)+'px'}
-function go(view,pid,tab){S.view=view;if(pid!==undefined)S.pid=pid;if(tab)S.tab=tab;render();window.scrollTo(0,0)}
+function go(view,pid,tab,noHist){const from=S.view;S.view=view;if(pid!==undefined)S.pid=pid;if(tab)S.tab=tab;render();window.scrollTo(0,0);if(!noHist&&typeof navView==='function')navView(from,view)}
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
 
 const TABS=[['ficha','Ficha'],['sesiones','Sesiones'],['evolucion','Evolución'],['rutina','Rutina'],['objetivos','Objetivos'],['biblio','Bibliografía']];
@@ -75,26 +77,27 @@ function render(){const v=$('#view'),p=P(),th=$('#tabsHost'),bh=$('#bandHost'),s
     if(S.tab==='evolucion')drawEvo(p);
     if(S.tab==='ficha'){hydrateThumbs();const nav=document.querySelector('.syschips'),c=nav&&nav.querySelector('[aria-pressed=true]');if(c)nav.scrollLeft=c.offsetLeft-nav.clientWidth/2+c.clientWidth/2}
     v.querySelectorAll('textarea').forEach(grow)}
-  else{S.view='home';render()}}
+  else{S.view='home';render()}
+  if(typeof afterRender==='function')afterRender()}
 
 /* ================= INICIO ================= */
 function lastSes(p){return [...p.ses].sort(bySesDate).pop()}
-function homeHTML(){const q=S.q.trim().toLowerCase();
-  const list=DATA.patients.filter(p=>!q||[p.f.code,p.f.dx,p.f.motivo,...p.pops.map(k=>POPL[k])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
-  const ban=cloudBannerHTML();
+function homeHTML(){const q=S.q.trim().toLowerCase(),nAlta=DATA.patients.filter(p=>p.alta).length,hf=nAlta?(S.homeF||'act'):'act';
+  const list=DATA.patients.filter(p=>q?true:hf==='alta'?!!p.alta:!p.alta).filter(p=>!q||[p.f.code,p.f.dx,p.f.motivo,...p.pops.map(k=>POPL[k])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+  const ban=cloudBannerHTML()+(typeof backupBannerHTML==='function'?backupBannerHTML():'');
   if(!DATA.patients.length)return `<div class="wrap">${ban}<div class="empty"><div class="emark" aria-hidden="true">＋</div><h2>Todavía no cargaste pacientes</h2>
     <p>Creá una ficha con un código o iniciales y elegí la población. La ficha se arma sola con lo que corresponde a cada una.</p>
-    <p class="muted small">Los datos quedan solo en este dispositivo. Para tenerlos también en el celular, activá la nube cifrada desde el candado de la barra lateral.</p>
+    <p class="muted small">${V.on?'Tus fichas se guardan cifradas en este dispositivo y se sincronizan con tu nube.':'Por ahora los datos quedan solo en este dispositivo. Para tenerlos también en el celular, conectá la sincronización desde Datos y seguridad.'}</p>
     <button class="btn pri" data-a="newP">Crear primera ficha</button><button class="btn" data-a="demo">Ver un paciente de ejemplo</button><button class="btn" data-a="blank">Ficha en blanco</button></div></div>`;
-  return `<div class="wrap">${ban}<div class="hhead"><h2>Mis pacientes</h2><span class="muted" style="margin-bottom:4px">${DATA.patients.length} en total</span></div>
+  return `<div class="wrap">${ban}<div class="hhead"><h2>Mis pacientes</h2><span class="muted" style="margin-bottom:4px">${DATA.patients.length-nAlta} ${DATA.patients.length-nAlta===1?'activo':'activos'}${nAlta?` · ${nAlta} de alta`:''}</span>${nAlta?`<div class="seg hf"><button data-a="homeF" data-f="act" aria-pressed="${hf==='act'}">Activos</button><button data-a="homeF" data-f="alta" aria-pressed="${hf==='alta'}">De alta</button></div>`:''}</div>
   <div class="homebar"><input id="q" type="search" placeholder="Buscar por código, diagnóstico, población…" value="${esc(S.q)}" aria-label="Buscar paciente"><button class="btn pri" data-a="newP">+ Nuevo paciente</button><button class="btn" data-a="blank">Ficha en blanco</button></div>
   ${list.length?`<div class="pgrid">${list.map(p=>{const l=lastSes(p);return `<button class="pcard" data-a="openP" data-id="${esc(p.id)}">
     <span class="mini">${silhouette(p,46)}</span><span class="pi">
-    <span class="pc-top"><b>${esc(pcode(p))}</b>${p.f.fnac||p.f.edad?`<span class="muted small">${esc(p.f.fnac?ageFrom(p.f.fnac):p.f.edad+' años')}</span>`:''}</span>
+    <span class="pc-top"><b>${esc(pcode(p))}</b>${p.alta?'<span class="ptag altag">De alta</span>':''}${p.f.fnac||p.f.edad?`<span class="muted small">${esc(p.f.fnac?ageFrom(p.f.fnac):p.f.edad+' años')}</span>`:''}</span>
     ${p.pops.length?`<span class="ptags">${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}</span>`:''}
     <span class="small" style="color:var(--ink2)">${esc(p.f.dx||p.f.motivo||'Sin diagnóstico cargado')}</span>
     <span class="muted small">${p.ses.length} ${p.ses.length===1?'sesión':'sesiones'}${l?` · última ${fmtD(l.date)}${l.evaPre!=null?` · EVA ${l.evaPre}${l.evaPost!=null?' → '+l.evaPost:''}`:''}`:''}</span></span></button>`}).join('')}</div>`
-  :`<p class="muted pad">Sin resultados para “${esc(S.q)}”.</p>`}</div>`}
+  :`<p class="muted pad">${q?`Sin resultados para “${esc(S.q)}”.`:hf==='alta'?'No hay pacientes dados de alta.':'No hay pacientes activos. Los dados de alta están en «De alta».'}</p>`}</div>`}
 
 /* ================= FICHA ================= */
 const secVis=(p,sec)=>!sec.pops||has(p,...sec.pops);
@@ -284,12 +287,13 @@ function sesSheet(p,s){draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),date:toda
   <div class="f"><button type="button" class="chip rvchip" data-a="sesRe" aria-pressed="${!!draft.reeval}">Es una reevaluación</button>${s&&s.reeval?' <button type="button" class="btn ghost small" data-a="openRe">Abrir mediciones</button>':''}</div>
   <div class="dials">${dialHTML('evaPre','EVA antes',draft.evaPre)}${deltaHTML(draft.evaPre,draft.evaPost)}${dialHTML('evaPost','EVA después',draft.evaPost)}</div>
   ${(()=>{const prev=[...p.ses].filter(x=>x.id!==draft.id&&x.date<=draft.date).sort(bySesDate).pop();return prev&&prev.plan?`<div class="today">${icon('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>','#f5c76b',16)}Para hoy (de la sesión del ${fmtD(prev.date)}): ${esc(prev.plan)}</div>`:''})()}
+  ${(()=>{if(s)return '';const prev=[...p.ses].sort(bySesDate).pop();return prev&&((prev.hechos||[]).length||(prev.extra||[]).length)?`<button type="button" class="btn ghost small rep" data-a="sesRepeat">↻ Repetir los ejercicios de la sesión del ${fmtD(prev.date)}</button>`:''})()}
   <div class="f"><span>Ejercicios realizados${p.rut.length?' <small class="muted">(tocá para desmarcar; el detalle es opcional)</small>':''}</span><div id="sEx">${sesExHTML(p)}</div></div>
   <div class="f"><span>Etiquetas rápidas</span><div class="chips" id="sTags">${TAGS.concat(used).map(t=>`<button type="button" class="chip${tagCls(t)}" aria-pressed="${draft.tags.includes(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="inline"><input id="sNewTag" placeholder="Otra etiqueta…" aria-label="Nueva etiqueta"><button type="button" class="btn" data-a="addTag">Añadir</button></div></div>
   <label class="f"><span>Nota de la sesión</span><textarea id="sNota" rows="4" placeholder="Qué hicieron, cómo respondió, qué te contó…">${esc(draft.nota)}</textarea><small class="muted">En el celular podés dictar con el micrófono del teclado.</small></label>
   <label class="f"><span>Para la próxima</span><input id="sPlan" value="${esc(draft.plan)}" placeholder="Ej.: subir sentadilla a 3×12"></label>
-  <div class="actions"><span class="hints"><span><kbd>0</kbd>–<kbd>9</kbd> EVA antes y después</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> guardar</span></span>${s?`<button class="btn danger" data-a="delS">Borrar</button>`:''}<button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveS">Guardar</button></div>`,1)}
+  <div class="actions"><span class="hints"><span><kbd>0</kbd>–<kbd>9</kbd> EVA antes y después</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> guardar</span></span>${s?`<button class="btn danger" data-a="delS">Borrar</button>`:''}<button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveS">Guardar</button></div>`,1);if(typeof sesMarkClean==='function')sesMarkClean()}
 function drawEva(p){const s=$('#evaSvg');if(!s)return;const pts=[...p.ses].sort(bySesDate);
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const L=30,R=14,T=12,B=26,n=pts.length;
     const x=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),y=v=>T+(10-v)*(H-T-B)/10;
@@ -345,7 +349,7 @@ function oSheet(o,par){openSheet(`<h2>${par?'Objetivo específico':'Objetivo gen
 const httpsOk=u=>/^https:\/\//i.test(u||'');
 function normUrl(u){u=(u||'').trim().replace(/^doi:\s*/i,'');if(/^10\.\d{4,}\//.test(u))return 'https://doi.org/'+u;if(/^www\./i.test(u))return 'https://'+u;return u}
 function bibHTML(p){return `<button class="btn pri big" data-a="newB">+ Agregar referencia</button>
-  ${p.bib.length?`<ul class="blist">${p.bib.map(b=>`<li class="card"><p class="cita">${esc(b.cita)}</p>${b.nota?`<p class="muted small" style="margin:0">${esc(b.nota)}</p>`:''}
+  ${p.bib.length?`<ul class="blist">${p.bib.map(b=>`<li class="card" data-ctx="bib" data-id="${esc(b.id)}"><p class="cita">${esc(b.cita)}</p>${b.nota?`<p class="muted small" style="margin:0">${esc(b.nota)}</p>`:''}
     <div class="b-act">${httpsOk(b.url)?`<a class="btn small" href="${esc(b.url)}" target="_blank" rel="noopener">Abrir link</a>`:b.url?`<span class="muted small">${esc(b.url)}</span>`:''}
     ${b.fileId?`<button class="btn small" data-a="pdfB" data-id="${esc(b.id)}">PDF: ${esc(b.fileName)}</button>`:''}<button class="btn ghost small" data-a="editB" data-id="${esc(b.id)}">Editar</button></div></li>`).join('')}</ul>`
   :`<p class="muted pad">Guardá las referencias del caso: la cita, el link o DOI y, si querés, el PDF.</p>`}`}
@@ -359,11 +363,11 @@ function bSheet(b){const isNew=!b;b=b||{id:uid(),cita:'',url:'',nota:'',fileId:n
 
 /* ================= RESPALDO ================= */
 function backupHTML(){const nS=DATA.patients.reduce((a,p)=>a+p.ses.length,0),nP=DATA.patients.length;
-  return `<div class="wrap">${cloudCardHTML()}${typeof installCardHTML==='function'?installCardHTML():''}<section class="card"><h3>${V.on?'En este dispositivo':'Dónde están tus datos'}</h3>
+  return `<div class="wrap">${cloudCardHTML()}${typeof installCardHTML==='function'?installCardHTML():''}${typeof novedadesCardHTML==='function'?novedadesCardHTML():''}<section class="card"><h3>${V.on?'En este dispositivo':'Dónde están tus datos'}</h3>
   <p>${nP} ${nP===1?'paciente':'pacientes'}, ${nS} ${nS===1?'sesión':'sesiones'}. ${V.on?'Hay una copia cifrada en este dispositivo para usar la app sin internet.':'Por ahora todo se guarda solo en el navegador de <b>este dispositivo</b>.'}</p>
   ${V.on?'':'<p>Para pasar los datos entre el celular y la compu sin la nube, descargá un respaldo en uno e importalo en el otro.</p>'}
   ${idb?'':'<p class="warn">Este navegador no deja guardar datos acá: lo que cargues se pierde al cerrar. Descargá un respaldo antes de salir.</p>'}</section>
-  <section class="card"><h3>Descargar respaldo</h3><p class="muted">Un archivo .json con todas las fichas, las imágenes de estudios y los PDF. El archivo no va cifrado: guardalo en un lugar seguro. Es tu salida si alguna vez olvidás la contraseña.</p>
+  <section class="card"><h3>Descargar respaldo</h3><p class="muted">Un archivo .json con todas las fichas, las imágenes de estudios y los PDF. El archivo no va cifrado: guardalo en un lugar seguro. Es tu salida si alguna vez olvidás la contraseña.</p>${typeof lastBackupTxt==='function'?`<p class="small muted">${lastBackupTxt()}</p>`:''}
   <button class="btn pri" data-a="exp"${dl?'':' disabled'}>Descargar respaldo</button>${dl?'':'<p class="muted small">La descarga no está disponible en esta vista. Abrí la app desde claude.ai en el navegador.</p>'}</section>
   <section class="card"><h3>Importar respaldo</h3><p class="muted">Reemplaza los datos de este dispositivo por los del archivo.</p>
   <label class="btn file">Elegir archivo .json<input type="file" id="impFile" accept=".json,application/json" hidden></label></section></div>`}
@@ -419,7 +423,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   }
   const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,par=b.dataset.par;
   switch(a){
-  case 'back':if(S.view==='backup'&&S.prev==='patient'&&P())go('patient');else go('home');break;
+  case 'back':if(typeof navBack==='function'&&navBack())break;if(S.view==='backup'&&S.prev==='patient'&&P())go('patient');else go('home');break;
   case 'backup':if(S.view!=='backup')S.prev=S.view;go('backup');break;
   case 'close':closeSheet();break;
   case 'home':if(!$('#sheet').hidden)closeSheet();S.q='';go('home');break;
@@ -430,6 +434,17 @@ document.addEventListener('click',async e=>{const t=e.target;
     catch(err){if(!err||err.code!=='declined')toast(err&&err.message==='docx'?'No se pudo cargar el generador de Word. Revisá la conexión.':'No se pudo descargar');b.disabled=false;b.textContent='Descargar Word'}break}
   case 'vaultLock':await vaultLock();break;
   case 'syncNow':if(typeof syncNow==='function')syncNow(true);break;
+  case 'novedades':novedadesSheet();break;
+  case 'atajos':atajosSheet();break;
+  case 'doUpdate':doUpdate(b);break;
+  case 'updLater':{const u=$('#updBar');if(u)u.remove();break}
+  case 'bkNow':clickA('exp');break;
+  case 'bkLater':LS.set('bkSnooze',String(Date.now()+7*864e5));rerender();break;
+  case 'keepEdit':{const d=$('#discardBar');if(d)d.remove();break}
+  case 'discardSes':closeSheet(true);break;
+  case 'homeF':S.homeF=b.dataset.f;render();break;
+  case 'altaP':closeSheet(true);toggleAlta(p);break;
+  case 'sesRepeat':repeatInto(p,[...p.ses].sort(bySesDate).pop());b.remove();break;
   case 'install':if(typeof doInstall==='function')doInstall();break;
   case 'driveConnect':if(typeof driveConnect==='function')driveConnect(b);break;
   case 'driveOut':if(typeof driveDisconnect==='function')driveDisconnect();break;
@@ -500,6 +515,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'pMenu':openSheet(`<h2>${esc(pcode(p))}</h2><div class="mlist">
     <button class="mitem" data-a="editPops"><b>Cambiar población</b><span>Dolor crónico, deportista, traumatológico, neurológico o internado</span></button>
     <button class="mitem" data-a="expOpen"><b>Exportar ficha</b><span>Descargar en Word o copiar como texto</span></button>
+    <button class="mitem" data-a="altaP"><b>${p.alta?'Reactivar paciente':'Dar de alta'}</b><span>${p.alta?'Vuelve a tu lista de pacientes activos':'Sale de la lista principal y conserva toda su historia'}</span></button>
     <button class="mitem danger" data-a="delP"><b>Eliminar paciente</b><span>Borra su ficha y todo su registro</span></button></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`);break;
   case 'delP':{const nS=p.ses.length,nI=fileIds(p).length;openSheet(`<h2>¿Eliminar a ${esc(pcode(p))}?</h2>
@@ -509,7 +525,7 @@ document.addEventListener('click',async e=>{const t=e.target;
     <label class="f"><span>Escribí ELIMINAR para confirmar</span><input id="delTxt" autocomplete="off"></label>
     <div class="actions"><button class="btn" data-a="expOpen">Exportar antes</button><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn danger" data-a="delDo">Eliminar</button></div>`);setTimeout(()=>{const i=$('#delTxt');if(i)i.focus()},50);break}
   case 'delDo':if(($('#delTxt').value||'').trim().toUpperCase()!=='ELIMINAR'){toast('Escribí ELIMINAR para confirmar');$('#delTxt').focus();return}
-    b.disabled=true;{const code=pcode(p);for(const fid of fileIds(p))await delFile(fid);DATA.patients=DATA.patients.filter(x=>x!==p);DATA.del[p.id]=Date.now();schedPush(p.id,1);save();closeSheet();go('home');toast(`${code} eliminado`)}break;
+    b.disabled=true;closeSheet(true);delPatient(p);break;
   /* sesiones */
   case 'newS':sesSheet(p);break;
   case 'editS':sesSheet(p,p.ses.find(x=>x.id===id));break;
@@ -537,14 +553,14 @@ document.addEventListener('click',async e=>{const t=e.target;
     b.disabled=false;b.textContent='Descargar Word (.docx)';break}
   case 'expTxt':{const txt=exportText(p,{ses:$('#xSes').checked,rut:$('#xRut').checked,evo:$('#xEvo').checked});
     try{await navigator.clipboard.writeText(txt);toast('Ficha copiada como texto')}catch(err){openSheet(`<h2>Ficha como texto</h2><p class="muted small">Seleccioná el texto y copialo.</p><textarea rows="14" readonly>${esc(txt)}</textarea><div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Listo</button></div>`,1)}break}
-  case 'delS':if(!armed(b))return;p.ses=p.ses.filter(x=>x.id!==draft.id);closeSheet();touch(p);render();toast('Sesión borrada');break;
+  case 'delS':{const sid=draft.id;closeSheet(true);delSes(p,sid);break}
   /* rutina */
   case 'editR':rSheet(p.rut.find(x=>x.id===id));break;
   case 'saveR':{const r=p.rut.find(x=>x.id===id);const old=[r.dose,r.load].filter(Boolean).join(' · ');
     r.name=$('#eName').value.trim()||r.name;r.dose=$('#eDose').value.trim();r.load=$('#eLoad').value.trim();r.freq=$('#eFreq').value.trim();r.nota=$('#eNota').value.trim();
     const nw=[r.dose,r.load].filter(Boolean).join(' · ');if(old&&old!==nw){r.hist=r.hist||[];r.hist.push({date:today(),txt:old})}
     closeSheet();touch(p);render();break}
-  case 'delR':if(!armed(b))return;p.rut=p.rut.filter(x=>x.id!==id);closeSheet();touch(p);render();break;
+  case 'delR':closeSheet(true);delRut(p,id);break;
   case 'upR':{const i=p.rut.findIndex(x=>x.id===id);if(i>0){[p.rut[i-1],p.rut[i]]=[p.rut[i],p.rut[i-1]];touch(p);render()}break}
   case 'copyR':{const txt='Rutina de ejercicios\n\n'+p.rut.map((r,i)=>`${i+1}. ${r.name}${rutTxt(r)?': '+rutTxt(r):''}${r.nota?`\n   ${r.nota}`:''}`).join('\n')+(p.rutInd?`\n\n${p.rutInd}`:'');
     try{await navigator.clipboard.writeText(txt);toast('Rutina copiada: pegala en WhatsApp o donde quieras')}
@@ -553,7 +569,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'cycO':{const o=findO(p,id,par);o.status=NEXT[o.status]||'prog';touch(p);rerender();break}
   case 'editO':oSheet(findO(p,id,par),par);break;
   case 'saveO':{const o=findO(p,id,par),v=$('#oTxt').value.trim();if(v)o.text=v;closeSheet();touch(p);rerender();break}
-  case 'delO':if(!armed(b))return;if(par){const o=p.objs.find(x=>x.id===par);o.spec=o.spec.filter(s=>s.id!==id)}else p.objs=p.objs.filter(x=>x.id!==id);closeSheet();touch(p);rerender();break;
+  case 'delO':closeSheet(true);delObj(p,id,par);break;
   /* bibliografía */
   case 'newB':bSheet();break;
   case 'editB':bSheet(p.bib.find(x=>x.id===id));break;
@@ -564,7 +580,7 @@ document.addEventListener('click',async e=>{const t=e.target;
     else if(draft._rm){await delFile(draft.fileId);draft.fileId=null;draft.fileName=''}
     const isNew=draft._new;['_new','_rm','_kind'].forEach(k=>delete draft[k]);const i=p.bib.findIndex(x=>x.id===draft.id);if(i<0)p.bib.push(draft);else p.bib[i]=draft;
     closeSheet();touch(p);render();toast(isNew?'Referencia agregada':'Referencia actualizada');break}
-  case 'delB':if(!armed(b))return;await delFile(draft.fileId);p.bib=p.bib.filter(x=>x.id!==draft.id);closeSheet();touch(p);render();break;
+  case 'delB':{const bid=draft.id;closeSheet(true);delBib(p,bid);break}
   case 'pdfB':{const bb=p.bib.find(x=>x.id===id),blob=await getFile(bb.fileId);if(!blob){toast('No se encontró el PDF en este dispositivo');return}
     if(dl){try{await dl.save({filename:bb.fileName||'articulo.pdf',data:blob})}catch(err){if(err&&err.code!=='declined')toast('No se pudo abrir el PDF')}}
     else{const u=URL.createObjectURL(blob);openSheet(`<h2>${esc(bb.fileName)}</h2><p><a class="btn pri" href="${u}" target="_blank" rel="noopener">Abrir PDF</a></p><div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`)}break}
@@ -572,7 +588,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'exp':{if(!dl)return;b.disabled=true;b.textContent='Preparando…';
     try{const files=[];for(const q of DATA.patients)for(const fid of fileIds(q)){const bl=await getFile(fid);if(bl)files.push({id:fid,data:await blobToURL(bl)})}
       const out={app:'fichas-kine',v:2,exported:new Date().toISOString(),data:DATA,files};
-      await dl.save({filename:`respaldo-healper-${today()}.json`,data:new Blob([JSON.stringify(out)])});toast('Respaldo descargado')}
+      await dl.save({filename:`respaldo-healper-${today()}.json`,data:new Blob([JSON.stringify(out)])});if(typeof LS!=='undefined')LS.set('lastBackup',String(Date.now()));toast('Respaldo descargado');if(S.view==='home')rerender()}
     catch(err){if(!err||err.code!=='declined')toast('No se pudo descargar el respaldo')}
     b.disabled=false;b.textContent='Descargar respaldo';break}
   case 'doImp':{const imp=draft.imp;if(!imp)return;b.disabled=true;

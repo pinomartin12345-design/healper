@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='6e0f31c1592f';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -442,6 +442,60 @@ kbd{font:600 11px var(--fb);padding:2px 6px;border-radius:6px;border:1px solid v
 .mitem b{font-weight:700}.mitem span{font-size:13px;color:var(--mut)}
 .mitem.danger b{color:var(--accl)}.mitem.danger:hover{border-color:#5a2f3e}
 
+/* ===== 0.2 · calidad de vida ===== */
+html,body{overscroll-behavior-y:contain}
+.rb{flex-direction:column;gap:3px;height:auto;min-height:46px;padding:6px 0}
+.rb .rbl{font:600 10px var(--fb);letter-spacing:.1px;color:inherit;opacity:.85}
+.pcard,.scard,.rmain,.o-txt,.av,[data-ctx]{-webkit-touch-callout:none}
+.pcard,.scard,.rmain,.av{-webkit-user-select:none;user-select:none}
+.toast{display:flex;align-items:center;gap:14px}
+.toast.act{pointer-events:auto}
+.tbtn{border:0;background:transparent;color:#0b6e62;font:800 14px var(--fb);cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+.ctxm{position:fixed;z-index:30;min-width:220px;max-width:300px;padding:6px;border-radius:14px;background:#0f1d20;border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.ctxm .ctxt{font:700 12px var(--fb);color:var(--mut);padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctxm button{border:0;background:transparent;color:var(--ink);text-align:left;font:600 14px var(--fb);padding:9px 10px;border-radius:9px;cursor:pointer}
+.ctxm button:hover,.ctxm button:focus-visible{background:var(--soft2);outline:none}
+.ctxm button.danger{color:var(--accl)}
+.ctxh{font-size:18px}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:25;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:10px 12px 10px 16px;border-radius:16px;background:#12302f;border:1px solid #24504f;color:var(--ink);box-shadow:0 12px 30px rgba(0,0,0,.4);max-width:calc(100vw - 24px);font-weight:600}
+.discard{position:sticky;top:-20px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-20px calc(-1*max(4vw,16px)) 14px;padding:12px max(4vw,16px);background:#2a1620;border-bottom:1px solid #5a2f3e;color:var(--accl);font-weight:600}
+.discard span{flex:1 1 200px}.discard.flash{animation:flash .5s ease}
+@keyframes flash{0%{background:#5a2f3e}100%{background:#2a1620}}
+.rep{margin:-4px 0 10px}
+.clog h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;margin:10px 0 6px}
+.clog ul{margin:0 0 6px;padding-left:20px;color:var(--ink2);line-height:1.5}.clog li{margin:3px 0}
+.vtag{font:700 12px var(--fd);background:var(--tint);color:var(--pril);padding:3px 8px;border-radius:8px}
+.kbs{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.kb{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;padding:7px 0;border-top:1px solid #1c2e33;font-size:14px}.kb span:last-child{color:var(--ink2)}
+.altag{background:rgba(143,169,173,.16)!important;color:var(--ink2)!important}
+.hhead .hf{margin-left:auto;align-self:center}
+.hf button{font:600 13px var(--fb);padding:6px 12px;min-height:34px}
+.pal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.palc{width:min(560px,calc(100vw - 24px));background:#0f1d20;border:1px solid var(--line2);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}
+#palQ{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:16px 18px;font:500 17px var(--fb);color:var(--ink)}
+#palQ:focus{outline:none;background:transparent}
+#palL{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+#palL li{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer}
+#palL li span{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#palL li em{font-style:normal;font-size:11px;color:var(--mut)}
+#palL li[aria-selected=true]{background:var(--soft2)}#palL li.pp b{font-family:var(--fd);font-weight:600}
+#palL .pe{color:var(--mut);cursor:default}
+.palf{display:flex;gap:14px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.ptr{position:fixed;top:8px;left:50%;transform:translate(-50%,0);z-index:15;padding:8px 14px;border-radius:999px;background:#12302f;border:1px solid #24504f;color:var(--ink2);font:600 13px var(--fb);opacity:0;pointer-events:none;transition:opacity .15s}
+.ptr.on{opacity:1}.ptr.ready{color:var(--pril);border-color:var(--pri)}
+#view.sl{animation:sl .2s ease}#view.sr{animation:sr .2s ease}
+@keyframes sl{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes sr{from{transform:translateX(-24px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#view.sl,#view.sr,.discard.flash{animation:none}}
+@media(max-width:760px){
+ .rb{min-width:64px;padding:4px 0}
+ body[data-view=patient] #ttl{display:none}
+ .sheet-card{position:relative;padding-top:26px}
+ .sheet-card::before{content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:#2b4a50}
+ .updbar{bottom:86px}
+ .hhead .hf{margin-left:0}
+}
+
 </style>
 </head>
 <body>
@@ -449,10 +503,10 @@ kbd{font:600 11px var(--fb);padding:2px 6px;border-radius:6px;border:1px solid v
 <div class="app">
   <nav class="rail" aria-label="Principal">
     <button class="logo" data-a="home" aria-label="Healper, inicio"><svg width="42" height="42" aria-hidden="true"><use href="#hlogo"></use></svg></button>
-    <button class="rb" id="navHome" data-a="home" aria-label="Pacientes" title="Pacientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.8-1.6-5-4-5.7"></path></svg></button>
-    <button class="rb" data-a="blank" aria-label="Ficha en blanco" title="Ficha en blanco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg></button>
+    <button class="rb" id="navHome" data-a="home" aria-label="Pacientes" title="Pacientes (N nuevo, / buscar)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.8-1.6-5-4-5.7"></path></svg><span class="rbl">Pacientes</span></button>
+    <button class="rb" data-a="blank" aria-label="Ficha en blanco" title="Ficha en blanco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg><span class="rbl">En blanco</span></button>
     <div id="recents" class="recents"></div>
-    <button class="rb" id="menuBtn" data-a="backup" aria-label="Datos y seguridad" title="Datos y seguridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></button>
+    <button class="rb" id="menuBtn" data-a="backup" aria-label="Datos y seguridad" title="Datos y seguridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="rbl">Datos</span></button>
   </nav>
   <div class="mainwrap">
     <header class="top"><div class="row">
@@ -850,13 +904,15 @@ const bySesDate=(a,b)=>a.date.localeCompare(b.date);
 function fileIds(p){const ids=p.bib.map(b=>b.fileId).filter(Boolean);(p.f.est||[]).forEach(s=>(s.imgs||[]).forEach(i=>ids.push(i.id)));return ids}
 
 /* ================= INTERFAZ GENERAL ================= */
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
-function openSheet(html,wide){$('#sheetBody').innerHTML=html;$('.sheet-card').classList.toggle('wide',!!wide);$('#sheet').hidden=false;document.body.classList.add('lock');$('.sheet-card').scrollTop=0}
-function closeSheet(){const wasTest=!!(qDraft||tDraft);$('#sheet').hidden=true;document.body.classList.remove('lock');draft=null;stopTimer(true);qDraft=null;tDraft=null;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('act');el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+function openSheet(html,wide){const was=$('#sheet').hidden;$('#sheetBody').innerHTML=html;$('.sheet-card').classList.toggle('wide',!!wide);$('#sheet').hidden=false;document.body.classList.add('lock');$('.sheet-card').scrollTop=0;if(was&&typeof navSheetOpened==='function')navSheetOpened()}
+function closeSheet(force){if(!force&&typeof sesDirtyGuard==='function'&&sesDirtyGuard())return;closeSheetNow()}
+function closeSheetNow(keepNav){const wasTest=!!(qDraft||tDraft);$('#sheet').hidden=true;$('.sheet-card').style.transform='';document.body.classList.remove('lock');draft=null;stopTimer(true);qDraft=null;tDraft=null;
+  if(!keepNav&&typeof navSheetClosed==='function')navSheetClosed();
   if(S.reeval){if(wasTest){reevalSheet();return}S.reeval=null;if(S.view==='patient')rerender()}}
 function armed(b,label){if(b.dataset.armed)return true;b.dataset.armed='1';b.textContent=label||'¿Seguro? Tocá de nuevo';return false}
 function grow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,640)+'px'}
-function go(view,pid,tab){S.view=view;if(pid!==undefined)S.pid=pid;if(tab)S.tab=tab;render();window.scrollTo(0,0)}
+function go(view,pid,tab,noHist){const from=S.view;S.view=view;if(pid!==undefined)S.pid=pid;if(tab)S.tab=tab;render();window.scrollTo(0,0);if(!noHist&&typeof navView==='function')navView(from,view)}
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
 
 const TABS=[['ficha','Ficha'],['sesiones','Sesiones'],['evolucion','Evolución'],['rutina','Rutina'],['objetivos','Objetivos'],['biblio','Bibliografía']];
@@ -874,26 +930,27 @@ function render(){const v=$('#view'),p=P(),th=$('#tabsHost'),bh=$('#bandHost'),s
     if(S.tab==='evolucion')drawEvo(p);
     if(S.tab==='ficha'){hydrateThumbs();const nav=document.querySelector('.syschips'),c=nav&&nav.querySelector('[aria-pressed=true]');if(c)nav.scrollLeft=c.offsetLeft-nav.clientWidth/2+c.clientWidth/2}
     v.querySelectorAll('textarea').forEach(grow)}
-  else{S.view='home';render()}}
+  else{S.view='home';render()}
+  if(typeof afterRender==='function')afterRender()}
 
 /* ================= INICIO ================= */
 function lastSes(p){return [...p.ses].sort(bySesDate).pop()}
-function homeHTML(){const q=S.q.trim().toLowerCase();
-  const list=DATA.patients.filter(p=>!q||[p.f.code,p.f.dx,p.f.motivo,...p.pops.map(k=>POPL[k])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
-  const ban=cloudBannerHTML();
+function homeHTML(){const q=S.q.trim().toLowerCase(),nAlta=DATA.patients.filter(p=>p.alta).length,hf=nAlta?(S.homeF||'act'):'act';
+  const list=DATA.patients.filter(p=>q?true:hf==='alta'?!!p.alta:!p.alta).filter(p=>!q||[p.f.code,p.f.dx,p.f.motivo,...p.pops.map(k=>POPL[k])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+  const ban=cloudBannerHTML()+(typeof backupBannerHTML==='function'?backupBannerHTML():'');
   if(!DATA.patients.length)return `<div class="wrap">${ban}<div class="empty"><div class="emark" aria-hidden="true">＋</div><h2>Todavía no cargaste pacientes</h2>
     <p>Creá una ficha con un código o iniciales y elegí la población. La ficha se arma sola con lo que corresponde a cada una.</p>
-    <p class="muted small">Los datos quedan solo en este dispositivo. Para tenerlos también en el celular, activá la nube cifrada desde el candado de la barra lateral.</p>
+    <p class="muted small">${V.on?'Tus fichas se guardan cifradas en este dispositivo y se sincronizan con tu nube.':'Por ahora los datos quedan solo en este dispositivo. Para tenerlos también en el celular, conectá la sincronización desde Datos y seguridad.'}</p>
     <button class="btn pri" data-a="newP">Crear primera ficha</button><button class="btn" data-a="demo">Ver un paciente de ejemplo</button><button class="btn" data-a="blank">Ficha en blanco</button></div></div>`;
-  return `<div class="wrap">${ban}<div class="hhead"><h2>Mis pacientes</h2><span class="muted" style="margin-bottom:4px">${DATA.patients.length} en total</span></div>
+  return `<div class="wrap">${ban}<div class="hhead"><h2>Mis pacientes</h2><span class="muted" style="margin-bottom:4px">${DATA.patients.length-nAlta} ${DATA.patients.length-nAlta===1?'activo':'activos'}${nAlta?` · ${nAlta} de alta`:''}</span>${nAlta?`<div class="seg hf"><button data-a="homeF" data-f="act" aria-pressed="${hf==='act'}">Activos</button><button data-a="homeF" data-f="alta" aria-pressed="${hf==='alta'}">De alta</button></div>`:''}</div>
   <div class="homebar"><input id="q" type="search" placeholder="Buscar por código, diagnóstico, población…" value="${esc(S.q)}" aria-label="Buscar paciente"><button class="btn pri" data-a="newP">+ Nuevo paciente</button><button class="btn" data-a="blank">Ficha en blanco</button></div>
   ${list.length?`<div class="pgrid">${list.map(p=>{const l=lastSes(p);return `<button class="pcard" data-a="openP" data-id="${esc(p.id)}">
     <span class="mini">${silhouette(p,46)}</span><span class="pi">
-    <span class="pc-top"><b>${esc(pcode(p))}</b>${p.f.fnac||p.f.edad?`<span class="muted small">${esc(p.f.fnac?ageFrom(p.f.fnac):p.f.edad+' años')}</span>`:''}</span>
+    <span class="pc-top"><b>${esc(pcode(p))}</b>${p.alta?'<span class="ptag altag">De alta</span>':''}${p.f.fnac||p.f.edad?`<span class="muted small">${esc(p.f.fnac?ageFrom(p.f.fnac):p.f.edad+' años')}</span>`:''}</span>
     ${p.pops.length?`<span class="ptags">${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}</span>`:''}
     <span class="small" style="color:var(--ink2)">${esc(p.f.dx||p.f.motivo||'Sin diagnóstico cargado')}</span>
     <span class="muted small">${p.ses.length} ${p.ses.length===1?'sesión':'sesiones'}${l?` · última ${fmtD(l.date)}${l.evaPre!=null?` · EVA ${l.evaPre}${l.evaPost!=null?' → '+l.evaPost:''}`:''}`:''}</span></span></button>`}).join('')}</div>`
-  :`<p class="muted pad">Sin resultados para “${esc(S.q)}”.</p>`}</div>`}
+  :`<p class="muted pad">${q?`Sin resultados para “${esc(S.q)}”.`:hf==='alta'?'No hay pacientes dados de alta.':'No hay pacientes activos. Los dados de alta están en «De alta».'}</p>`}</div>`}
 
 /* ================= FICHA ================= */
 const secVis=(p,sec)=>!sec.pops||has(p,...sec.pops);
@@ -1083,12 +1140,13 @@ function sesSheet(p,s){draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),date:toda
   <div class="f"><button type="button" class="chip rvchip" data-a="sesRe" aria-pressed="${!!draft.reeval}">Es una reevaluación</button>${s&&s.reeval?' <button type="button" class="btn ghost small" data-a="openRe">Abrir mediciones</button>':''}</div>
   <div class="dials">${dialHTML('evaPre','EVA antes',draft.evaPre)}${deltaHTML(draft.evaPre,draft.evaPost)}${dialHTML('evaPost','EVA después',draft.evaPost)}</div>
   ${(()=>{const prev=[...p.ses].filter(x=>x.id!==draft.id&&x.date<=draft.date).sort(bySesDate).pop();return prev&&prev.plan?`<div class="today">${icon('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>','#f5c76b',16)}Para hoy (de la sesión del ${fmtD(prev.date)}): ${esc(prev.plan)}</div>`:''})()}
+  ${(()=>{if(s)return '';const prev=[...p.ses].sort(bySesDate).pop();return prev&&((prev.hechos||[]).length||(prev.extra||[]).length)?`<button type="button" class="btn ghost small rep" data-a="sesRepeat">↻ Repetir los ejercicios de la sesión del ${fmtD(prev.date)}</button>`:''})()}
   <div class="f"><span>Ejercicios realizados${p.rut.length?' <small class="muted">(tocá para desmarcar; el detalle es opcional)</small>':''}</span><div id="sEx">${sesExHTML(p)}</div></div>
   <div class="f"><span>Etiquetas rápidas</span><div class="chips" id="sTags">${TAGS.concat(used).map(t=>`<button type="button" class="chip${tagCls(t)}" aria-pressed="${draft.tags.includes(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
     <div class="inline"><input id="sNewTag" placeholder="Otra etiqueta…" aria-label="Nueva etiqueta"><button type="button" class="btn" data-a="addTag">Añadir</button></div></div>
   <label class="f"><span>Nota de la sesión</span><textarea id="sNota" rows="4" placeholder="Qué hicieron, cómo respondió, qué te contó…">${esc(draft.nota)}</textarea><small class="muted">En el celular podés dictar con el micrófono del teclado.</small></label>
   <label class="f"><span>Para la próxima</span><input id="sPlan" value="${esc(draft.plan)}" placeholder="Ej.: subir sentadilla a 3×12"></label>
-  <div class="actions"><span class="hints"><span><kbd>0</kbd>–<kbd>9</kbd> EVA antes y después</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> guardar</span></span>${s?`<button class="btn danger" data-a="delS">Borrar</button>`:''}<button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveS">Guardar</button></div>`,1)}
+  <div class="actions"><span class="hints"><span><kbd>0</kbd>–<kbd>9</kbd> EVA antes y después</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> guardar</span></span>${s?`<button class="btn danger" data-a="delS">Borrar</button>`:''}<button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveS">Guardar</button></div>`,1);if(typeof sesMarkClean==='function')sesMarkClean()}
 function drawEva(p){const s=$('#evaSvg');if(!s)return;const pts=[...p.ses].sort(bySesDate);
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const L=30,R=14,T=12,B=26,n=pts.length;
     const x=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),y=v=>T+(10-v)*(H-T-B)/10;
@@ -1144,7 +1202,7 @@ function oSheet(o,par){openSheet(`<h2>${par?'Objetivo específico':'Objetivo gen
 const httpsOk=u=>/^https:\/\//i.test(u||'');
 function normUrl(u){u=(u||'').trim().replace(/^doi:\s*/i,'');if(/^10\.\d{4,}\//.test(u))return 'https://doi.org/'+u;if(/^www\./i.test(u))return 'https://'+u;return u}
 function bibHTML(p){return `<button class="btn pri big" data-a="newB">+ Agregar referencia</button>
-  ${p.bib.length?`<ul class="blist">${p.bib.map(b=>`<li class="card"><p class="cita">${esc(b.cita)}</p>${b.nota?`<p class="muted small" style="margin:0">${esc(b.nota)}</p>`:''}
+  ${p.bib.length?`<ul class="blist">${p.bib.map(b=>`<li class="card" data-ctx="bib" data-id="${esc(b.id)}"><p class="cita">${esc(b.cita)}</p>${b.nota?`<p class="muted small" style="margin:0">${esc(b.nota)}</p>`:''}
     <div class="b-act">${httpsOk(b.url)?`<a class="btn small" href="${esc(b.url)}" target="_blank" rel="noopener">Abrir link</a>`:b.url?`<span class="muted small">${esc(b.url)}</span>`:''}
     ${b.fileId?`<button class="btn small" data-a="pdfB" data-id="${esc(b.id)}">PDF: ${esc(b.fileName)}</button>`:''}<button class="btn ghost small" data-a="editB" data-id="${esc(b.id)}">Editar</button></div></li>`).join('')}</ul>`
   :`<p class="muted pad">Guardá las referencias del caso: la cita, el link o DOI y, si querés, el PDF.</p>`}`}
@@ -1158,11 +1216,11 @@ function bSheet(b){const isNew=!b;b=b||{id:uid(),cita:'',url:'',nota:'',fileId:n
 
 /* ================= RESPALDO ================= */
 function backupHTML(){const nS=DATA.patients.reduce((a,p)=>a+p.ses.length,0),nP=DATA.patients.length;
-  return `<div class="wrap">${cloudCardHTML()}${typeof installCardHTML==='function'?installCardHTML():''}<section class="card"><h3>${V.on?'En este dispositivo':'Dónde están tus datos'}</h3>
+  return `<div class="wrap">${cloudCardHTML()}${typeof installCardHTML==='function'?installCardHTML():''}${typeof novedadesCardHTML==='function'?novedadesCardHTML():''}<section class="card"><h3>${V.on?'En este dispositivo':'Dónde están tus datos'}</h3>
   <p>${nP} ${nP===1?'paciente':'pacientes'}, ${nS} ${nS===1?'sesión':'sesiones'}. ${V.on?'Hay una copia cifrada en este dispositivo para usar la app sin internet.':'Por ahora todo se guarda solo en el navegador de <b>este dispositivo</b>.'}</p>
   ${V.on?'':'<p>Para pasar los datos entre el celular y la compu sin la nube, descargá un respaldo en uno e importalo en el otro.</p>'}
   ${idb?'':'<p class="warn">Este navegador no deja guardar datos acá: lo que cargues se pierde al cerrar. Descargá un respaldo antes de salir.</p>'}</section>
-  <section class="card"><h3>Descargar respaldo</h3><p class="muted">Un archivo .json con todas las fichas, las imágenes de estudios y los PDF. El archivo no va cifrado: guardalo en un lugar seguro. Es tu salida si alguna vez olvidás la contraseña.</p>
+  <section class="card"><h3>Descargar respaldo</h3><p class="muted">Un archivo .json con todas las fichas, las imágenes de estudios y los PDF. El archivo no va cifrado: guardalo en un lugar seguro. Es tu salida si alguna vez olvidás la contraseña.</p>${typeof lastBackupTxt==='function'?`<p class="small muted">${lastBackupTxt()}</p>`:''}
   <button class="btn pri" data-a="exp"${dl?'':' disabled'}>Descargar respaldo</button>${dl?'':'<p class="muted small">La descarga no está disponible en esta vista. Abrí la app desde claude.ai en el navegador.</p>'}</section>
   <section class="card"><h3>Importar respaldo</h3><p class="muted">Reemplaza los datos de este dispositivo por los del archivo.</p>
   <label class="btn file">Elegir archivo .json<input type="file" id="impFile" accept=".json,application/json" hidden></label></section></div>`}
@@ -1218,7 +1276,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   }
   const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,par=b.dataset.par;
   switch(a){
-  case 'back':if(S.view==='backup'&&S.prev==='patient'&&P())go('patient');else go('home');break;
+  case 'back':if(typeof navBack==='function'&&navBack())break;if(S.view==='backup'&&S.prev==='patient'&&P())go('patient');else go('home');break;
   case 'backup':if(S.view!=='backup')S.prev=S.view;go('backup');break;
   case 'close':closeSheet();break;
   case 'home':if(!$('#sheet').hidden)closeSheet();S.q='';go('home');break;
@@ -1229,6 +1287,17 @@ document.addEventListener('click',async e=>{const t=e.target;
     catch(err){if(!err||err.code!=='declined')toast(err&&err.message==='docx'?'No se pudo cargar el generador de Word. Revisá la conexión.':'No se pudo descargar');b.disabled=false;b.textContent='Descargar Word'}break}
   case 'vaultLock':await vaultLock();break;
   case 'syncNow':if(typeof syncNow==='function')syncNow(true);break;
+  case 'novedades':novedadesSheet();break;
+  case 'atajos':atajosSheet();break;
+  case 'doUpdate':doUpdate(b);break;
+  case 'updLater':{const u=$('#updBar');if(u)u.remove();break}
+  case 'bkNow':clickA('exp');break;
+  case 'bkLater':LS.set('bkSnooze',String(Date.now()+7*864e5));rerender();break;
+  case 'keepEdit':{const d=$('#discardBar');if(d)d.remove();break}
+  case 'discardSes':closeSheet(true);break;
+  case 'homeF':S.homeF=b.dataset.f;render();break;
+  case 'altaP':closeSheet(true);toggleAlta(p);break;
+  case 'sesRepeat':repeatInto(p,[...p.ses].sort(bySesDate).pop());b.remove();break;
   case 'install':if(typeof doInstall==='function')doInstall();break;
   case 'driveConnect':if(typeof driveConnect==='function')driveConnect(b);break;
   case 'driveOut':if(typeof driveDisconnect==='function')driveDisconnect();break;
@@ -1299,6 +1368,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'pMenu':openSheet(`<h2>${esc(pcode(p))}</h2><div class="mlist">
     <button class="mitem" data-a="editPops"><b>Cambiar población</b><span>Dolor crónico, deportista, traumatológico, neurológico o internado</span></button>
     <button class="mitem" data-a="expOpen"><b>Exportar ficha</b><span>Descargar en Word o copiar como texto</span></button>
+    <button class="mitem" data-a="altaP"><b>${p.alta?'Reactivar paciente':'Dar de alta'}</b><span>${p.alta?'Vuelve a tu lista de pacientes activos':'Sale de la lista principal y conserva toda su historia'}</span></button>
     <button class="mitem danger" data-a="delP"><b>Eliminar paciente</b><span>Borra su ficha y todo su registro</span></button></div>
     <div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`);break;
   case 'delP':{const nS=p.ses.length,nI=fileIds(p).length;openSheet(`<h2>¿Eliminar a ${esc(pcode(p))}?</h2>
@@ -1308,7 +1378,7 @@ document.addEventListener('click',async e=>{const t=e.target;
     <label class="f"><span>Escribí ELIMINAR para confirmar</span><input id="delTxt" autocomplete="off"></label>
     <div class="actions"><button class="btn" data-a="expOpen">Exportar antes</button><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn danger" data-a="delDo">Eliminar</button></div>`);setTimeout(()=>{const i=$('#delTxt');if(i)i.focus()},50);break}
   case 'delDo':if(($('#delTxt').value||'').trim().toUpperCase()!=='ELIMINAR'){toast('Escribí ELIMINAR para confirmar');$('#delTxt').focus();return}
-    b.disabled=true;{const code=pcode(p);for(const fid of fileIds(p))await delFile(fid);DATA.patients=DATA.patients.filter(x=>x!==p);DATA.del[p.id]=Date.now();schedPush(p.id,1);save();closeSheet();go('home');toast(`${code} eliminado`)}break;
+    b.disabled=true;closeSheet(true);delPatient(p);break;
   /* sesiones */
   case 'newS':sesSheet(p);break;
   case 'editS':sesSheet(p,p.ses.find(x=>x.id===id));break;
@@ -1336,14 +1406,14 @@ document.addEventListener('click',async e=>{const t=e.target;
     b.disabled=false;b.textContent='Descargar Word (.docx)';break}
   case 'expTxt':{const txt=exportText(p,{ses:$('#xSes').checked,rut:$('#xRut').checked,evo:$('#xEvo').checked});
     try{await navigator.clipboard.writeText(txt);toast('Ficha copiada como texto')}catch(err){openSheet(`<h2>Ficha como texto</h2><p class="muted small">Seleccioná el texto y copialo.</p><textarea rows="14" readonly>${esc(txt)}</textarea><div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Listo</button></div>`,1)}break}
-  case 'delS':if(!armed(b))return;p.ses=p.ses.filter(x=>x.id!==draft.id);closeSheet();touch(p);render();toast('Sesión borrada');break;
+  case 'delS':{const sid=draft.id;closeSheet(true);delSes(p,sid);break}
   /* rutina */
   case 'editR':rSheet(p.rut.find(x=>x.id===id));break;
   case 'saveR':{const r=p.rut.find(x=>x.id===id);const old=[r.dose,r.load].filter(Boolean).join(' · ');
     r.name=$('#eName').value.trim()||r.name;r.dose=$('#eDose').value.trim();r.load=$('#eLoad').value.trim();r.freq=$('#eFreq').value.trim();r.nota=$('#eNota').value.trim();
     const nw=[r.dose,r.load].filter(Boolean).join(' · ');if(old&&old!==nw){r.hist=r.hist||[];r.hist.push({date:today(),txt:old})}
     closeSheet();touch(p);render();break}
-  case 'delR':if(!armed(b))return;p.rut=p.rut.filter(x=>x.id!==id);closeSheet();touch(p);render();break;
+  case 'delR':closeSheet(true);delRut(p,id);break;
   case 'upR':{const i=p.rut.findIndex(x=>x.id===id);if(i>0){[p.rut[i-1],p.rut[i]]=[p.rut[i],p.rut[i-1]];touch(p);render()}break}
   case 'copyR':{const txt='Rutina de ejercicios\n\n'+p.rut.map((r,i)=>`${i+1}. ${r.name}${rutTxt(r)?': '+rutTxt(r):''}${r.nota?`\n   ${r.nota}`:''}`).join('\n')+(p.rutInd?`\n\n${p.rutInd}`:'');
     try{await navigator.clipboard.writeText(txt);toast('Rutina copiada: pegala en WhatsApp o donde quieras')}
@@ -1352,7 +1422,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'cycO':{const o=findO(p,id,par);o.status=NEXT[o.status]||'prog';touch(p);rerender();break}
   case 'editO':oSheet(findO(p,id,par),par);break;
   case 'saveO':{const o=findO(p,id,par),v=$('#oTxt').value.trim();if(v)o.text=v;closeSheet();touch(p);rerender();break}
-  case 'delO':if(!armed(b))return;if(par){const o=p.objs.find(x=>x.id===par);o.spec=o.spec.filter(s=>s.id!==id)}else p.objs=p.objs.filter(x=>x.id!==id);closeSheet();touch(p);rerender();break;
+  case 'delO':closeSheet(true);delObj(p,id,par);break;
   /* bibliografía */
   case 'newB':bSheet();break;
   case 'editB':bSheet(p.bib.find(x=>x.id===id));break;
@@ -1363,7 +1433,7 @@ document.addEventListener('click',async e=>{const t=e.target;
     else if(draft._rm){await delFile(draft.fileId);draft.fileId=null;draft.fileName=''}
     const isNew=draft._new;['_new','_rm','_kind'].forEach(k=>delete draft[k]);const i=p.bib.findIndex(x=>x.id===draft.id);if(i<0)p.bib.push(draft);else p.bib[i]=draft;
     closeSheet();touch(p);render();toast(isNew?'Referencia agregada':'Referencia actualizada');break}
-  case 'delB':if(!armed(b))return;await delFile(draft.fileId);p.bib=p.bib.filter(x=>x.id!==draft.id);closeSheet();touch(p);render();break;
+  case 'delB':{const bid=draft.id;closeSheet(true);delBib(p,bid);break}
   case 'pdfB':{const bb=p.bib.find(x=>x.id===id),blob=await getFile(bb.fileId);if(!blob){toast('No se encontró el PDF en este dispositivo');return}
     if(dl){try{await dl.save({filename:bb.fileName||'articulo.pdf',data:blob})}catch(err){if(err&&err.code!=='declined')toast('No se pudo abrir el PDF')}}
     else{const u=URL.createObjectURL(blob);openSheet(`<h2>${esc(bb.fileName)}</h2><p><a class="btn pri" href="${u}" target="_blank" rel="noopener">Abrir PDF</a></p><div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`)}break}
@@ -1371,7 +1441,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'exp':{if(!dl)return;b.disabled=true;b.textContent='Preparando…';
     try{const files=[];for(const q of DATA.patients)for(const fid of fileIds(q)){const bl=await getFile(fid);if(bl)files.push({id:fid,data:await blobToURL(bl)})}
       const out={app:'fichas-kine',v:2,exported:new Date().toISOString(),data:DATA,files};
-      await dl.save({filename:`respaldo-healper-${today()}.json`,data:new Blob([JSON.stringify(out)])});toast('Respaldo descargado')}
+      await dl.save({filename:`respaldo-healper-${today()}.json`,data:new Blob([JSON.stringify(out)])});if(typeof LS!=='undefined')LS.set('lastBackup',String(Date.now()));toast('Respaldo descargado');if(S.view==='home')rerender()}
     catch(err){if(!err||err.code!=='declined')toast('No se pudo descargar el respaldo')}
     b.disabled=false;b.textContent='Descargar respaldo';break}
   case 'doImp':{const imp=draft.imp;if(!imp)return;b.disabled=true;
@@ -1700,13 +1770,13 @@ function pBandHTML(p){const zones=painZones(p),pct=fichaPct(p);
   const pain=zones.length?'Duele: '+[`<b>${esc(zones.join(', '))}</b>`,tipo,irr].filter(Boolean).join(' · '):(tipo||irr)?'Dolor '+[tipo,irr].filter(Boolean).join(' · '):'';
   return `<section class="pband" aria-label="Paciente">${regionArt(p)}
     <div class="pb-fig">${silhouette(p,84)}</div>
-    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
+    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.alta?`<span class="ptag altag">De alta · ${fmtD(p.alta)}</span>`:''}${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
       ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
     <div class="pb-stats">${painTrend(p)}<div class="stat" style="display:flex;align-items:center;gap:10px">${arcSmall(pct)}<div><b style="font-size:16px">${pct} %</b><small>de la ficha</small></div></div>
       <div class="pb-act"><button class="btn pri small" data-a="quickS">+ Sesión</button><button class="btn small" data-a="expOpen">Exportar</button></div></div></div></section>`}
 
 /* --- barra lateral: recientes --- */
-function recentsHTML(){const list=[...DATA.patients].sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
+function recentsHTML(){const list=[...DATA.patients].filter(p=>!p.alta).sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
   const L=2*Math.PI*19;
   return '<span class="rl">Recientes</span>'+list.map(p=>{const on=S.view==='patient'&&S.pid===p.id,pct=fichaPct(p),ini=(pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/).filter(Boolean)[0]||'?').slice(0,3).toUpperCase();
     return `<button class="av${on?' on':''}" data-a="openP" data-id="${esc(p.id)}" title="${esc(pcode(p))}" aria-label="Abrir ${esc(pcode(p))}"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#1b3034" stroke-width="3"/><circle cx="23" cy="23" r="19" fill="none" stroke="${on?'#2dd4bf':'#4f7a80'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(L*pct/100).toFixed(1)} 200" transform="rotate(-90 23 23)"/></svg><span>${esc(ini)}</span></button>`}).join('')}
@@ -1719,7 +1789,7 @@ function sideHTML(p){const last=[...p.ses].sort(bySesDate).pop(),nr=nextReeval(p
   const goal=(()=>{for(const o of p.objs){const s=o.spec.find(x=>x.status==='prog')||o.spec.find(x=>x.status==='pend');if(s)return s.text;if(o.status!=='ok')return o.text}return null})();
   const rems=[];
   if(last&&last.plan)rems.push(`<div class="rem">${icon('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>','#f5c76b')}<div><b>Para hoy</b><span>${esc(last.plan)}</span></div></div>`);
-  if(nr){const late=nr<today();rems.push(`<div class="rem">${icon('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>','#f5c76b')}<div><b>${late?'Reevaluación pendiente':'Próxima reevaluación'}</b><span>${late?'Sugerida desde el ':'Sugerida para el '}${fmtD(nr)}</span></div></div>`)}
+  if(nr&&!p.alta){const late=nr<today();rems.push(`<div class="rem">${icon('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>','#f5c76b')}<div><b>${late?'Reevaluación pendiente':'Próxima reevaluación'}</b><span>${late?'Sugerida desde el ':'Sugerida para el '}${fmtD(nr)}</span></div></div>`)}
   if(goal)rems.push(`<div class="rem">${icon('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>','#2dd4bf')}<div><b>Objetivo en curso</b><span>${esc(goal)}</span></div></div>`);
   const ms=evoMeasures(p).filter(x=>x.pts.length>1&&!x.small).slice(0,5);
   const spark=x=>{const v=x.pts.slice(-6).map(q=>q.v),lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;return `<svg width="58" height="20" viewBox="0 0 58 20" aria-hidden="true"><polyline points="${v.map((y,i)=>`${(2+i*54/Math.max(1,v.length-1)).toFixed(1)},${(18-16*(y-lo)/r).toFixed(1)}`).join(' ')}" fill="none" stroke="${evoCol(evoStats(x).better)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
@@ -1757,6 +1827,244 @@ function deltaHTML(a,b){if(a==null||b==null)return `<div class="delta none" id="
 function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row.querySelector('.dfill').setAttribute('stroke-dasharray',`${v==null?0:(L*v/10).toFixed(1)} 999`);row.querySelector('.dial-c b').textContent=v==null?'–':v;
   const d=$('#sDelta');if(d){d.outerHTML=deltaHTML(draft.evaPre,draft.evaPost)}}
 
+/* ================= CALIDAD DE VIDA (0.2) =================
+   Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
+   · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
+const APP_VERSION='0.2';
+const CHANGELOG=[
+  {v:'0.2',d:'2026-12-10',t:'Parche de comodidad',items:[
+    'Menú de opciones con clic derecho (compu) o manteniendo apretado (celular) en pacientes, sesiones, ejercicios, objetivos y bibliografía.',
+    'El gesto o botón «atrás» del celular cierra ventanas y vuelve a la pantalla anterior, en vez de cerrar la app.',
+    'Deslizá de costado para pasar entre Ficha, Sesiones, Evolución, Rutina, Objetivos y Bibliografía.',
+    'Deslizá hacia abajo para cerrar las ventanas, y tirá hacia abajo la lista de pacientes para sincronizar.',
+    'Deshacer: al borrar una sesión, un ejercicio, un objetivo, una referencia o un paciente, tenés unos segundos para recuperarlo.',
+    'Aviso al cerrar una sesión con cambios sin guardar.',
+    '«Repetir ejercicios de la última sesión» al registrar una sesión nueva.',
+    'Dar de alta pacientes: salen de la lista principal sin perder su historia.',
+    'Sincronización más segura: si editás el mismo paciente en dos dispositivos, se combinan las sesiones, ejercicios y objetivos de ambos.',
+    'Atajos de teclado en la compu y buscador rápido con Ctrl + K.',
+    'Aviso de versión nueva con botón para actualizar, y este apartado de novedades.',
+    'Barra lateral con nombres, recordatorio de respaldo mensual y textos corregidos.']},
+  {v:'0.1',d:'2026-12-10',t:'Primera versión',items:[
+    'Fichas por población: dolor crónico, deportista, traumatológico, neurológico e internado, con campos condicionales.',
+    'Historia clínica, entrevista, evaluación por sistemas y cierre con diagnóstico, objetivos, facilitadores y barreras.',
+    'Tests y cuestionarios a mano (TSK-11, PCS, HADS, PSEQ, STarT, TUG, Barthel, Lawton, SARA y más).',
+    'Sesiones con EVA en diales, ejercicios con detalle, etiquetas y línea del tratamiento.',
+    'Rutina con historial de progresión, objetivos con estado y bibliografía con PDF.',
+    'Reevaluaciones con comparación estadística y gráfica.',
+    'Exportar a Word y ficha en blanco para imprimir.',
+    'Sincronización cifrada con tu Google Drive, app instalable y uso sin internet.']}];
+const LS={get(k){try{return localStorage.getItem('healper.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('healper.'+k,v)}catch(e){}}};
+const normTxt=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const isMobile=()=>window.matchMedia('(max-width:760px)').matches||('ontouchstart' in window&&window.matchMedia('(pointer:coarse)').matches);
+
+/* ---------- novedades ---------- */
+function changelogHTML(n){return CHANGELOG.slice(0,n||CHANGELOG.length).map(c=>`<section class="clog"><h3><span class="vtag">${esc(c.v)}</span>${esc(c.t)} <small class="muted">· ${fmtD(c.d)}</small></h3><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></section>`).join('')}
+function novedadesCardHTML(){return `<section class="card"><h3>Healper ${APP_VERSION}</h3><p class="muted small" style="margin-top:0">Qué cambió en cada versión.</p>
+  ${changelogHTML(1)}<div class="row" style="padding:0;gap:8px;flex-wrap:wrap"><button class="btn" data-a="novedades">Ver todas las versiones</button><button class="btn ghost" data-a="atajos">Atajos y gestos</button></div></section>`}
+function novedadesSheet(first){openSheet(`<h2>${first?`Novedades de la versión ${APP_VERSION}`:'Novedades'}</h2>${first?'<p class="muted">Esto es lo que cambió desde la última vez que abriste Healper.</p>':''}
+  ${changelogHTML(first?1:0)}<div class="actions"><button class="btn ghost" data-a="atajos">Atajos y gestos</button><span class="sp"></span><button class="btn pri" data-a="close">Listo</button></div>`)}
+function atajosSheet(){const k=(a,b)=>`<div class="kb"><span>${a}</span><span>${b}</span></div>`;
+  openSheet(`<h2>Atajos y gestos</h2><h3 class="rvh">En la compu</h3><div class="kbs">
+  ${k('<kbd>Ctrl</kbd> + <kbd>K</kbd>','Buscador rápido de pacientes y acciones')}${k('<kbd>N</kbd>','Nuevo paciente')}${k('<kbd>/</kbd>','Buscar paciente')}
+  ${k('<kbd>S</kbd>','Nueva sesión (dentro de un paciente)')}${k('<kbd>1</kbd> a <kbd>6</kbd>','Ir a Ficha, Sesiones, Evolución, Rutina, Objetivos o Bibliografía')}
+  ${k('<kbd>0</kbd>–<kbd>9</kbd>','EVA antes y después, en la ventana de sesión')}${k('<kbd>Ctrl</kbd> + <kbd>Enter</kbd>','Guardar la sesión')}${k('<kbd>Esc</kbd>','Cerrar la ventana abierta')}
+  ${k('Clic derecho','Opciones de un paciente, sesión, ejercicio, objetivo o referencia')}${k('<kbd>?</kbd>','Esta ayuda')}</div>
+  <h3 class="rvh">En el celular</h3><div class="kbs">${k('Mantener apretado','Opciones de un paciente, sesión, ejercicio, objetivo o referencia')}
+  ${k('Deslizar de costado','Pasar entre las pestañas del paciente')}${k('Deslizar hacia abajo','Cerrar la ventana abierta')}${k('Tirar hacia abajo la lista','Sincronizar con tu Drive')}${k('Gesto «atrás»','Cerrar o volver a la pantalla anterior')}</div>
+  <div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Listo</button></div>`)}
+function maybeShowNovedades(){const seen=LS.get('seen');if(seen===APP_VERSION)return;LS.set('seen',APP_VERSION);
+  const upgraded=seen?seen!==APP_VERSION:(DATA.patients.length>0||V.on||!!V.localEnc);if(upgraded&&S.view!=='lock'&&$('#sheet').hidden)setTimeout(()=>{if($('#sheet').hidden)novedadesSheet(true)},700)}
+
+/* ---------- aviso de versión nueva (solo la app publicada) ---------- */
+let updShown=false;
+async function checkUpdate(){if(!window.HEALPER_BUILD||updShown||!navigator.onLine)return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j.build&&j.build!==window.HEALPER_BUILD){updShown=true;showUpdBar(j.v)}}catch(e){}}
+function showUpdBar(v){if($('#updBar'))return;const d=document.createElement('div');d.id='updBar';d.className='updbar';d.setAttribute('role','status');
+  d.innerHTML=`<span>Hay una versión nueva de Healper${v?` (${esc(v)})`:''}</span><button class="btn pri small" data-a="doUpdate">Actualizar</button><button class="btn ghost small" data-a="updLater" aria-label="Más tarde">Más tarde</button>`;document.body.appendChild(d)}
+async function doUpdate(b){if(b){b.disabled=true;b.textContent='Actualizando…'}clearTimeout(saveT);await writeNow();
+  try{const res=await fetch('./index.html',{cache:'reload'});if(res.ok&&window.caches){const c=await caches.open('healper-v1');await c.put(new URL('./index.html',location.href).href,res.clone())}}catch(e){}
+  location.reload()}
+
+/* ---------- «atrás» del celular y del navegador ---------- */
+const NAV={ready:false,skip:0,stack:[]};
+function navInit(){if(NAV.ready)return;try{history.replaceState({h:'base'},'');NAV.ready=true;NAV.stack=[]}catch(e){}}
+function navPush(kind){if(!NAV.ready)return;try{history.pushState({h:kind},'');NAV.stack.push(kind)}catch(e){}}
+const navTop=()=>NAV.stack[NAV.stack.length-1];
+function navSheetOpened(){if(navTop()!=='sheet')navPush('sheet')}
+function navSheetClosed(){if(NAV.ready&&navTop()==='sheet'){NAV.stack.pop();NAV.skip++;history.back()}}
+function navView(from,to){if(!NAV.ready||from===to||to==='lock'||from==='lock')return;
+  if(to==='home'){const n=NAV.stack.length;if(n){NAV.stack=[];NAV.skip++;history.go(-n)}}else{if(navTop()==='sheet'){NAV.stack.pop();NAV.skip++;history.back()}navPush('view')}}
+function navBack(){if(NAV.ready&&navTop()==='view'&&$('#sheet').hidden){history.back();return true}return false}
+window.addEventListener('popstate',()=>{if(NAV.skip>0){NAV.skip--;return}
+  const popped=NAV.stack.pop();closeCtx();closePal();
+  if(!$('#sheet').hidden){if(sesDirtyGuard()){if(popped)navPush(popped);return}closeSheetNow(true);if(popped&&popped!=='sheet')navPush(popped);return}
+  if(popped==='view'){if(S.view==='backup'&&S.prev==='patient'&&P())go('patient',undefined,undefined,true);else go('home',undefined,undefined,true)}});
+
+/* ---------- cambios sin guardar en la ventana de sesión ---------- */
+const sesSnap=()=>{if(!draft||draft._kind!=='ses')return null;const v=id=>{const e=$(id);return e?e.value:''};
+  return JSON.stringify([draft.evaPre,draft.evaPost,draft.tags,draft.hechos,draft.det||{},draft.extra||[],!!draft.reeval,v('#sDate'),v('#sNota').trim(),v('#sPlan').trim()])};
+function sesMarkClean(){if(draft&&draft._kind==='ses')draft._orig=sesSnap()}
+function sesDirty(){return !!(draft&&draft._kind==='ses'&&draft._orig&&sesSnap()!==draft._orig)}
+function sesDirtyGuard(){if(!sesDirty())return false;const bd=$('#sheetBody');if(!bd)return false;let bar=$('#discardBar');
+  if(!bar){bd.insertAdjacentHTML('afterbegin',`<div id="discardBar" class="discard" role="alert"><span>Tenés cambios sin guardar en esta sesión.</span><button class="btn small" data-a="keepEdit">Seguir editando</button><button class="btn danger small" data-a="discardSes">Descartar</button></div>`);bar=$('#discardBar')}
+  $('.sheet-card').scrollTop=0;bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash');return true}
+
+/* ---------- avisos con «Deshacer» ---------- */
+function toastUndo(msg,undo,ms){const el=$('#toast');el.innerHTML=`<span>${esc(msg)}</span><button type="button" class="tbtn">Deshacer</button>`;el.classList.add('on','act');clearTimeout(el._t);
+  let used=false;el.querySelector('.tbtn').onclick=()=>{if(used)return;used=true;el.classList.remove('on','act');try{undo()}catch(e){}};
+  el._t=setTimeout(()=>{el.classList.remove('on','act')},ms||7000);return ()=>used}
+function delLater(fids,wasUndone,ms){setTimeout(()=>{if(!wasUndone())fids.forEach(f=>delFile(f))},(ms||7000)+500)}
+const findP=id=>DATA.patients.find(x=>x.id===id);
+
+/* ---------- menú contextual ---------- */
+let CTX=null;
+function ctxItems(el){const p=P(),id=el.dataset.id,par=el.dataset.par;const it=[];
+  const kind=el.dataset.ctx||(el.classList.contains('pcard')||el.classList.contains('av')?'pac':el.classList.contains('scard')?'ses':el.classList.contains('rmain')?'rut':el.classList.contains('o-txt')?'obj':'');
+  if(kind==='pac'){const q=findP(id);if(!q)return null;
+    it.push({l:'Abrir',f:()=>openPatient(q.id)},{l:'Nueva sesión',f:()=>{openPatient(q.id,'sesiones');sesSheet(q)}},{l:'Exportar ficha',f:()=>{S.pid=q.id;exportSheet(q)}},
+      {l:'Cambiar población',f:()=>{S.pid=q.id;draft={pops:q.pops.slice()};popSheet('Población del paciente',q.pops,'data-a="savePops"')}},
+      {l:q.alta?'Reactivar paciente':'Dar de alta',f:()=>toggleAlta(q)},{l:'Eliminar paciente',d:1,f:()=>{if(S.pid!==q.id||S.view!=='patient')openPatient(q.id);askDelP(q)}});return {t:pcode(q),it}}
+  if(!p)return null;
+  if(kind==='ses'){const s=p.ses.find(x=>x.id===id);if(!s)return null;
+    it.push({l:'Editar',f:()=>sesSheet(p,s)},{l:'Repetir en una sesión nueva',f:()=>{sesSheet(p);repeatInto(p,s)}},{l:'Copiar como texto',f:()=>copyTxt(sesTxt(p,s),'Sesión copiada')},{l:'Eliminar sesión',d:1,f:()=>delSes(p,s.id)});
+    return {t:`Sesión del ${fmtD(s.date)}`,it}}
+  if(kind==='rut'){const i=p.rut.findIndex(x=>x.id===id);if(i<0)return null;const r=p.rut[i];
+    it.push({l:'Editar',f:()=>rSheet(r)});if(i>0)it.push({l:'Subir',f:()=>moveR(p,i,-1)});if(i<p.rut.length-1)it.push({l:'Bajar',f:()=>moveR(p,i,1)});
+    it.push({l:'Duplicar',f:()=>{const c=JSON.parse(JSON.stringify(r));c.id=uid();c.hist=[];p.rut.splice(i+1,0,c);touch(p);rerender();toast('Ejercicio duplicado')}},{l:'Quitar de la rutina',d:1,f:()=>delRut(p,r.id)});
+    return {t:r.name,it}}
+  if(kind==='obj'){const o=findO(p,id,par);if(!o)return null;
+    it.push({l:'Editar',f:()=>oSheet(o,par)});for(const [k,l] of Object.entries(STL))if(o.status!==k)it.push({l:'Marcar: '+l,f:()=>{o.status=k;touch(p);rerender()}});
+    it.push({l:'Eliminar objetivo',d:1,f:()=>delObj(p,id,par)});return {t:par?'Objetivo específico':'Objetivo general',it}}
+  if(kind==='bib'){const b=p.bib.find(x=>x.id===id);if(!b)return null;
+    if(httpsOk(b.url))it.push({l:'Abrir link',f:()=>window.open(b.url,'_blank','noopener')});
+    it.push({l:'Copiar cita',f:()=>copyTxt(b.cita,'Cita copiada')},{l:'Editar',f:()=>bSheet(b)},{l:'Eliminar referencia',d:1,f:()=>delBib(p,b.id)});return {t:'Referencia',it}}
+  return null}
+function openCtx(el,x,y,touch){const m=ctxItems(el);if(!m)return false;closeCtx();CTX=m;
+  if(touch||isMobile()){openSheet(`<h2 class="ctxh">${esc(m.t)}</h2><div class="mlist">${m.it.map((o,i)=>`<button class="mitem${o.d?' danger':''}" data-cxi="${i}"><b>${esc(o.l)}</b></button>`).join('')}</div><div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`);return true}
+  const d=document.createElement('div');d.id='ctxMenu';d.className='ctxm';d.setAttribute('role','menu');
+  d.innerHTML=`<div class="ctxt">${esc(m.t)}</div>`+m.it.map((o,i)=>`<button role="menuitem" class="${o.d?'danger':''}" data-cxi="${i}">${esc(o.l)}</button>`).join('');
+  d._t=Date.now();document.body.appendChild(d);const W=d.offsetWidth,H=d.offsetHeight;d.style.left=Math.max(8,Math.min(x,innerWidth-W-8))+'px';d.style.top=Math.max(8,Math.min(y,innerHeight-H-8))+'px';
+  const f=d.querySelector('button');if(f)f.focus({preventScroll:true});return true}
+function closeCtx(){const d=$('#ctxMenu');if(d)d.remove()}
+const CTX_SEL='.pcard[data-id],.av[data-id],.scard[data-id],.rmain[data-id],.o-txt[data-id],[data-ctx][data-id]';
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cxi]');if(c&&CTX){e.stopImmediatePropagation();e.preventDefault();const o=CTX.it[+c.dataset.cxi];const inSheet=!$('#ctxMenu');closeCtx();if(inSheet&&!$('#sheet').hidden)closeSheetNow(true);CTX=null;if(o)o.f();if(inSheet)setTimeout(()=>{if($('#sheet').hidden)navSheetClosed()},0);return}
+  if($('#ctxMenu')&&!e.target.closest('#ctxMenu'))closeCtx()},true);
+let lpT=null,lpFired=0,lastTouch=0;
+document.addEventListener('contextmenu',e=>{const el=e.target.closest(CTX_SEL);if(!el||e.target.closest('input,textarea'))return;
+  if(Date.now()-lpFired<800){e.preventDefault();return}
+  const touch=Date.now()-lastTouch<1200;if(openCtx(el,e.clientX,e.clientY,touch)){e.preventDefault();if(touch)lpFired=Date.now()}});
+document.addEventListener('touchstart',e=>{lastTouch=Date.now();const el=e.target.closest(CTX_SEL);clearTimeout(lpT);if(!el||e.touches.length>1)return;
+  const t=e.touches[0],x0=t.clientX,y0=t.clientY;el._lp={x0,y0};
+  lpT=setTimeout(()=>{if(!el._lp)return;if(openCtx(el,x0,y0,true)){lpFired=Date.now();try{navigator.vibrate&&navigator.vibrate(12)}catch(err){}}},520)},{passive:true});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];const el=e.target.closest(CTX_SEL);if(el&&el._lp&&(Math.abs(t.clientX-el._lp.x0)>10||Math.abs(t.clientY-el._lp.y0)>10)){clearTimeout(lpT);el._lp=null}},{passive:true});
+document.addEventListener('touchend',e=>{clearTimeout(lpT);const el=e.target.closest(CTX_SEL);if(el)el._lp=null;if(Date.now()-lpFired<700&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('click',e=>{if(Date.now()-lpFired<700&&e.target.closest(CTX_SEL)){e.stopImmediatePropagation();e.preventDefault()}},true);
+window.addEventListener('scroll',()=>{const d=$('#ctxMenu');if(d&&Date.now()-d._t>350)closeCtx()},{passive:true});window.addEventListener('resize',closeCtx);
+
+/* ---------- acciones con deshacer ---------- */
+function delSes(p,sid){const pid=p.id,i=p.ses.findIndex(x=>x.id===sid);if(i<0)return;const snap=JSON.parse(JSON.stringify(p.ses[i]));
+  p.ses.splice(i,1);touch(p);rerender();toastUndo('Sesión borrada',()=>{const q=findP(pid);if(!q||q.ses.some(x=>x.id===sid))return;q.ses.push(snap);touch(q);rerender();toast('Sesión recuperada')})}
+function delRut(p,rid){const pid=p.id,i=p.rut.findIndex(x=>x.id===rid);if(i<0)return;const snap=JSON.parse(JSON.stringify(p.rut[i]));
+  p.rut.splice(i,1);touch(p);rerender();toastUndo(`«${snap.name}» quitado de la rutina`,()=>{const q=findP(pid);if(!q||q.rut.some(x=>x.id===rid))return;q.rut.splice(Math.min(i,q.rut.length),0,snap);touch(q);rerender()})}
+function delObj(p,oid,par){const pid=p.id;let snap,idx;
+  if(par){const o=p.objs.find(x=>x.id===par);if(!o)return;idx=o.spec.findIndex(s=>s.id===oid);if(idx<0)return;snap=o.spec.splice(idx,1)[0]}
+  else{idx=p.objs.findIndex(x=>x.id===oid);if(idx<0)return;snap=p.objs.splice(idx,1)[0]}
+  touch(p);rerender();toastUndo('Objetivo borrado',()=>{const q=findP(pid);if(!q)return;if(par){const o=q.objs.find(x=>x.id===par);if(!o)return;o.spec.splice(Math.min(idx,o.spec.length),0,snap)}else q.objs.splice(Math.min(idx,q.objs.length),0,snap);touch(q);rerender()})}
+function delBib(p,bid){const pid=p.id,i=p.bib.findIndex(x=>x.id===bid);if(i<0)return;const snap=JSON.parse(JSON.stringify(p.bib[i]));
+  p.bib.splice(i,1);touch(p);rerender();const used=toastUndo('Referencia borrada',()=>{const q=findP(pid);if(!q||q.bib.some(x=>x.id===bid))return;q.bib.splice(Math.min(i,q.bib.length),0,snap);touch(q);rerender()});
+  if(snap.fileId)delLater([snap.fileId],used)}
+function delPatient(p){const snap=JSON.parse(JSON.stringify(p)),pid=p.id,code=pcode(p),fids=fileIds(p);
+  DATA.patients=DATA.patients.filter(x=>x.id!==pid);DATA.del[pid]=Date.now();schedPush(pid,1);save();if(!$('#sheet').hidden)closeSheetNow(true);go('home');
+  const used=toastUndo(`${code} eliminado`,()=>{if(findP(pid))return;delete DATA.del[pid];snap.updated=Date.now();DATA.patients.push(snap);schedPush(pid,1);save();render();toast(`${code} recuperado`)},9000);
+  delLater(fids,used,9000)}
+function askDelP(p){S.pid=p.id;const b=document.createElement('button');b.dataset.a='delP';b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
+function moveR(p,i,d){const j=i+d;if(j<0||j>=p.rut.length)return;[p.rut[i],p.rut[j]]=[p.rut[j],p.rut[i]];touch(p);rerender()}
+function toggleAlta(p){if(p.alta){delete p.alta;toast(`${pcode(p)} vuelve a tus pacientes activos`)}else{p.alta=today();toast(`${pcode(p)} dado de alta`)}touch(p);render()}
+function openPatient(id,tab){S.blk='hc';S.sys=null;if(!$('#sheet').hidden)closeSheetNow(true);go('patient',id,tab||LAST[id]||(findP(id)&&findP(id).ses.length?'sesiones':'ficha'))}
+async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Copiado')}catch(e){openSheet(`<h2>Copiar</h2><textarea rows="8" readonly>${esc(t)}</textarea><div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Cerrar</button></div>`)}}
+function sesTxt(p,s){return [`${pcode(p)} · sesión del ${fmtD(s.date)}${s.reeval?' (reevaluación)':''}`,s.evaPre!=null||s.evaPost!=null?`EVA: ${s.evaPre??'–'} → ${s.evaPost??'–'}`:'',sesExTxt(p,s),(s.tags||[]).length?'Etiquetas: '+s.tags.join(', '):'',s.nota?'Nota: '+s.nota:'',s.plan?'Para la próxima: '+s.plan:''].filter(Boolean).join('\n')}
+/* repetir ejercicios de una sesión anterior en la sesión nueva abierta */
+function repeatInto(p,src){if(!draft||draft._kind!=='ses'||!src)return;const ids=new Set(p.rut.map(r=>r.id));
+  draft.hechos=(src.hechos||[]).filter(id=>ids.has(id));draft.det=JSON.parse(JSON.stringify(src.det||{}));for(const k of Object.keys(draft.det))if(!ids.has(k))delete draft.det[k];
+  draft.extra=JSON.parse(JSON.stringify(src.extra||[]));draft._op=Object.keys(draft.det);const sx=$('#sEx');if(sx)sx.innerHTML=sesExHTML(p);toast(`Ejercicios de la sesión del ${fmtD(src.date)} copiados`)}
+
+/* ---------- gestos del celular ---------- */
+const NOSWIPE='input,textarea,select,.tabs,.syschips,.dials,.dial,.chips,.lrt,.tablewrap,table,.rg,.bodymap,[data-noswipe],.seg,.sxd,.hscroll';
+let sw=null;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),tg:e.target,sc:window.scrollY}},{passive:true});
+document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t,tg=sw.tg;sw=null;
+  if(dt>650||Math.abs(dx)<75||Math.abs(dy)>50||Math.abs(dx)<Math.abs(dy)*1.8)return;
+  if(S.view!=='patient'||!$('#sheet').hidden||Date.now()-lpFired<800||!tg.closest||!tg.closest('#view,#bandHost')||tg.closest(NOSWIPE))return;
+  const i=TABS.findIndex(([k])=>k===S.tab),j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;
+  S.tab=TABS[j][0];if(S.pid)LAST[S.pid]=S.tab;render();window.scrollTo(0,0);const v=$('#view');v.classList.remove('sl','sr');void v.offsetWidth;v.classList.add(dx<0?'sl':'sr');
+  const tb=document.querySelector('.tabs [aria-selected=true]');if(tb)tb.scrollIntoView({block:'nearest',inline:'center'})},{passive:true});
+/* deslizar hacia abajo para cerrar ventanas */
+(()=>{let st=null;const card=()=>$('.sheet-card');
+  document.addEventListener('touchstart',e=>{const c=card();if(!c||$('#sheet').hidden||!c.contains(e.target)||e.touches.length!==1)return;
+    if(c.scrollTop>2||e.target.closest('input,textarea,select,.dial,.dials,.chips,.seg'))return;st={y:e.touches[0].clientY,dy:0,c}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;st.dy=e.touches[0].clientY-st.y;if(st.dy>0&&st.c.scrollTop<=0){st.c.style.transition='none';st.c.style.transform=`translateY(${Math.min(st.dy,400)}px)`}else if(st.dy<0){st.c.style.transform='';st=null}},{passive:true});
+  document.addEventListener('touchend',()=>{if(!st)return;const c=st.c,dy=st.dy;st=null;c.style.transition='transform .18s ease';
+    if(dy>110){c.style.transform='';if(sesDirtyGuard()){return}closeSheet()}else c.style.transform='';setTimeout(()=>{c.style.transition=''},200)},{passive:true})})();
+/* tirar hacia abajo la lista de pacientes para sincronizar */
+(()=>{let st=null;const ind=()=>{let d=$('#ptr');if(!d){d=document.createElement('div');d.id='ptr';d.className='ptr';document.body.appendChild(d)}return d};
+  document.addEventListener('touchstart',e=>{if(S.view!=='home'||!$('#sheet').hidden||window.scrollY>0||e.touches.length!==1||typeof syncNow!=='function'||!V.on)return;
+    if(e.target.closest('input,textarea'))return;st={y:e.touches[0].clientY,dy:0}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;st.dy=e.touches[0].clientY-st.y;const d=ind();
+    if(st.dy>12&&window.scrollY<=0){d.classList.add('on');d.style.transform=`translate(-50%,${Math.min(st.dy*.5,70)}px)`;d.textContent=st.dy>90?'Soltá para sincronizar':'Tirá para sincronizar';d.classList.toggle('ready',st.dy>90)}else{d.classList.remove('on')}},{passive:true});
+  document.addEventListener('touchend',()=>{if(!st)return;const dy=st.dy;st=null;const d=ind();d.classList.remove('on','ready');d.style.transform='';if(dy>90)syncNow(true)},{passive:true})})();
+
+/* ---------- atajos de teclado y buscador rápido ---------- */
+let PAL=null;
+function palItems(){const p=S.view==='patient'?P():null,it=[];
+  const act=(l,h,f)=>it.push({l,h,f,k:'a'});
+  if(p){act('Nueva sesión',pcode(p),()=>{S.tab='sesiones';LAST[p.id]='sesiones';render();sesSheet(p)});act('Exportar ficha',pcode(p),()=>exportSheet(p));
+    TABS.forEach(([k,l])=>{if(k!==S.tab)act('Ir a '+l,pcode(p),()=>{S.tab=k;LAST[p.id]=k;render();window.scrollTo(0,0)})})}
+  act('Nuevo paciente','',()=>clickA('newP'));act('Ficha en blanco para imprimir','',()=>clickA('blank'));act('Mis pacientes','',()=>{S.q='';go('home')});
+  act('Datos y seguridad','Respaldo, sincronización, novedades',()=>clickA('backup'));if(typeof syncNow==='function'&&V.on)act('Sincronizar ahora','Google Drive',()=>syncNow(true));
+  act('Novedades','Versión '+APP_VERSION,()=>novedadesSheet());act('Atajos y gestos','',()=>atajosSheet());
+  const pats=[...DATA.patients].sort((a,b)=>b.updated-a.updated).map(q=>({l:pcode(q),h:[q.f.dx||q.f.motivo||'',q.alta?'de alta':''].filter(Boolean).join(' · '),f:()=>openPatient(q.id),k:'p',pops:q.pops.map(k=>POPL[k]).join(' ')}));
+  return pats.concat(it)}
+function clickA(a){const b=document.createElement('button');b.dataset.a=a;b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
+function openPal(){if(PAL)return;closeCtx();const d=document.createElement('div');d.id='pal';d.className='pal';
+  d.innerHTML=`<div class="palc" role="dialog" aria-label="Buscador rápido"><input id="palQ" placeholder="Buscar paciente o acción…" autocomplete="off" aria-label="Buscar"><ul id="palL" role="listbox"></ul><div class="palf"><span><kbd>↑</kbd><kbd>↓</kbd> elegir</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></div></div>`;
+  document.body.appendChild(d);PAL={all:palItems(),sel:0,list:[]};const q=$('#palQ');q.addEventListener('input',palRender);palRender();q.focus();
+  d.addEventListener('mousedown',e=>{if(e.target===d){e.preventDefault();closePal()}});
+  d.addEventListener('click',e=>{const li=e.target.closest('[data-pi]');if(li){palRun(+li.dataset.pi)}})}
+function palRender(){if(!PAL)return;const q=normTxt($('#palQ').value.trim());const words=q.split(/\s+/).filter(Boolean);
+  PAL.list=PAL.all.filter(x=>{const hay=normTxt(x.l+' '+(x.h||'')+' '+(x.pops||''));return words.every(w=>hay.includes(w))}).slice(0,12);PAL.sel=Math.min(PAL.sel,Math.max(0,PAL.list.length-1));
+  $('#palL').innerHTML=PAL.list.length?PAL.list.map((x,i)=>`<li role="option" data-pi="${i}" aria-selected="${i===PAL.sel}" class="${x.k==='p'?'pp':'pa'}"><b>${esc(x.l)}</b>${x.h?`<span>${esc(x.h)}</span>`:''}<em>${x.k==='p'?'Paciente':'Acción'}</em></li>`).join(''):'<li class="pe">Sin resultados</li>'}
+function palRun(i){const x=PAL&&PAL.list[i];closePal();if(x)setTimeout(x.f,0)}
+function closePal(){const d=$('#pal');if(d)d.remove();PAL=null}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K')){if(S.view==='lock')return;e.preventDefault();PAL?closePal():openPal();return}
+  if(PAL){if(e.key==='Escape'){e.preventDefault();closePal()}else if(e.key==='ArrowDown'){e.preventDefault();PAL.sel=Math.min(PAL.sel+1,PAL.list.length-1);palRender()}
+    else if(e.key==='ArrowUp'){e.preventDefault();PAL.sel=Math.max(PAL.sel-1,0);palRender()}else if(e.key==='Enter'){e.preventDefault();palRun(PAL.sel)}return}
+  if($('#ctxMenu')){if(e.key==='Escape'){e.preventDefault();closeCtx()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const bs=[...document.querySelectorAll('#ctxMenu button')],i=bs.indexOf(document.activeElement);const n=bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length];if(n)n.focus()}return}
+  const tg=e.target,typing=tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable);
+  if(typing||e.ctrlKey||e.metaKey||e.altKey||!$('#sheet').hidden||S.view==='lock')return;
+  const k=e.key;
+  if(k==='?'){e.preventDefault();atajosSheet()}
+  else if(k==='n'||k==='N'){e.preventDefault();clickA('newP')}
+  else if(k==='/'){e.preventDefault();if(S.view!=='home'){S.q='';go('home')}setTimeout(()=>{const q=$('#q');if(q)q.focus()},30)}
+  else if((k==='s'||k==='S')&&S.view==='patient'&&P()){e.preventDefault();const p=P();S.tab='sesiones';LAST[p.id]='sesiones';render();sesSheet(p)}
+  else if(/^[1-6]$/.test(k)&&S.view==='patient'&&P()){e.preventDefault();S.tab=TABS[+k-1][0];LAST[S.pid]=S.tab;render();window.scrollTo(0,0)}});
+
+/* ---------- recordatorio de respaldo ---------- */
+function backupBannerHTML(){if(!DATA.patients.length||S.view!=='home')return '';const now=Date.now(),first=+(LS.get('first')||0);
+  if(!first){LS.set('first',String(now));return ''}const last=+(LS.get('lastBackup')||0),snooze=+(LS.get('bkSnooze')||0);
+  if(now<snooze||now-Math.max(last,first)<30*864e5)return '';
+  return `<div class="banner bk"><span>${last?'Hace más de un mes que no descargás un respaldo.':'Todavía no descargaste ningún respaldo.'} Es tu salida si alguna vez olvidás la contraseña.</span><button class="btn small pri" data-a="bkNow">Descargar</button><button class="btn small ghost" data-a="bkLater">Más tarde</button></div>`}
+function lastBackupTxt(){const l=+(LS.get('lastBackup')||0);return l?`Último respaldo descargado en este dispositivo: ${new Date(l).toLocaleDateString('es-UY',{day:'numeric',month:'short',year:'numeric'})}.`:'Todavía no descargaste un respaldo en este dispositivo.'}
+
+/* ---------- enganches ---------- */
+let novChecked=false;
+function afterRender(){document.body.dataset.view=S.view;if(!novChecked&&S.view!=='lock'){novChecked=true;navInit();maybeShowNovedades()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+window.addEventListener('online',()=>setTimeout(checkUpdate,1500));
+setTimeout(checkUpdate,3000);
+
 /* ================= CIFRADO Y PIEZAS COMUNES DE LA NUBE ================= */
 const te=new TextEncoder(),td=new TextDecoder();
 function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
@@ -1786,14 +2094,14 @@ const LOCK_SVG='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="tru
 const GCLIENT=window.HEALPER_CLIENT_ID||'';
 const DSCOPE='https://www.googleapis.com/auth/drive.appdata';
 const DAPI='https://www.googleapis.com/drive/v3/files',UAPI='https://www.googleapis.com/upload/drive/v3/files';
-const V={on:false,key:null,salt:null,iter:310000,meta:null,ready:false,tok:null,texp:0,linked:false,remoteU:{},fid:{},fprops:{},
+const V={on:false,key:null,salt:null,iter:310000,meta:null,ready:false,tok:null,texp:0,linked:false,remoteU:{},fid:{},fprops:{},base:{},
   upq:[],localEnc:null,last:0,mismatch:false,syncing:false,again:false,pending:false,autoT:null,err:''};
 let TC=null,tokWait=null,gisP=null;
 
 /* --- estado guardado en el dispositivo --- */
 async function kvGet(k){try{return await req('kv','readonly',s=>s.get(k))}catch(e){return null}}
 async function kvPut(k,v){try{await req('kv','readwrite',s=>s.put(v,k))}catch(e){}}
-const saveGState=()=>kvPut('gstate',{fid:V.fid,ru:V.remoteU,fp:V.fprops,last:V.last,meta:V.meta});
+const saveGState=()=>kvPut('gstate',{fid:V.fid,ru:V.remoteU,fp:V.fprops,last:V.last,meta:V.meta,base:V.base});
 const saveTok=()=>kvPut('gtok',V.tok?{t:V.tok,exp:V.texp}:null);
 const tokOk=()=>!!V.tok&&Date.now()<V.texp;
 
@@ -1850,6 +2158,18 @@ function pushSettings(){updSync();autoSync()}
 function pushAll(){updSync();autoSync()}
 function autoSync(){clearTimeout(V.autoT);if(V.on&&V.key&&tokOk()&&navigator.onLine)V.autoT=setTimeout(()=>syncNow(false),2500);updSync()}
 
+/* --- fusión: si un paciente cambió acá y en otro dispositivo desde la última sincronización,
+   se combinan sus listas (sesiones, ejercicios, objetivos, bibliografía, mediciones) en vez de pisar una con la otra --- */
+const isEmptyV=v=>v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
+function unionBy(a,b,key){const out=(a||[]).slice(),seen=new Set(out.map(key));for(const x of b||[]){const k=key(x);if(!seen.has(k)){out.push(x);seen.add(k)}}return out}
+function mergePatient(r,l){const m=JSON.parse(JSON.stringify(r)),idk=x=>x&&x.id?x.id:JSON.stringify(x);
+  for(const k of ['ses','rut','bib'])m[k]=unionBy(m[k],l[k],idk);
+  m.tests=unionBy(m.tests,l.tests,x=>x.id||[x.k,x.ses,x.date,x.ts].join('|'));
+  m.objs=unionBy(m.objs,l.objs,idk).map(o=>{const lo=(l.objs||[]).find(x=>x.id===o.id);return lo?Object.assign(o,{spec:unionBy(o.spec,lo.spec,idk)}):o});
+  m.pops=[...new Set([...(m.pops||[]),...(l.pops||[])])];m.f=m.f||{};for(const [k,v] of Object.entries(l.f||{}))if(isEmptyV(m.f[k])&&!isEmptyV(v))m.f[k]=v;
+  if(!m.rutInd&&l.rutInd)m.rutInd=l.rutInd;return m}
+const localChanged=(name,lu)=>V.base[name]!=null&&lu>V.base[name];
+
 /* --- sincronizar: baja lo nuevo de Drive, sube lo nuevo de acá --- */
 async function syncNow(fromUser){
   if(!V.on||!V.key){if(fromUser){S.prev=S.view;go('backup')}return}
@@ -1861,15 +2181,18 @@ async function syncNow(fromUser){
     try{const ok=await decJSON(V.key,V.meta.check);V.mismatch=ok.ok!=='fichas-kine'}catch(e){V.mismatch=true}
     if(V.mismatch){V.err='Tu Drive tiene fichas con otra contraseña';setStatus(V.err,true);return}
     let changed=false;
+    for(const p of DATA.patients){const n='p_'+p.id;if(V.base[n]==null&&V.remoteU[n]!=null&&V.remoteU[n]===p.updated)V.base[n]=p.updated}
     for(const name of Object.keys(V.fid)){
       if(name.startsWith('p_')){const id=name.slice(2),ru=V.remoteU[name],loc=DATA.patients.find(p=>p.id===id),lu=loc?loc.updated:(DATA.del[id]||0);if(ru<=lu)continue;
-        const x=JSON.parse(await dText(V.fid[name]));
-        if(x.del){if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;changed=true;continue}
-        try{const np=migrate(await decJSON(V.key,x));np.updated=ru;const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];changed=true}catch(e){}}
+        const x=JSON.parse(await dText(V.fid[name])),both=loc&&localChanged(name,lu);
+        if(x.del){if(both){V.base[name]=ru;loc.updated=Date.now();changed=true;continue}
+          if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;V.base[name]=ru;changed=true;continue}
+        try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=mergePatient(np,loc);np.updated=Date.now()}
+          const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];V.base[name]=ru;changed=true}catch(e){}}
       else if(name==='s'&&V.remoteU.s>(DATA.su||0)){try{const st=await decJSON(V.key,JSON.parse(await dText(V.fid.s)));DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
     if(changed){await writeNow();refreshAfterRemote()}
-    for(const p of DATA.patients){const n='p_'+p.id,u=p.updated||0;if((V.remoteU[n]||0)<u){const e=await encJSON(V.key,p);await dPut(n,JSON.stringify(e),{u:String(u)},'application/json');V.remoteU[n]=u}}
-    for(const [id,u] of Object.entries(DATA.del)){const n='p_'+id;if((V.remoteU[n]||0)<u){await dPut(n,'{"del":true}',{u:String(u)},'application/json');V.remoteU[n]=u}}
+    for(const p of DATA.patients){const n='p_'+p.id,u=p.updated||0;if((V.remoteU[n]||0)<u){const e=await encJSON(V.key,p);await dPut(n,JSON.stringify(e),{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}
+    for(const [id,u] of Object.entries(DATA.del)){const n='p_'+id;if((V.remoteU[n]||0)<u){await dPut(n,'{"del":true}',{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}
     if((DATA.su||0)>(V.remoteU.s||0)){const e=await encJSON(V.key,{qtext:DATA.qtext,qfiles:DATA.qfiles});await dPut('s',JSON.stringify(e),{u:String(DATA.su)},'application/json');V.remoteU.s=DATA.su}
     const need=new Set(allFileIds());
     for(const id of need)if(!V.fid['f_'+id]&&!V.upq.includes(id)&&await getLocal(id))V.upq.push(id);
@@ -1918,7 +2241,7 @@ async function vaultLock(){await writeNow();try{V.localEnc=await req('kv','reado
 async function vaultReset(){
   if(tokOk()){try{await dList();for(const n of Object.keys(V.fid))await dDel(n)}catch(e){}}
   try{await req('kv','readwrite',s=>{s.delete('data');s.delete('vkey');s.delete('gstate');return s.delete('upq')});await req('files','readwrite',s=>s.clear())}catch(e){}
-  Object.assign(V,{on:false,key:null,salt:null,meta:null,localEnc:null,mismatch:false,upq:[],remoteU:{},fid:{},fprops:{},last:0,err:''});
+  Object.assign(V,{on:false,key:null,salt:null,meta:null,localEnc:null,mismatch:false,upq:[],remoteU:{},fid:{},fprops:{},base:{},last:0,err:''});
   DATA={v:2,patients:[],qtext:{},qfiles:{},del:{},su:0};S.view='home';closeSheet();render();toast('Listo: empezás de cero')}
 
 /* --- pantallas --- */
@@ -1960,7 +2283,7 @@ function cloudLine(){if(!V.on)return 'Guardado solo en este dispositivo';const n
 
 /* --- arranque --- */
 async function cloudConnect(){
-  const st=await kvGet('gstate');if(st){V.fid=st.fid||{};V.remoteU=st.ru||{};V.fprops=st.fp||{};V.last=st.last||0;if(st.meta)V.meta=st.meta}
+  const st=await kvGet('gstate');if(st){V.fid=st.fid||{};V.remoteU=st.ru||{};V.fprops=st.fp||{};V.last=st.last||0;V.base=st.base||{};if(st.meta)V.meta=st.meta}
   const tk=await kvGet('gtok');if(tk&&tk.t&&tk.exp>Date.now()){V.tok=tk.t;V.texp=tk.exp}
   V.linked=!!(await kvGet('glinked'));
   if(!$('#syncBtn')){$('#status').insertAdjacentHTML('afterend',`<button id="syncBtn" class="hb syncb" data-a="syncNow">${SYNC_IC}<span class="stx">Sincronizar</span><span class="bdg" hidden></span></button>`)}
