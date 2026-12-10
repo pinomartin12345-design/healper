@@ -50,7 +50,7 @@ function pBandHTML(p){const zones=painZones(p),pct=fichaPct(p);
   const pain=zones.length?'Duele: '+[`<b>${esc(zones.join(', '))}</b>`,tipo,irr].filter(Boolean).join(' · '):(tipo||irr)?'Dolor '+[tipo,irr].filter(Boolean).join(' · '):'';
   return `<section class="pband" aria-label="Paciente">${regionArt(p)}
     <div class="pb-fig">${silhouette(p,84)}</div>
-    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button></div>
+    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
       ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
     <div class="pb-stats">${painTrend(p)}<div class="stat" style="display:flex;align-items:center;gap:10px">${arcSmall(pct)}<div><b style="font-size:16px">${pct} %</b><small>de la ficha</small></div></div>
       <div class="pb-act"><button class="btn pri small" data-a="quickS">+ Sesión</button><button class="btn small" data-a="expOpen">Exportar</button></div></div></div></section>`}

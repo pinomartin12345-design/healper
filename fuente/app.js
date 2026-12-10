@@ -120,7 +120,7 @@ function fichaHTML(p){
   return `<nav class="seg" aria-label="Partes de la ficha">${BLOCKS.map((b,i)=>{const c=blockCount(p,b);return `<button data-a="blk" data-b="${b.id}" aria-pressed="${b.id===blk.id}"><span class="sn">${i+1}</span><span class="stx"><b>${b.t}</b><small data-bcnt="${b.id}">${c.n} de ${c.t}</small></span></button>`}).join('')}</nav>
   ${blk.nav&&S.sys?'':`<p class="bsub">${esc(blk.sub)}</p>`}
   ${body}
-  ${blk.id==='cx'?'<button class="btn danger small delp" data-a="delP">Borrar este paciente</button>':''}
+  ${blk.id==='cx'?'<button class="btn danger small delp" data-a="delP">Eliminar este paciente</button>':''}
   ${next&&!(blk.nav&&S.sys)?`<button class="btn big soft" data-a="blk" data-b="${next.id}">Seguir con ${esc(next.t)} →</button>`:''}`}
 function secHTML(p,s,solo){const na=!!p.na[s.id],c=secCount(p,s),open=OPEN.has(p.id+':'+s.id);
   const cnt=na?'<span class="na">No aplica</span>':c.t?`<span class="sc${c.n?' has':''}${c.n===c.t?' full':''}" data-scnt="${s.id}">${c.n}/${c.t}</span>`:'';
@@ -497,7 +497,19 @@ document.addEventListener('click',async e=>{const t=e.target;
     openSheet(`<h2>Historial · ${esc(T.name)}</h2><ul class="hist-l">${recs(p,k).map(r=>`<li><div><b>${esc(r.disp)}</b> <span class="muted small">${fmtD(r.date)}</span></div><p class="small">${esc(r.txt)}</p><button class="btn ghost small" data-a="delTest" data-id="${r.id}">Borrar</button></li>`).join('')}</ul>
     <div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Cerrar</button></div>`);break}
   case 'delTest':if(!armed(b))return;p.tests=p.tests.filter(x=>x.id!==id);touch(p);b.closest('li').remove();rerender();break;
-  case 'delP':if(!armed(b,'¿Borrar paciente y todo su registro? Tocá de nuevo'))return;for(const fid of fileIds(p))await delFile(fid);DATA.patients=DATA.patients.filter(x=>x!==p);DATA.del[p.id]=Date.now();schedPush(p.id,1);save();go('home');toast('Paciente borrado');break;
+  case 'pMenu':openSheet(`<h2>${esc(pcode(p))}</h2><div class="mlist">
+    <button class="mitem" data-a="editPops"><b>Cambiar población</b><span>Dolor crónico, deportista, traumatológico, neurológico o internado</span></button>
+    <button class="mitem" data-a="expOpen"><b>Exportar ficha</b><span>Descargar en Word o copiar como texto</span></button>
+    <button class="mitem danger" data-a="delP"><b>Eliminar paciente</b><span>Borra su ficha y todo su registro</span></button></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`);break;
+  case 'delP':{const nS=p.ses.length,nI=fileIds(p).length;openSheet(`<h2>¿Eliminar a ${esc(pcode(p))}?</h2>
+    <p>Se borra su ficha completa${nS?`, ${nS} ${nS===1?'sesión':'sesiones'}`:''}, rutina, objetivos y bibliografía${nI?`, y ${nI} ${nI===1?'archivo adjunto':'archivos adjuntos'}`:''}.</p>
+    <p class="warn">No se puede deshacer. ${V.on?'También se borra de tu Drive y, al sincronizar, de tus otros dispositivos.':''}</p>
+    <p class="small muted">Si querés conservar una copia, exportá la ficha a Word antes.</p>
+    <label class="f"><span>Escribí ELIMINAR para confirmar</span><input id="delTxt" autocomplete="off"></label>
+    <div class="actions"><button class="btn" data-a="expOpen">Exportar antes</button><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn danger" data-a="delDo">Eliminar</button></div>`);setTimeout(()=>{const i=$('#delTxt');if(i)i.focus()},50);break}
+  case 'delDo':if(($('#delTxt').value||'').trim().toUpperCase()!=='ELIMINAR'){toast('Escribí ELIMINAR para confirmar');$('#delTxt').focus();return}
+    b.disabled=true;{const code=pcode(p);for(const fid of fileIds(p))await delFile(fid);DATA.patients=DATA.patients.filter(x=>x!==p);DATA.del[p.id]=Date.now();schedPush(p.id,1);save();closeSheet();go('home');toast(`${code} eliminado`)}break;
   /* sesiones */
   case 'newS':sesSheet(p);break;
   case 'editS':sesSheet(p,p.ses.find(x=>x.id===id));break;

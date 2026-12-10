@@ -434,6 +434,14 @@ kbd{font:600 11px var(--fb);padding:2px 6px;border-radius:6px;border:1px solid v
 .syncb .bdg{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--prog);color:#2a1d05;font:800 11px/18px var(--fb);text-align:center}
 @media(max-width:760px){.syncb .stx{display:none}.syncb{padding:0 10px}}
 
+/* menú del paciente */
+.pmore{margin-left:auto;font-size:20px;line-height:1;min-width:40px;letter-spacing:1px}
+.mlist{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+.mitem{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}
+.mitem:hover{border-color:var(--line2);background:var(--soft2)}
+.mitem b{font-weight:700}.mitem span{font-size:13px;color:var(--mut)}
+.mitem.danger b{color:var(--accl)}.mitem.danger:hover{border-color:#5a2f3e}
+
 </style>
 </head>
 <body>
@@ -911,7 +919,7 @@ function fichaHTML(p){
   return `<nav class="seg" aria-label="Partes de la ficha">${BLOCKS.map((b,i)=>{const c=blockCount(p,b);return `<button data-a="blk" data-b="${b.id}" aria-pressed="${b.id===blk.id}"><span class="sn">${i+1}</span><span class="stx"><b>${b.t}</b><small data-bcnt="${b.id}">${c.n} de ${c.t}</small></span></button>`}).join('')}</nav>
   ${blk.nav&&S.sys?'':`<p class="bsub">${esc(blk.sub)}</p>`}
   ${body}
-  ${blk.id==='cx'?'<button class="btn danger small delp" data-a="delP">Borrar este paciente</button>':''}
+  ${blk.id==='cx'?'<button class="btn danger small delp" data-a="delP">Eliminar este paciente</button>':''}
   ${next&&!(blk.nav&&S.sys)?`<button class="btn big soft" data-a="blk" data-b="${next.id}">Seguir con ${esc(next.t)} →</button>`:''}`}
 function secHTML(p,s,solo){const na=!!p.na[s.id],c=secCount(p,s),open=OPEN.has(p.id+':'+s.id);
   const cnt=na?'<span class="na">No aplica</span>':c.t?`<span class="sc${c.n?' has':''}${c.n===c.t?' full':''}" data-scnt="${s.id}">${c.n}/${c.t}</span>`:'';
@@ -1288,7 +1296,19 @@ document.addEventListener('click',async e=>{const t=e.target;
     openSheet(`<h2>Historial · ${esc(T.name)}</h2><ul class="hist-l">${recs(p,k).map(r=>`<li><div><b>${esc(r.disp)}</b> <span class="muted small">${fmtD(r.date)}</span></div><p class="small">${esc(r.txt)}</p><button class="btn ghost small" data-a="delTest" data-id="${r.id}">Borrar</button></li>`).join('')}</ul>
     <div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Cerrar</button></div>`);break}
   case 'delTest':if(!armed(b))return;p.tests=p.tests.filter(x=>x.id!==id);touch(p);b.closest('li').remove();rerender();break;
-  case 'delP':if(!armed(b,'¿Borrar paciente y todo su registro? Tocá de nuevo'))return;for(const fid of fileIds(p))await delFile(fid);DATA.patients=DATA.patients.filter(x=>x!==p);DATA.del[p.id]=Date.now();schedPush(p.id,1);save();go('home');toast('Paciente borrado');break;
+  case 'pMenu':openSheet(`<h2>${esc(pcode(p))}</h2><div class="mlist">
+    <button class="mitem" data-a="editPops"><b>Cambiar población</b><span>Dolor crónico, deportista, traumatológico, neurológico o internado</span></button>
+    <button class="mitem" data-a="expOpen"><b>Exportar ficha</b><span>Descargar en Word o copiar como texto</span></button>
+    <button class="mitem danger" data-a="delP"><b>Eliminar paciente</b><span>Borra su ficha y todo su registro</span></button></div>
+    <div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`);break;
+  case 'delP':{const nS=p.ses.length,nI=fileIds(p).length;openSheet(`<h2>¿Eliminar a ${esc(pcode(p))}?</h2>
+    <p>Se borra su ficha completa${nS?`, ${nS} ${nS===1?'sesión':'sesiones'}`:''}, rutina, objetivos y bibliografía${nI?`, y ${nI} ${nI===1?'archivo adjunto':'archivos adjuntos'}`:''}.</p>
+    <p class="warn">No se puede deshacer. ${V.on?'También se borra de tu Drive y, al sincronizar, de tus otros dispositivos.':''}</p>
+    <p class="small muted">Si querés conservar una copia, exportá la ficha a Word antes.</p>
+    <label class="f"><span>Escribí ELIMINAR para confirmar</span><input id="delTxt" autocomplete="off"></label>
+    <div class="actions"><button class="btn" data-a="expOpen">Exportar antes</button><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn danger" data-a="delDo">Eliminar</button></div>`);setTimeout(()=>{const i=$('#delTxt');if(i)i.focus()},50);break}
+  case 'delDo':if(($('#delTxt').value||'').trim().toUpperCase()!=='ELIMINAR'){toast('Escribí ELIMINAR para confirmar');$('#delTxt').focus();return}
+    b.disabled=true;{const code=pcode(p);for(const fid of fileIds(p))await delFile(fid);DATA.patients=DATA.patients.filter(x=>x!==p);DATA.del[p.id]=Date.now();schedPush(p.id,1);save();closeSheet();go('home');toast(`${code} eliminado`)}break;
   /* sesiones */
   case 'newS':sesSheet(p);break;
   case 'editS':sesSheet(p,p.ses.find(x=>x.id===id));break;
@@ -1680,7 +1700,7 @@ function pBandHTML(p){const zones=painZones(p),pct=fichaPct(p);
   const pain=zones.length?'Duele: '+[`<b>${esc(zones.join(', '))}</b>`,tipo,irr].filter(Boolean).join(' · '):(tipo||irr)?'Dolor '+[tipo,irr].filter(Boolean).join(' · '):'';
   return `<section class="pband" aria-label="Paciente">${regionArt(p)}
     <div class="pb-fig">${silhouette(p,84)}</div>
-    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button></div>
+    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
       ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
     <div class="pb-stats">${painTrend(p)}<div class="stat" style="display:flex;align-items:center;gap:10px">${arcSmall(pct)}<div><b style="font-size:16px">${pct} %</b><small>de la ficha</small></div></div>
       <div class="pb-act"><button class="btn pri small" data-a="quickS">+ Sesión</button><button class="btn small" data-a="expOpen">Exportar</button></div></div></div></section>`}

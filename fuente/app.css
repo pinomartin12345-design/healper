@@ -416,3 +416,11 @@ kbd{font:600 11px var(--fb);padding:2px 6px;border-radius:6px;border:1px solid v
 @media (prefers-reduced-motion:reduce){.syncb.spin svg{animation:none}}
 .syncb .bdg{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--prog);color:#2a1d05;font:800 11px/18px var(--fb);text-align:center}
 @media(max-width:760px){.syncb .stx{display:none}.syncb{padding:0 10px}}
+
+/* menú del paciente */
+.pmore{margin-left:auto;font-size:20px;line-height:1;min-width:40px;letter-spacing:1px}
+.mlist{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}
+.mitem{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;font:inherit}
+.mitem:hover{border-color:var(--line2);background:var(--soft2)}
+.mitem b{font-weight:700}.mitem span{font-size:13px;color:var(--mut)}
+.mitem.danger b{color:var(--accl)}.mitem.danger:hover{border-color:#5a2f3e}
