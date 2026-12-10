@@ -42,7 +42,13 @@ async function dList(){const out=[];let pt='';
   return out}
 const dText=async id=>(await gfetch(`${DAPI}/${id}?alt=media`)).text();
 const dBytes=async id=>new Uint8Array(await (await gfetch(`${DAPI}/${id}?alt=media`)).arrayBuffer());
-async function dPut(name,body,props,mime){const id=V.fid[name];const meta=id?{appProperties:props}:{name,parents:['appDataFolder'],appProperties:props};
+async function dPutBig(name,body,props,mime){const id=V.fid[name];const meta=id?{appProperties:props}:{name,parents:['appDataFolder'],appProperties:props};
+  const size=body.byteLength!=null?body.byteLength:new Blob([body]).size;
+  const r=await gfetch(`${UAPI}${id?'/'+id:''}?uploadType=resumable&fields=id`,{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(size)},body:JSON.stringify(meta)});
+  const loc=r.headers.get('Location')||r.headers.get('location');if(!loc)throw {code:'http',status:0};
+  let r2;try{r2=await fetch(loc,{method:'PUT',headers:{'Content-Type':mime},body})}catch(e){throw {code:'net'}}
+  if(!r2.ok)throw {code:r2.status===403?'quota':'http',status:r2.status};const j=await r2.json();V.fid[name]=j.id;return j.id}
+async function dPut(name,body,props,mime){if(body&&body.byteLength>4*1024*1024)return dPutBig(name,body,props,mime);const id=V.fid[name];const meta=id?{appProperties:props}:{name,parents:['appDataFolder'],appProperties:props};
   const bd='healper'+Math.random().toString(36).slice(2);
   const blob=new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: ${mime}\r\n\r\n`,body,`\r\n--${bd}--`]);
   const j=await (await gfetch(`${UAPI}${id?'/'+id:''}?uploadType=multipart&fields=id`,{method:id?'PATCH':'POST',headers:{'Content-Type':`multipart/related; boundary=${bd}`},body:blob})).json();
@@ -85,7 +91,7 @@ const localChanged=(name,lu)=>V.base[name]!=null&&lu>V.base[name];
 async function syncNow(fromUser){
   if(!V.on||!V.key){if(fromUser){S.prev=S.view;go('backup')}return}
   if(V.syncing){V.again=true;return}
-  if(!tokOk()){if(!fromUser){updSync();return}const ok=await askToken();if(!ok){updSync();return}}
+  if(!tokOk()){if(!fromUser){updSync();return}const ok=await askToken();if(!ok){if(TC&&GCLIENT)toast('No se pudo conectar con Google. Probá de nuevo');updSync();return}}
   V.syncing=true;V.err='';updSync();setStatus('Sincronizando…');
   try{await dList();
     if(!V.fid['vault.json'])await createRemoteMeta();else if(!V.meta||!V.meta.check)V.meta=JSON.parse(await dText(V.fid['vault.json']));
@@ -94,13 +100,14 @@ async function syncNow(fromUser){
     let changed=false;
     for(const p of DATA.patients){const n='p_'+p.id;if(V.base[n]==null&&V.remoteU[n]!=null&&V.remoteU[n]===p.updated)V.base[n]=p.updated}
     for(const name of Object.keys(V.fid)){
-      if(name.startsWith('p_')){const id=name.slice(2),ru=V.remoteU[name],loc=DATA.patients.find(p=>p.id===id),lu=loc?loc.updated:(DATA.del[id]||0);if(ru<=lu)continue;
-        const x=JSON.parse(await dText(V.fid[name])),both=loc&&localChanged(name,lu);
+      if(name.startsWith('p_')){const id=name.slice(2),ru=V.remoteU[name],loc=DATA.patients.find(p=>p.id===id),lu=loc?loc.updated:(DATA.del[id]||0),bs=V.base[name];
+        const both=!!loc&&bs!=null&&ru>bs&&lu>bs;if(ru<=lu&&!both)continue;
+        let x;try{x=JSON.parse(await dText(V.fid[name]))}catch(e){if(e&&e.code)throw e;continue}
         if(x.del){if(both){V.base[name]=ru;loc.updated=Date.now();changed=true;continue}
           if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;V.base[name]=ru;changed=true;continue}
         try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=mergePatient(np,loc);np.updated=Date.now()}
           const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];V.base[name]=ru;changed=true}catch(e){}}
-      else if(name==='s'&&V.remoteU.s>(DATA.su||0)){try{const st=await decJSON(V.key,JSON.parse(await dText(V.fid.s)));DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
+      else if(name==='s'&&V.remoteU.s>(DATA.su||0)){let sx;try{sx=JSON.parse(await dText(V.fid.s))}catch(e){if(e&&e.code)throw e;continue}try{const st=await decJSON(V.key,sx);DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
     if(changed){await writeNow();refreshAfterRemote()}
     for(const p of DATA.patients){const n='p_'+p.id,u=p.updated||0;if((V.remoteU[n]||0)<u){const e=await encJSON(V.key,p);await dPut(n,JSON.stringify(e),{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}
     for(const [id,u] of Object.entries(DATA.del)){const n='p_'+id;if((V.remoteU[n]||0)<u){await dPut(n,'{"del":true}',{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}

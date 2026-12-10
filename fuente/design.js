@@ -51,14 +51,14 @@ function pBandHTML(p){const zones=painZones(p),pct=fichaPct(p);
   return `<section class="pband" aria-label="Paciente">${regionArt(p)}
     <div class="pb-fig">${silhouette(p,84)}</div>
     <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.alta?`<span class="ptag altag">De alta · ${fmtD(p.alta)}</span>`:''}${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
-      ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
+      ${meta?`<div class="pb-meta" title="${meta}">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
     <div class="pb-stats">${painTrend(p)}<div class="stat" style="display:flex;align-items:center;gap:10px">${arcSmall(pct)}<div><b style="font-size:16px">${pct} %</b><small>de la ficha</small></div></div>
       <div class="pb-act"><button class="btn pri small" data-a="quickS">+ Sesión</button><button class="btn small" data-a="expOpen">Exportar</button></div></div></div></section>`}
 
 /* --- barra lateral: recientes --- */
 function recentsHTML(){const list=[...DATA.patients].filter(p=>!p.alta).sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
   const L=2*Math.PI*19;
-  return '<span class="rl">Recientes</span>'+list.map(p=>{const on=S.view==='patient'&&S.pid===p.id,pct=fichaPct(p),ini=(pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/).filter(Boolean)[0]||'?').slice(0,3).toUpperCase();
+  return '<span class="rl">Recientes</span>'+list.map(p=>{const on=S.view==='patient'&&S.pid===p.id,pct=fichaPct(p),ini=(()=>{const sg=pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/).filter(Boolean);let s=sg[0]||'?';if(s.length<2&&sg[1])s+=sg[1];return s.slice(0,3).toUpperCase()})();
     return `<button class="av${on?' on':''}" data-a="openP" data-id="${esc(p.id)}" title="${esc(pcode(p))}" aria-label="Abrir ${esc(pcode(p))}"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#1b3034" stroke-width="3"/><circle cx="23" cy="23" r="19" fill="none" stroke="${on?'#2dd4bf':'#4f7a80'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(L*pct/100).toFixed(1)} 200" transform="rotate(-90 23 23)"/></svg><span>${esc(ini)}</span></button>`}).join('')}
 
 /* --- columna derecha --- */

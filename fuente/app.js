@@ -13,7 +13,7 @@ const lab=(f,p)=>typeof f.l==='function'?f.l(p):f.l;
 let DATA={v:2,patients:[],qtext:{},qfiles:{},del:{},su:0};
 let idb=null,dl=null,draft=null,qDraft=null,tDraft=null,tState={run:false,t0:0,iv:null};
 const memFiles=new Map(),urlCache=new Map(),OPEN=new Set(),INIT=new Set();
-const LAST={};
+const LAST={},MAXF=25*1024*1024;
 const S={view:'home',prev:'home',pid:null,tab:'ficha',blk:'hc',sys:null,q:''};
 
 /* ================= ALMACENAMIENTO LOCAL ================= */
@@ -27,7 +27,7 @@ function setStatus(t,bad){const s=$('#status');s.textContent=t;s.classList.toggl
 function save(){clearTimeout(saveT);setStatus('Guardando…');saveT=setTimeout(writeNow,300)}
 async function writeNow(){saveT=null;if(V.localEnc&&!V.key)return;if(!idb){setStatus('Sin guardar',true);return}
   try{if(V.key){const enc=await encJSON(V.key,DATA);await req('kv','readwrite',s=>s.put({v:2,enc,salt:b64(V.salt),iter:V.iter},'data'))}
-    else await req('kv','readwrite',s=>s.put(JSON.parse(JSON.stringify(DATA)),'data'));setStatus('Guardado')}catch(e){setStatus('Error al guardar',true)}}
+    else await req('kv','readwrite',s=>s.put(JSON.parse(JSON.stringify(DATA)),'data'));setStatus('Guardado');if(typeof bcSaved==='function')bcSaved()}catch(e){setStatus('Error al guardar',true)}}
 async function putLocal(id,blob){if(idb){try{await req('files','readwrite',s=>s.put(blob,id));return}catch(e){}}memFiles.set(id,blob)}
 async function getLocal(id){if(memFiles.has(id))return memFiles.get(id);if(!idb)return null;try{return await req('files','readonly',s=>s.get(id))}catch(e){return null}}
 async function delLocal(id){if(!id)return;memFiles.delete(id);if(urlCache.has(id)){URL.revokeObjectURL(urlCache.get(id));urlCache.delete(id)}if(idb){try{await req('files','readwrite',s=>s.delete(id))}catch(e){}}}
@@ -271,7 +271,7 @@ const evaChip=s=>(s.evaPre==null&&s.evaPost==null)?'':`<span class="eva">EVA ${s
 function sesHTML(p){const ss=[...p.ses].sort(bySesDate).reverse(),n=ss.length,withEva=ss.filter(s=>s.evaPre!=null||s.evaPost!=null).length;
   return `<button class="btn pri big" data-a="newS">+ Registrar sesión</button>
   ${timelineHTML(p)}
-  ${withEva>=2?`<section class="card"><h3>Dolor (EVA) por sesión</h3><div class="fig"><svg id="evaSvg" role="img" aria-label="Evolución de la EVA por sesión"></svg></div><p class="legend"><span class="k pre"></span>antes <span class="k post"></span>después · eje: número de sesión</p></section>`:''}
+  ${withEva>=2?`<section class="card"><h3>Dolor (EVA) por sesión${n>EVA_MAX?` <small class="muted" style="font-weight:500">· últimas ${EVA_MAX} de ${n}</small>`:''}</h3><div class="fig"><svg id="evaSvg" role="img" aria-label="Evolución de la EVA por sesión"></svg></div><p class="legend"><span class="k pre"></span>antes <span class="k post"></span>después · eje: número de sesión</p></section>`:''}
   ${n?`<ol class="slist">${ss.map((s,i)=>`<li><button class="scard" data-a="editS" data-id="${esc(s.id)}">
     <span class="s-top"><b>Sesión ${n-i}</b><span class="muted">${fmtD(s.date)}</span>${s.reeval?'<span class="rvtag">Reevaluación</span>':''}${evaChip(s)}</span>
     ${s.tags&&s.tags.length?`<span class="tags">${s.tags.map(t=>`<span class="tag${tagCls(t)}">${esc(t)}</span>`).join('')}</span>`:''}
@@ -294,12 +294,13 @@ function sesSheet(p,s){draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),date:toda
   <label class="f"><span>Nota de la sesión</span><textarea id="sNota" rows="4" placeholder="Qué hicieron, cómo respondió, qué te contó…">${esc(draft.nota)}</textarea><small class="muted">En el celular podés dictar con el micrófono del teclado.</small></label>
   <label class="f"><span>Para la próxima</span><input id="sPlan" value="${esc(draft.plan)}" placeholder="Ej.: subir sentadilla a 3×12"></label>
   <div class="actions"><span class="hints"><span><kbd>0</kbd>–<kbd>9</kbd> EVA antes y después</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> guardar</span></span>${s?`<button class="btn danger" data-a="delS">Borrar</button>`:''}<button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveS">Guardar</button></div>`,1);if(typeof sesMarkClean==='function')sesMarkClean()}
-function drawEva(p){const s=$('#evaSvg');if(!s)return;const pts=[...p.ses].sort(bySesDate);
+const EVA_MAX=40;
+function drawEva(p){const s=$('#evaSvg');if(!s)return;const all=[...p.ses].sort(bySesDate),pts=all.slice(-EVA_MAX),off=all.length-pts.length;
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const L=30,R=14,T=12,B=26,n=pts.length;
     const x=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),y=v=>T+(10-v)*(H-T-B)/10;
     let g='';for(const v of [0,5,10])g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-8}" y="${y(v)+4}" class="ax" text-anchor="end">${v}</text>`;
     const step=Math.max(1,Math.ceil(n/(W<520?5:10)));
-    pts.forEach((_,i)=>{if((i%step===0&&(n-1-i>=step*.6))||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="middle">${i+1}</text>`});
+    pts.forEach((_,i)=>{if((i%step===0&&(n-1-i>=step*.6))||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="middle">${i+1+off}</text>`});
     const line=(k,c)=>{const ps=pts.map((q,i)=>q[k]!=null?[x(i),y(q[k])]:null).filter(Boolean);if(!ps.length)return'';
       return `<polyline points="${ps.map(q=>q.join(',')).join(' ')}" class="ln ${c}"/>`+ps.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" class="dt ${c}"/>`).join('')};
     s.innerHTML=g+line('evaPre','pre')+line('evaPost','post')};
@@ -576,6 +577,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'rmFile':draft._rm=true;$('#bCur').remove();break;
   case 'saveB':{const cita=$('#bCita').value.trim();if(!cita){toast('Escribí al menos la cita');return}
     const f=$('#bFile').files[0];b.disabled=true;draft.cita=cita;draft.url=normUrl($('#bUrl').value);draft.nota=$('#bNota').value.trim();
+    if(f&&f.size>MAXF){toast(`El PDF pesa ${(f.size/1048576).toFixed(0)} MB: el máximo es ${MAXF/1048576} MB`);b.disabled=false;return}
     if(f){if(draft.fileId)await delFile(draft.fileId);draft.fileId=uid();draft.fileName=f.name;await putFile(draft.fileId,f)}
     else if(draft._rm){await delFile(draft.fileId);draft.fileId=null;draft.fileName=''}
     const isNew=draft._new;['_new','_rm','_kind'].forEach(k=>delete draft[k]);const i=p.bib.findIndex(x=>x.id===draft.id);if(i<0)p.bib.push(draft);else p.bib[i]=draft;
@@ -625,10 +627,10 @@ document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'
   if(t.type!=='date'&&t.tagName!=='SELECT')onField(e)});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.type==='date'||t.tagName==='SELECT'){onField(e);return}
-  if(t.dataset.qfile&&qDraft){const f=t.files[0];if(!f)return;const k=t.dataset.qfile;const bl=await shrink(f,2200,0.9);const fid=uid();await putFile(fid,bl);
+  if(t.dataset.qfile&&qDraft){const f=t.files[0];if(!f)return;const k=t.dataset.qfile;const bl=await shrink(f,2200,0.9);if(bl.size>MAXF){toast(`El archivo pesa más de ${MAXF/1048576} MB`);t.value='';return}const fid=uid();await putFile(fid,bl);
     if(DATA.qfiles[k])await delFile(DATA.qfiles[k].id);DATA.qfiles[k]={id:fid,name:f.name,type:f.type==='application/pdf'?'application/pdf':'image/jpeg'};saveSettings();qSheet();toast('Planilla guardada para todos los pacientes');return}
   if(t.dataset.estimg){const p=P(),s=(p.f.est||[]).find(x=>x.id===t.dataset.estimg);if(!s)return;const files=[...t.files];if(!files.length)return;toast('Guardando imágenes…');
-    for(const f of files){const bl=await shrink(f);const fid=uid();await putFile(fid,bl);(s.imgs=s.imgs||[]).push({id:fid,name:f.name,type:f.type==='application/pdf'?'application/pdf':'image/jpeg'})}
+    for(const f of files){const bl=await shrink(f);if(bl.size>MAXF){toast(`«${f.name}» pesa más de ${MAXF/1048576} MB y no se agregó`);continue}const fid=uid();await putFile(fid,bl);(s.imgs=s.imgs||[]).push({id:fid,name:f.name,type:f.type==='application/pdf'?'application/pdf':'image/jpeg'})}
     touch(p);rerender();toast(files.length>1?'Imágenes agregadas':'Imagen agregada');return}
   if(t.id==='impFile'&&t.files[0]){try{const obj=JSON.parse(await t.files[0].text());if(!obj||!obj.data||!Array.isArray(obj.data.patients))throw 0;draft={imp:obj};
     const n=obj.data.patients.length;

@@ -478,3 +478,10 @@ html,body{overscroll-behavior-y:contain}
  .updbar{bottom:86px}
  .hhead .hf{margin-left:0}
 }
+
+/* 0.2.1 · textos largos */
+.pb-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pb-code{overflow-wrap:anywhere}
+.tline .th{gap:4px 12px;flex-wrap:wrap}
+.pc-top b{overflow-wrap:anywhere}
+@media(max-width:760px){.pb-code{font-size:clamp(15px,5.2vw,19px)}}

@@ -1,8 +1,19 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.2';
+const APP_VERSION='0.2.1';
 const CHANGELOG=[
+  {v:'0.2.1',d:'2026-12-10',t:'Correcciones',items:[
+    'El botón y el gesto «atrás» podían desordenarse al cerrar una ventana y abrir otra pantalla con el mismo toque, y en casos raros salir de la app.',
+    'Sincronización: los cambios de dos dispositivos se combinan también cuando el que sincroniza tiene la versión más nueva.',
+    'Los PDF de más de 4 MB se suben a Drive por partes. Antes fallaban y la sincronización quedaba trabada.',
+    'Límite de 25 MB por archivo adjunto, con aviso.',
+    'Un archivo dañado en Drive ya no frena toda la sincronización.',
+    'Aviso cuando no se puede abrir la ventana de Google al sincronizar.',
+    'Si tenés Healper abierta en dos ventanas a la vez (la app instalada y una pestaña), cada una ve lo que guarda la otra.',
+    'Textos largos: la cabecera del paciente muestra el diagnóstico en dos líneas y el resumen del tratamiento ya no se superpone en el celular.',
+    'El gráfico de EVA muestra las últimas 40 sesiones cuando hay muchas.',
+    'Iniciales más claras en los pacientes recientes.']},
   {v:'0.2',d:'2026-12-10',t:'Parche de comodidad',items:[
     'Menú de opciones con clic derecho (compu) o manteniendo apretado (celular) en pacientes, sesiones, ejercicios, objetivos y bibliografía.',
     'El gesto o botón «atrás» del celular cierra ventanas y vuelve a la pantalla anterior, en vez de cerrar la app.',
@@ -59,19 +70,31 @@ async function doUpdate(b){if(b){b.disabled=true;b.textContent='Actualizando…'
   location.reload()}
 
 /* ---------- «atrás» del celular y del navegador ---------- */
-const NAV={ready:false,skip:0,stack:[]};
-function navInit(){if(NAV.ready)return;try{history.replaceState({h:'base'},'');NAV.ready=true;NAV.stack=[]}catch(e){}}
-function navPush(kind){if(!NAV.ready)return;try{history.pushState({h:kind},'');NAV.stack.push(kind)}catch(e){}}
+/* La historia del navegador se mantiene en una cola: cada «atrás» programático espera su popstate antes de seguir,
+   así nunca se desincroniza (antes, cerrar una ventana y abrir una pantalla en el mismo toque podía dejar la historia corrida). */
+const NAV={ready:false,stack:[],q:[],busy:false,done:null,to:0};
+function navInit(){if(NAV.ready)return;try{history.replaceState({h:'base',i:0},'');NAV.ready=true;NAV.stack=[]}catch(e){}}
+function navOp(op){if(!NAV.ready)return;NAV.q.push(op);navRun()}
+function navRun(){if(NAV.busy||!NAV.q.length)return;const op=NAV.q.shift();
+  if(op.t==='push'){try{history.pushState({h:op.k,i:op.i},'')}catch(e){}navRun();return}
+  NAV.busy=true;const done=()=>{if(!NAV.busy)return;NAV.busy=false;NAV.done=null;clearTimeout(NAV.to);navRun()};
+  NAV.done=done;NAV.to=setTimeout(done,800);try{history.go(op.n)}catch(e){done()}}
 const navTop=()=>NAV.stack[NAV.stack.length-1];
+function navPush(kind){if(!NAV.ready)return;NAV.stack.push(kind);navOp({t:'push',k:kind,i:NAV.stack.length})}
+function navPop(n){n=Math.min(n||1,NAV.stack.length);if(!n||!NAV.ready)return;NAV.stack.splice(-n);navOp({t:'go',n:-n})}
 function navSheetOpened(){if(navTop()!=='sheet')navPush('sheet')}
-function navSheetClosed(){if(NAV.ready&&navTop()==='sheet'){NAV.stack.pop();NAV.skip++;history.back()}}
+function navSheetClosed(){if(navTop()==='sheet')navPop(1)}
 function navView(from,to){if(!NAV.ready||from===to||to==='lock'||from==='lock')return;
-  if(to==='home'){const n=NAV.stack.length;if(n){NAV.stack=[];NAV.skip++;history.go(-n)}}else{if(navTop()==='sheet'){NAV.stack.pop();NAV.skip++;history.back()}navPush('view')}}
-function navBack(){if(NAV.ready&&navTop()==='view'&&$('#sheet').hidden){history.back();return true}return false}
-window.addEventListener('popstate',()=>{if(NAV.skip>0){NAV.skip--;return}
-  const popped=NAV.stack.pop();closeCtx();closePal();
-  if(!$('#sheet').hidden){if(sesDirtyGuard()){if(popped)navPush(popped);return}closeSheetNow(true);if(popped&&popped!=='sheet')navPush(popped);return}
-  if(popped==='view'){if(S.view==='backup'&&S.prev==='patient'&&P())go('patient',undefined,undefined,true);else go('home',undefined,undefined,true)}});
+  if(to==='home')navPop(NAV.stack.length);else{if(navTop()==='sheet')navPop(1);navPush('view')}}
+function viewBack(){if(S.view==='backup'&&S.prev==='patient'&&P())go('patient',undefined,undefined,true);else go('home',undefined,undefined,true)}
+function navBack(){if(NAV.ready&&navTop()==='view'&&$('#sheet').hidden){navPop(1);viewBack();return true}return false}
+window.addEventListener('popstate',e=>{if(NAV.done){NAV.done();return}if(!NAV.ready)return;
+  const i=e.state&&typeof e.state.i==='number'?e.state.i:0;
+  if(i>NAV.stack.length){navOp({t:'go',n:-(i-NAV.stack.length)});return}
+  closeCtx();closePal();
+  while(NAV.stack.length>i){const top=navTop();
+    if(top==='sheet'){if(!$('#sheet').hidden){if(sesDirtyGuard()){for(let k=i+1;k<=NAV.stack.length;k++)navOp({t:'push',k:NAV.stack[k-1],i:k});return}closeSheetNow(true)}NAV.stack.pop()}
+    else{NAV.stack.pop();if(!$('#sheet').hidden)closeSheetNow(true);viewBack()}}});
 
 /* ---------- cambios sin guardar en la ventana de sesión ---------- */
 const sesSnap=()=>{if(!draft||draft._kind!=='ses')return null;const v=id=>{const e=$(id);return e?e.value:''};
@@ -228,6 +251,16 @@ function backupBannerHTML(){if(!DATA.patients.length||S.view!=='home')return '';
   if(now<snooze||now-Math.max(last,first)<30*864e5)return '';
   return `<div class="banner bk"><span>${last?'Hace más de un mes que no descargás un respaldo.':'Todavía no descargaste ningún respaldo.'} Es tu salida si alguna vez olvidás la contraseña.</span><button class="btn small pri" data-a="bkNow">Descargar</button><button class="btn small ghost" data-a="bkLater">Más tarde</button></div>`}
 function lastBackupTxt(){const l=+(LS.get('lastBackup')||0);return l?`Último respaldo descargado en este dispositivo: ${new Date(l).toLocaleDateString('es-UY',{day:'numeric',month:'short',year:'numeric'})}.`:'Todavía no descargaste un respaldo en este dispositivo.'}
+
+/* ---------- varias ventanas abiertas a la vez (app instalada + pestaña): cada una se entera de lo que guarda la otra ---------- */
+const BC=(()=>{try{return 'BroadcastChannel' in window?new BroadcastChannel('healper'):null}catch(e){return null}})(),TAB=Math.random().toString(36).slice(2);
+let bcPending=false;
+function bcSaved(){if(BC)try{BC.postMessage({t:'saved',id:TAB})}catch(e){}}
+async function reloadFromDisk(){bcPending=false;if(!idb)return;try{const d=await req('kv','readonly',s=>s.get('data'));if(!d)return;
+    if(d.enc){if(!V.key)return;loadData(await decJSON(V.key,d.enc))}else if(Array.isArray(d.patients))loadData(d);else return;
+    if(S.view==='patient'&&!P())S.view='home';rerender();if(typeof updSync==='function')updSync()}catch(e){}}
+if(BC)BC.onmessage=e=>{if(!e.data||e.data.t!=='saved'||e.data.id===TAB)return;if(saveT||!$('#sheet').hidden||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){bcPending=true;return}reloadFromDisk()};
+setInterval(()=>{if(bcPending&&!saveT&&$('#sheet').hidden&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))reloadFromDisk()},2000);
 
 /* ---------- enganches ---------- */
 let novChecked=false;

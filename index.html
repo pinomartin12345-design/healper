@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='6e0f31c1592f';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='40d87b158785';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -496,6 +496,13 @@ html,body{overscroll-behavior-y:contain}
  .hhead .hf{margin-left:0}
 }
 
+/* 0.2.1 · textos largos */
+.pb-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pb-code{overflow-wrap:anywhere}
+.tline .th{gap:4px 12px;flex-wrap:wrap}
+.pc-top b{overflow-wrap:anywhere}
+@media(max-width:760px){.pb-code{font-size:clamp(15px,5.2vw,19px)}}
+
 </style>
 </head>
 <body>
@@ -866,7 +873,7 @@ const lab=(f,p)=>typeof f.l==='function'?f.l(p):f.l;
 let DATA={v:2,patients:[],qtext:{},qfiles:{},del:{},su:0};
 let idb=null,dl=null,draft=null,qDraft=null,tDraft=null,tState={run:false,t0:0,iv:null};
 const memFiles=new Map(),urlCache=new Map(),OPEN=new Set(),INIT=new Set();
-const LAST={};
+const LAST={},MAXF=25*1024*1024;
 const S={view:'home',prev:'home',pid:null,tab:'ficha',blk:'hc',sys:null,q:''};
 
 /* ================= ALMACENAMIENTO LOCAL ================= */
@@ -880,7 +887,7 @@ function setStatus(t,bad){const s=$('#status');s.textContent=t;s.classList.toggl
 function save(){clearTimeout(saveT);setStatus('Guardando…');saveT=setTimeout(writeNow,300)}
 async function writeNow(){saveT=null;if(V.localEnc&&!V.key)return;if(!idb){setStatus('Sin guardar',true);return}
   try{if(V.key){const enc=await encJSON(V.key,DATA);await req('kv','readwrite',s=>s.put({v:2,enc,salt:b64(V.salt),iter:V.iter},'data'))}
-    else await req('kv','readwrite',s=>s.put(JSON.parse(JSON.stringify(DATA)),'data'));setStatus('Guardado')}catch(e){setStatus('Error al guardar',true)}}
+    else await req('kv','readwrite',s=>s.put(JSON.parse(JSON.stringify(DATA)),'data'));setStatus('Guardado');if(typeof bcSaved==='function')bcSaved()}catch(e){setStatus('Error al guardar',true)}}
 async function putLocal(id,blob){if(idb){try{await req('files','readwrite',s=>s.put(blob,id));return}catch(e){}}memFiles.set(id,blob)}
 async function getLocal(id){if(memFiles.has(id))return memFiles.get(id);if(!idb)return null;try{return await req('files','readonly',s=>s.get(id))}catch(e){return null}}
 async function delLocal(id){if(!id)return;memFiles.delete(id);if(urlCache.has(id)){URL.revokeObjectURL(urlCache.get(id));urlCache.delete(id)}if(idb){try{await req('files','readwrite',s=>s.delete(id))}catch(e){}}}
@@ -1124,7 +1131,7 @@ const evaChip=s=>(s.evaPre==null&&s.evaPost==null)?'':`<span class="eva">EVA ${s
 function sesHTML(p){const ss=[...p.ses].sort(bySesDate).reverse(),n=ss.length,withEva=ss.filter(s=>s.evaPre!=null||s.evaPost!=null).length;
   return `<button class="btn pri big" data-a="newS">+ Registrar sesión</button>
   ${timelineHTML(p)}
-  ${withEva>=2?`<section class="card"><h3>Dolor (EVA) por sesión</h3><div class="fig"><svg id="evaSvg" role="img" aria-label="Evolución de la EVA por sesión"></svg></div><p class="legend"><span class="k pre"></span>antes <span class="k post"></span>después · eje: número de sesión</p></section>`:''}
+  ${withEva>=2?`<section class="card"><h3>Dolor (EVA) por sesión${n>EVA_MAX?` <small class="muted" style="font-weight:500">· últimas ${EVA_MAX} de ${n}</small>`:''}</h3><div class="fig"><svg id="evaSvg" role="img" aria-label="Evolución de la EVA por sesión"></svg></div><p class="legend"><span class="k pre"></span>antes <span class="k post"></span>después · eje: número de sesión</p></section>`:''}
   ${n?`<ol class="slist">${ss.map((s,i)=>`<li><button class="scard" data-a="editS" data-id="${esc(s.id)}">
     <span class="s-top"><b>Sesión ${n-i}</b><span class="muted">${fmtD(s.date)}</span>${s.reeval?'<span class="rvtag">Reevaluación</span>':''}${evaChip(s)}</span>
     ${s.tags&&s.tags.length?`<span class="tags">${s.tags.map(t=>`<span class="tag${tagCls(t)}">${esc(t)}</span>`).join('')}</span>`:''}
@@ -1147,12 +1154,13 @@ function sesSheet(p,s){draft=s?JSON.parse(JSON.stringify(s)):{id:uid(),date:toda
   <label class="f"><span>Nota de la sesión</span><textarea id="sNota" rows="4" placeholder="Qué hicieron, cómo respondió, qué te contó…">${esc(draft.nota)}</textarea><small class="muted">En el celular podés dictar con el micrófono del teclado.</small></label>
   <label class="f"><span>Para la próxima</span><input id="sPlan" value="${esc(draft.plan)}" placeholder="Ej.: subir sentadilla a 3×12"></label>
   <div class="actions"><span class="hints"><span><kbd>0</kbd>–<kbd>9</kbd> EVA antes y después</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> guardar</span></span>${s?`<button class="btn danger" data-a="delS">Borrar</button>`:''}<button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveS">Guardar</button></div>`,1);if(typeof sesMarkClean==='function')sesMarkClean()}
-function drawEva(p){const s=$('#evaSvg');if(!s)return;const pts=[...p.ses].sort(bySesDate);
+const EVA_MAX=40;
+function drawEva(p){const s=$('#evaSvg');if(!s)return;const all=[...p.ses].sort(bySesDate),pts=all.slice(-EVA_MAX),off=all.length-pts.length;
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const L=30,R=14,T=12,B=26,n=pts.length;
     const x=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),y=v=>T+(10-v)*(H-T-B)/10;
     let g='';for(const v of [0,5,10])g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-8}" y="${y(v)+4}" class="ax" text-anchor="end">${v}</text>`;
     const step=Math.max(1,Math.ceil(n/(W<520?5:10)));
-    pts.forEach((_,i)=>{if((i%step===0&&(n-1-i>=step*.6))||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="middle">${i+1}</text>`});
+    pts.forEach((_,i)=>{if((i%step===0&&(n-1-i>=step*.6))||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" class="ax" text-anchor="middle">${i+1+off}</text>`});
     const line=(k,c)=>{const ps=pts.map((q,i)=>q[k]!=null?[x(i),y(q[k])]:null).filter(Boolean);if(!ps.length)return'';
       return `<polyline points="${ps.map(q=>q.join(',')).join(' ')}" class="ln ${c}"/>`+ps.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" class="dt ${c}"/>`).join('')};
     s.innerHTML=g+line('evaPre','pre')+line('evaPost','post')};
@@ -1429,6 +1437,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'rmFile':draft._rm=true;$('#bCur').remove();break;
   case 'saveB':{const cita=$('#bCita').value.trim();if(!cita){toast('Escribí al menos la cita');return}
     const f=$('#bFile').files[0];b.disabled=true;draft.cita=cita;draft.url=normUrl($('#bUrl').value);draft.nota=$('#bNota').value.trim();
+    if(f&&f.size>MAXF){toast(`El PDF pesa ${(f.size/1048576).toFixed(0)} MB: el máximo es ${MAXF/1048576} MB`);b.disabled=false;return}
     if(f){if(draft.fileId)await delFile(draft.fileId);draft.fileId=uid();draft.fileName=f.name;await putFile(draft.fileId,f)}
     else if(draft._rm){await delFile(draft.fileId);draft.fileId=null;draft.fileName=''}
     const isNew=draft._new;['_new','_rm','_kind'].forEach(k=>delete draft[k]);const i=p.bib.findIndex(x=>x.id===draft.id);if(i<0)p.bib.push(draft);else p.bib[i]=draft;
@@ -1478,10 +1487,10 @@ document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'
   if(t.type!=='date'&&t.tagName!=='SELECT')onField(e)});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.type==='date'||t.tagName==='SELECT'){onField(e);return}
-  if(t.dataset.qfile&&qDraft){const f=t.files[0];if(!f)return;const k=t.dataset.qfile;const bl=await shrink(f,2200,0.9);const fid=uid();await putFile(fid,bl);
+  if(t.dataset.qfile&&qDraft){const f=t.files[0];if(!f)return;const k=t.dataset.qfile;const bl=await shrink(f,2200,0.9);if(bl.size>MAXF){toast(`El archivo pesa más de ${MAXF/1048576} MB`);t.value='';return}const fid=uid();await putFile(fid,bl);
     if(DATA.qfiles[k])await delFile(DATA.qfiles[k].id);DATA.qfiles[k]={id:fid,name:f.name,type:f.type==='application/pdf'?'application/pdf':'image/jpeg'};saveSettings();qSheet();toast('Planilla guardada para todos los pacientes');return}
   if(t.dataset.estimg){const p=P(),s=(p.f.est||[]).find(x=>x.id===t.dataset.estimg);if(!s)return;const files=[...t.files];if(!files.length)return;toast('Guardando imágenes…');
-    for(const f of files){const bl=await shrink(f);const fid=uid();await putFile(fid,bl);(s.imgs=s.imgs||[]).push({id:fid,name:f.name,type:f.type==='application/pdf'?'application/pdf':'image/jpeg'})}
+    for(const f of files){const bl=await shrink(f);if(bl.size>MAXF){toast(`«${f.name}» pesa más de ${MAXF/1048576} MB y no se agregó`);continue}const fid=uid();await putFile(fid,bl);(s.imgs=s.imgs||[]).push({id:fid,name:f.name,type:f.type==='application/pdf'?'application/pdf':'image/jpeg'})}
     touch(p);rerender();toast(files.length>1?'Imágenes agregadas':'Imagen agregada');return}
   if(t.id==='impFile'&&t.files[0]){try{const obj=JSON.parse(await t.files[0].text());if(!obj||!obj.data||!Array.isArray(obj.data.patients))throw 0;draft={imp:obj};
     const n=obj.data.patients.length;
@@ -1771,14 +1780,14 @@ function pBandHTML(p){const zones=painZones(p),pct=fichaPct(p);
   return `<section class="pband" aria-label="Paciente">${regionArt(p)}
     <div class="pb-fig">${silhouette(p,84)}</div>
     <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span>${p.alta?`<span class="ptag altag">De alta · ${fmtD(p.alta)}</span>`:''}${p.pops.map(k=>`<span class="ptag p-${k}">${esc(POPL[k])}</span>`).join('')}<button class="btn ghost small" data-a="editPops">${p.pops.length?'Cambiar población':'Elegir población'}</button><button class="btn ghost small pmore" data-a="pMenu" aria-label="Más opciones del paciente" title="Más opciones">⋯</button></div>
-      ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
+      ${meta?`<div class="pb-meta" title="${meta}">${meta}</div>`:''}<div class="pb-pain">${pain||'Sin zonas de dolor marcadas (Entrevista → Dolor)'}</div></div>
     <div class="pb-stats">${painTrend(p)}<div class="stat" style="display:flex;align-items:center;gap:10px">${arcSmall(pct)}<div><b style="font-size:16px">${pct} %</b><small>de la ficha</small></div></div>
       <div class="pb-act"><button class="btn pri small" data-a="quickS">+ Sesión</button><button class="btn small" data-a="expOpen">Exportar</button></div></div></div></section>`}
 
 /* --- barra lateral: recientes --- */
 function recentsHTML(){const list=[...DATA.patients].filter(p=>!p.alta).sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
   const L=2*Math.PI*19;
-  return '<span class="rl">Recientes</span>'+list.map(p=>{const on=S.view==='patient'&&S.pid===p.id,pct=fichaPct(p),ini=(pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/).filter(Boolean)[0]||'?').slice(0,3).toUpperCase();
+  return '<span class="rl">Recientes</span>'+list.map(p=>{const on=S.view==='patient'&&S.pid===p.id,pct=fichaPct(p),ini=(()=>{const sg=pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/).filter(Boolean);let s=sg[0]||'?';if(s.length<2&&sg[1])s+=sg[1];return s.slice(0,3).toUpperCase()})();
     return `<button class="av${on?' on':''}" data-a="openP" data-id="${esc(p.id)}" title="${esc(pcode(p))}" aria-label="Abrir ${esc(pcode(p))}"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="#1b3034" stroke-width="3"/><circle cx="23" cy="23" r="19" fill="none" stroke="${on?'#2dd4bf':'#4f7a80'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(L*pct/100).toFixed(1)} 200" transform="rotate(-90 23 23)"/></svg><span>${esc(ini)}</span></button>`}).join('')}
 
 /* --- columna derecha --- */
@@ -1830,8 +1839,19 @@ function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.2';
+const APP_VERSION='0.2.1';
 const CHANGELOG=[
+  {v:'0.2.1',d:'2026-12-10',t:'Correcciones',items:[
+    'El botón y el gesto «atrás» podían desordenarse al cerrar una ventana y abrir otra pantalla con el mismo toque, y en casos raros salir de la app.',
+    'Sincronización: los cambios de dos dispositivos se combinan también cuando el que sincroniza tiene la versión más nueva.',
+    'Los PDF de más de 4 MB se suben a Drive por partes. Antes fallaban y la sincronización quedaba trabada.',
+    'Límite de 25 MB por archivo adjunto, con aviso.',
+    'Un archivo dañado en Drive ya no frena toda la sincronización.',
+    'Aviso cuando no se puede abrir la ventana de Google al sincronizar.',
+    'Si tenés Healper abierta en dos ventanas a la vez (la app instalada y una pestaña), cada una ve lo que guarda la otra.',
+    'Textos largos: la cabecera del paciente muestra el diagnóstico en dos líneas y el resumen del tratamiento ya no se superpone en el celular.',
+    'El gráfico de EVA muestra las últimas 40 sesiones cuando hay muchas.',
+    'Iniciales más claras en los pacientes recientes.']},
   {v:'0.2',d:'2026-12-10',t:'Parche de comodidad',items:[
     'Menú de opciones con clic derecho (compu) o manteniendo apretado (celular) en pacientes, sesiones, ejercicios, objetivos y bibliografía.',
     'El gesto o botón «atrás» del celular cierra ventanas y vuelve a la pantalla anterior, en vez de cerrar la app.',
@@ -1888,19 +1908,31 @@ async function doUpdate(b){if(b){b.disabled=true;b.textContent='Actualizando…'
   location.reload()}
 
 /* ---------- «atrás» del celular y del navegador ---------- */
-const NAV={ready:false,skip:0,stack:[]};
-function navInit(){if(NAV.ready)return;try{history.replaceState({h:'base'},'');NAV.ready=true;NAV.stack=[]}catch(e){}}
-function navPush(kind){if(!NAV.ready)return;try{history.pushState({h:kind},'');NAV.stack.push(kind)}catch(e){}}
+/* La historia del navegador se mantiene en una cola: cada «atrás» programático espera su popstate antes de seguir,
+   así nunca se desincroniza (antes, cerrar una ventana y abrir una pantalla en el mismo toque podía dejar la historia corrida). */
+const NAV={ready:false,stack:[],q:[],busy:false,done:null,to:0};
+function navInit(){if(NAV.ready)return;try{history.replaceState({h:'base',i:0},'');NAV.ready=true;NAV.stack=[]}catch(e){}}
+function navOp(op){if(!NAV.ready)return;NAV.q.push(op);navRun()}
+function navRun(){if(NAV.busy||!NAV.q.length)return;const op=NAV.q.shift();
+  if(op.t==='push'){try{history.pushState({h:op.k,i:op.i},'')}catch(e){}navRun();return}
+  NAV.busy=true;const done=()=>{if(!NAV.busy)return;NAV.busy=false;NAV.done=null;clearTimeout(NAV.to);navRun()};
+  NAV.done=done;NAV.to=setTimeout(done,800);try{history.go(op.n)}catch(e){done()}}
 const navTop=()=>NAV.stack[NAV.stack.length-1];
+function navPush(kind){if(!NAV.ready)return;NAV.stack.push(kind);navOp({t:'push',k:kind,i:NAV.stack.length})}
+function navPop(n){n=Math.min(n||1,NAV.stack.length);if(!n||!NAV.ready)return;NAV.stack.splice(-n);navOp({t:'go',n:-n})}
 function navSheetOpened(){if(navTop()!=='sheet')navPush('sheet')}
-function navSheetClosed(){if(NAV.ready&&navTop()==='sheet'){NAV.stack.pop();NAV.skip++;history.back()}}
+function navSheetClosed(){if(navTop()==='sheet')navPop(1)}
 function navView(from,to){if(!NAV.ready||from===to||to==='lock'||from==='lock')return;
-  if(to==='home'){const n=NAV.stack.length;if(n){NAV.stack=[];NAV.skip++;history.go(-n)}}else{if(navTop()==='sheet'){NAV.stack.pop();NAV.skip++;history.back()}navPush('view')}}
-function navBack(){if(NAV.ready&&navTop()==='view'&&$('#sheet').hidden){history.back();return true}return false}
-window.addEventListener('popstate',()=>{if(NAV.skip>0){NAV.skip--;return}
-  const popped=NAV.stack.pop();closeCtx();closePal();
-  if(!$('#sheet').hidden){if(sesDirtyGuard()){if(popped)navPush(popped);return}closeSheetNow(true);if(popped&&popped!=='sheet')navPush(popped);return}
-  if(popped==='view'){if(S.view==='backup'&&S.prev==='patient'&&P())go('patient',undefined,undefined,true);else go('home',undefined,undefined,true)}});
+  if(to==='home')navPop(NAV.stack.length);else{if(navTop()==='sheet')navPop(1);navPush('view')}}
+function viewBack(){if(S.view==='backup'&&S.prev==='patient'&&P())go('patient',undefined,undefined,true);else go('home',undefined,undefined,true)}
+function navBack(){if(NAV.ready&&navTop()==='view'&&$('#sheet').hidden){navPop(1);viewBack();return true}return false}
+window.addEventListener('popstate',e=>{if(NAV.done){NAV.done();return}if(!NAV.ready)return;
+  const i=e.state&&typeof e.state.i==='number'?e.state.i:0;
+  if(i>NAV.stack.length){navOp({t:'go',n:-(i-NAV.stack.length)});return}
+  closeCtx();closePal();
+  while(NAV.stack.length>i){const top=navTop();
+    if(top==='sheet'){if(!$('#sheet').hidden){if(sesDirtyGuard()){for(let k=i+1;k<=NAV.stack.length;k++)navOp({t:'push',k:NAV.stack[k-1],i:k});return}closeSheetNow(true)}NAV.stack.pop()}
+    else{NAV.stack.pop();if(!$('#sheet').hidden)closeSheetNow(true);viewBack()}}});
 
 /* ---------- cambios sin guardar en la ventana de sesión ---------- */
 const sesSnap=()=>{if(!draft||draft._kind!=='ses')return null;const v=id=>{const e=$(id);return e?e.value:''};
@@ -2058,6 +2090,16 @@ function backupBannerHTML(){if(!DATA.patients.length||S.view!=='home')return '';
   return `<div class="banner bk"><span>${last?'Hace más de un mes que no descargás un respaldo.':'Todavía no descargaste ningún respaldo.'} Es tu salida si alguna vez olvidás la contraseña.</span><button class="btn small pri" data-a="bkNow">Descargar</button><button class="btn small ghost" data-a="bkLater">Más tarde</button></div>`}
 function lastBackupTxt(){const l=+(LS.get('lastBackup')||0);return l?`Último respaldo descargado en este dispositivo: ${new Date(l).toLocaleDateString('es-UY',{day:'numeric',month:'short',year:'numeric'})}.`:'Todavía no descargaste un respaldo en este dispositivo.'}
 
+/* ---------- varias ventanas abiertas a la vez (app instalada + pestaña): cada una se entera de lo que guarda la otra ---------- */
+const BC=(()=>{try{return 'BroadcastChannel' in window?new BroadcastChannel('healper'):null}catch(e){return null}})(),TAB=Math.random().toString(36).slice(2);
+let bcPending=false;
+function bcSaved(){if(BC)try{BC.postMessage({t:'saved',id:TAB})}catch(e){}}
+async function reloadFromDisk(){bcPending=false;if(!idb)return;try{const d=await req('kv','readonly',s=>s.get('data'));if(!d)return;
+    if(d.enc){if(!V.key)return;loadData(await decJSON(V.key,d.enc))}else if(Array.isArray(d.patients))loadData(d);else return;
+    if(S.view==='patient'&&!P())S.view='home';rerender();if(typeof updSync==='function')updSync()}catch(e){}}
+if(BC)BC.onmessage=e=>{if(!e.data||e.data.t!=='saved'||e.data.id===TAB)return;if(saveT||!$('#sheet').hidden||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){bcPending=true;return}reloadFromDisk()};
+setInterval(()=>{if(bcPending&&!saveT&&$('#sheet').hidden&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))reloadFromDisk()},2000);
+
 /* ---------- enganches ---------- */
 let novChecked=false;
 function afterRender(){document.body.dataset.view=S.view;if(!novChecked&&S.view!=='lock'){novChecked=true;navInit();maybeShowNovedades()}}
@@ -2131,7 +2173,13 @@ async function dList(){const out=[];let pt='';
   return out}
 const dText=async id=>(await gfetch(`${DAPI}/${id}?alt=media`)).text();
 const dBytes=async id=>new Uint8Array(await (await gfetch(`${DAPI}/${id}?alt=media`)).arrayBuffer());
-async function dPut(name,body,props,mime){const id=V.fid[name];const meta=id?{appProperties:props}:{name,parents:['appDataFolder'],appProperties:props};
+async function dPutBig(name,body,props,mime){const id=V.fid[name];const meta=id?{appProperties:props}:{name,parents:['appDataFolder'],appProperties:props};
+  const size=body.byteLength!=null?body.byteLength:new Blob([body]).size;
+  const r=await gfetch(`${UAPI}${id?'/'+id:''}?uploadType=resumable&fields=id`,{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mime,'X-Upload-Content-Length':String(size)},body:JSON.stringify(meta)});
+  const loc=r.headers.get('Location')||r.headers.get('location');if(!loc)throw {code:'http',status:0};
+  let r2;try{r2=await fetch(loc,{method:'PUT',headers:{'Content-Type':mime},body})}catch(e){throw {code:'net'}}
+  if(!r2.ok)throw {code:r2.status===403?'quota':'http',status:r2.status};const j=await r2.json();V.fid[name]=j.id;return j.id}
+async function dPut(name,body,props,mime){if(body&&body.byteLength>4*1024*1024)return dPutBig(name,body,props,mime);const id=V.fid[name];const meta=id?{appProperties:props}:{name,parents:['appDataFolder'],appProperties:props};
   const bd='healper'+Math.random().toString(36).slice(2);
   const blob=new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: ${mime}\r\n\r\n`,body,`\r\n--${bd}--`]);
   const j=await (await gfetch(`${UAPI}${id?'/'+id:''}?uploadType=multipart&fields=id`,{method:id?'PATCH':'POST',headers:{'Content-Type':`multipart/related; boundary=${bd}`},body:blob})).json();
@@ -2174,7 +2222,7 @@ const localChanged=(name,lu)=>V.base[name]!=null&&lu>V.base[name];
 async function syncNow(fromUser){
   if(!V.on||!V.key){if(fromUser){S.prev=S.view;go('backup')}return}
   if(V.syncing){V.again=true;return}
-  if(!tokOk()){if(!fromUser){updSync();return}const ok=await askToken();if(!ok){updSync();return}}
+  if(!tokOk()){if(!fromUser){updSync();return}const ok=await askToken();if(!ok){if(TC&&GCLIENT)toast('No se pudo conectar con Google. Probá de nuevo');updSync();return}}
   V.syncing=true;V.err='';updSync();setStatus('Sincronizando…');
   try{await dList();
     if(!V.fid['vault.json'])await createRemoteMeta();else if(!V.meta||!V.meta.check)V.meta=JSON.parse(await dText(V.fid['vault.json']));
@@ -2183,13 +2231,14 @@ async function syncNow(fromUser){
     let changed=false;
     for(const p of DATA.patients){const n='p_'+p.id;if(V.base[n]==null&&V.remoteU[n]!=null&&V.remoteU[n]===p.updated)V.base[n]=p.updated}
     for(const name of Object.keys(V.fid)){
-      if(name.startsWith('p_')){const id=name.slice(2),ru=V.remoteU[name],loc=DATA.patients.find(p=>p.id===id),lu=loc?loc.updated:(DATA.del[id]||0);if(ru<=lu)continue;
-        const x=JSON.parse(await dText(V.fid[name])),both=loc&&localChanged(name,lu);
+      if(name.startsWith('p_')){const id=name.slice(2),ru=V.remoteU[name],loc=DATA.patients.find(p=>p.id===id),lu=loc?loc.updated:(DATA.del[id]||0),bs=V.base[name];
+        const both=!!loc&&bs!=null&&ru>bs&&lu>bs;if(ru<=lu&&!both)continue;
+        let x;try{x=JSON.parse(await dText(V.fid[name]))}catch(e){if(e&&e.code)throw e;continue}
         if(x.del){if(both){V.base[name]=ru;loc.updated=Date.now();changed=true;continue}
           if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;V.base[name]=ru;changed=true;continue}
         try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=mergePatient(np,loc);np.updated=Date.now()}
           const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];V.base[name]=ru;changed=true}catch(e){}}
-      else if(name==='s'&&V.remoteU.s>(DATA.su||0)){try{const st=await decJSON(V.key,JSON.parse(await dText(V.fid.s)));DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
+      else if(name==='s'&&V.remoteU.s>(DATA.su||0)){let sx;try{sx=JSON.parse(await dText(V.fid.s))}catch(e){if(e&&e.code)throw e;continue}try{const st=await decJSON(V.key,sx);DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
     if(changed){await writeNow();refreshAfterRemote()}
     for(const p of DATA.patients){const n='p_'+p.id,u=p.updated||0;if((V.remoteU[n]||0)<u){const e=await encJSON(V.key,p);await dPut(n,JSON.stringify(e),{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}
     for(const [id,u] of Object.entries(DATA.del)){const n='p_'+id;if((V.remoteU[n]||0)<u){await dPut(n,'{"del":true}',{u:String(u)},'application/json');V.remoteU[n]=u;V.base[n]=u}}
