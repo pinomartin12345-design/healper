@@ -219,4 +219,19 @@ mod pruebas {
         assert!(nombre_limpio(&"a".repeat(400)).chars().count() <= 150);
         assert_eq!(extension("Ficha.DOCX").as_deref(), Some("docx"));
     }
+
+    /// El pedido de la página llega solo con el origen (https://sitio/), sin la carpeta:
+    /// un permiso limitado a /healper/ deja a la app sin poder conectar con Google.
+    #[test]
+    fn el_permiso_de_la_pagina_va_por_sitio() {
+        let c: serde_json::Value = serde_json::from_str(include_str!("../capabilities/healper.json")).unwrap();
+        let urls = c["remote"]["urls"].as_array().unwrap();
+        assert!(!urls.is_empty());
+        for u in urls {
+            let u = u.as_str().unwrap();
+            let sin = u.strip_suffix("/*").expect("tiene que terminar en /*");
+            assert!(!sin.trim_start_matches("https://").contains('/'), "{u} no puede tener carpeta");
+            assert!(INICIO.starts_with(sin), "{u} tiene que ser el sitio de {INICIO}");
+        }
+    }
 }

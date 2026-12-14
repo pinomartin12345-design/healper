@@ -1,13 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "healper-publicada",
-  "description": "Lo que la Healper publicada puede pedirle a la app de Windows.",
+  "description": "Lo que la Healper publicada puede pedirle a la app de Windows. Va por sitio (no por carpeta) porque el pedido llega solo con el origen de la página; la ventana igual solo navega dentro de /healper/.",
   "windows": [
     "main"
   ],
   "remote": {
     "urls": [
-      "https://pinomartin12345-design.github.io/healper/*"
+      "https://pinomartin12345-design.github.io/*"
     ]
   },
   "permissions": [
