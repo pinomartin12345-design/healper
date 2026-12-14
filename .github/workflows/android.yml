@@ -46,7 +46,7 @@ jobs:
           KS: ${{ secrets.HEALPER_KEYSTORE }}
           KSP: ${{ secrets.HEALPER_KEYSTORE_PASS }}
         run: |
-          if [ -z "$KS" ] || [ -z "$KSP" ]; then echo "Faltan los secretos HEALPER_KEYSTORE y HEALPER_KEYSTORE_PASS" | tee -a "$RUNNER_TEMP/build.log"; exit 1; fi
+          if [ -z "$KS" ] || [ -z "$KSP" ]; then echo "Faltan los secretos HEALPER_KEYSTORE y HEALPER_KEYSTORE_PASS: compilo sin firmar solo para probar" | tee -a "$RUNNER_TEMP/build.log"; echo "NOSIGN=1" >> "$GITHUB_ENV"; exit 0; fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/healper.jks"
           echo "HEALPER_KS=$RUNNER_TEMP/healper.jks" >> "$GITHUB_ENV"
 
@@ -58,9 +58,11 @@ jobs:
           HEALPER_VCODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+          if [ "$NOSIGN" = "1" ]; then T=assembleDebug; else T=assembleRelease; fi
+          ./gradlew $T --no-daemon --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Publicar APK
+        if: env.NOSIGN != '1'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
