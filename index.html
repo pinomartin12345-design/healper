@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='e7bb15145cba';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='2598e47f818e';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -661,6 +661,17 @@ body.resting #view{padding-bottom:96px}
 .stp2 button+button{border-left:1px solid var(--prib)}
 .stp2 button:hover:not([aria-disabled=true]){background:var(--prid)}.stp2 button:active:not([aria-disabled=true]){background:var(--pri);color:var(--priink)}
 .stp2 button[aria-disabled=true]{opacity:.3;cursor:default}
+body.resting .toast{bottom:96px}body.resting .updbar{bottom:96px}
+@media(max-width:760px){body.resting .toast,body.resting .updbar{bottom:calc(150px + env(safe-area-inset-bottom))}}
+.fband .pb-code{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.fband.slim .pb-code{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fband.slim .ftag,.fband.slim .fav{flex:none}
+.wkh-top>div{min-width:0}.wkh h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.wk-clock{flex:none}
+.wkh-row{flex-wrap:wrap}.pb-act .btn{max-width:100%}.wx-t h3{overflow-wrap:anywhere}
+.fcard .pc-top{min-width:0;flex-wrap:wrap;row-gap:4px}.fcard .pc-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcard .pi{min-width:0}
+.mc-b h3{overflow-wrap:anywhere}.fday-n{flex:1 1 260px;max-width:100%}
+@media(max-width:380px){#status{display:none}.wkh h2{font-size:16px}.wk-clock.big{font-size:19px}}
+body:has(#updBar) .toast{bottom:84px}body.resting:has(#updBar) .toast{bottom:160px}
+@media(max-width:760px){body:has(#updBar) .toast{bottom:calc(190px + env(safe-area-inset-bottom))}body.resting:has(#updBar) .toast{bottom:calc(256px + env(safe-area-inset-bottom))}}
 
 </style>
 </head>
@@ -2078,7 +2089,10 @@ const FTPL={full:['Full body A','Full body B'],tp:['Torso','Pierna'],ppl:['Empuj
 const BM=[['peso','Peso','kg'],['cin','Cintura','cm'],['cad','Cadera','cm'],['pec','Pecho','cm'],['bra','Brazo','cm'],['mus','Muslo','cm'],['gra','Grasa corporal','%']];
 const FCH={},OPENF=new Set(),FMET={};
 function newFit(o){const p=newPatient(Object.assign({kind:'fit',days:[],wk:[],body:[],restDef:90},o));p.f.inicio=p.f.inicio||today();return p}
-function fitNorm(p){if(isFit(p))['days','wk','body'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=[]});return p}
+function fitNorm(p){if(!isFit(p))return p;['days','wk','body'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=[]});
+  /* si dos dispositivos empezaron un entrenamiento a la vez, queda abierto el más nuevo y el otro se cierra con lo que tenía hecho */
+  const op=p.wk.filter(w=>w&&w.open);if(op.length>1){op.sort((a,b)=>(b.t0||0)-(a.t0||0)).slice(1).forEach(w=>{w.open=false;delete w._ed;if(!w.t1)w.t1=w.t0||Date.now();wkClean(w)});p.wk=p.wk.filter(w=>w.open||w.ex.length)}
+  return p}
 
 /* ---------- números y fechas ---------- */
 const numW=v=>{const n=numOf(v);return n!=null&&n>0?n:0};
@@ -2095,6 +2109,7 @@ const dayDiff=iso=>Math.round((pd(today())-pd(iso))/864e5);
 const relD=iso=>{const n=dayDiff(iso);return n<=0?'hoy':n===1?'ayer':n<14?`hace ${n} días`:'el '+fmtDs(iso)};
 const clk=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 const durTxt=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`};
+const trunc=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
 const exKey=n=>normTxt(n||'').replace(/\s+/g,' ').trim();
 function repRange(reps){const t=String(reps||'').trim(),sec=secOf(t);if(sec!=null)return {time:sec};const m=t.match(/^(\d+)(?:\s*[-–a]\s*(\d+))?/);return m?{lo:+m[1],hi:m[2]?+m[2]:+m[1]}:null}
 
@@ -2109,9 +2124,9 @@ const prN=w=>w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.ok&&s.pr).length,0);
 const setTxt=(s,e)=>numW(s.w)?`${fmtR(numW(s.w))}×${numRp(s.r)}${e&&e.time?' s':''}`:`${numRp(s.r)}${e&&e.time?' s':''}`;
 function gkOf(p,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid);return exKey(r?r.name:e.name)}
 function gName(p,k,L){const r=p.rut.find(x=>exKey(x.name)===k);if(r)return r.name;for(let i=L.length-1;i>=0;i--){const e=L[i].ex.find(x=>gkOf(p,x)===k);if(e)return e.name}return k}
-function lastPerf(p,k,exceptId){const L=wkDone(p).filter(w=>w.id!==exceptId);for(let i=L.length-1;i>=0;i--){const es=L[i].ex.filter(x=>gkOf(p,x)===k),ss=es.flatMap(okSets);if(ss.length)return {w:L[i],e:es[0],sets:ss}}return null}
+function lastPerf(p,k,exc){const L=wkDone(p).filter(w=>exc&&typeof exc==='object'?w.id!==exc.id&&wkOrd(w,exc)<0:w.id!==exc);for(let i=L.length-1;i>=0;i--){const es=L[i].ex.filter(x=>gkOf(p,x)===k),ss=es.flatMap(okSets);if(ss.length)return {w:L[i],e:es[0],sets:ss}}return null}
 /* doble progresión: si la última vez llegaste al tope del rango en todas las series, toca subir */
-function suggest(p,r,exceptId){if(!r)return null;normR(r);const rg=repRange(r.reps);if(!rg||rg.time)return null;const lp=lastPerf(p,exKey(r.name),exceptId);if(!lp)return null;
+function suggest(p,r,exc){if(!r)return null;normR(r);const rg=repRange(r.reps);if(!rg||rg.time)return null;const lp=lastPerf(p,exKey(r.name),exc);if(!lp)return null;
   const target=numOf(r.sets)||lp.sets.length,top=Math.max(0,...lp.sets.map(s=>numW(s.w)));
   if(top>0){const work=lp.sets.filter(s=>numW(s.w)===top);if(work.length<target||!work.slice(0,target).every(s=>numRp(s.r)>=rg.hi))return null;const nw=r05(top+fitStep(top));
     return {w:nw,from:top,txt:`La vez pasada llegaste al tope (${work.slice(0,target).map(s=>numRp(s.r)).join(', ')} con ${fmtR(top)} kg). Probá ${fmtR(nw)} kg.`}}
@@ -2181,7 +2196,7 @@ function meCardHTML(me){if(!me)return `<section class="card mecard new"><div cla
   return `<section class="card mecard" data-ctx="fit" data-id="${esc(me.id)}"><button class="mc-open" data-a="openF" data-id="${esc(me.id)}" aria-label="Abrir tu perfil"></button><div class="mc-ic" aria-hidden="true">${icon('<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>','currentColor',30)}</div>
     <div class="mc-b"><h3>${esc(pcode(me))}${me.f.obj?` <span class="ptag ftag">${esc(me.f.obj)}</span>`:''}</h3>
       <p class="muted small">${L.length?`${weekCount(L)} esta semana · racha de ${streakW(L)} ${streakW(L)===1?'semana':'semanas'} · último ${relD(last.date)}`:'Todavía sin entrenamientos'}</p></div>
-    ${o?`<button class="btn pri" data-a="fGoWk" data-id="${esc(me.id)}">Seguir · <span class="wk-clock" data-t0="${o.t0}">${clk(Date.now()-o.t0)}</span></button>`:nd?`<button class="btn pri" data-a="fStart" data-id="${esc(nd.id)}" data-pid="${esc(me.id)}">Entrenar ${esc(nd.name)}</button>`:`<button class="btn pri" data-a="openF" data-id="${esc(me.id)}" data-t="rutina">Armar rutina</button>`}</section>`}
+    ${o?`<button class="btn pri" data-a="fGoWk" data-id="${esc(me.id)}">Seguir · <span class="wk-clock" data-t0="${o.t0}">${clk(Date.now()-o.t0)}</span></button>`:nd?`<button class="btn pri" data-a="fStart" data-id="${esc(nd.id)}" data-pid="${esc(me.id)}" title="Entrenar ${esc(nd.name)}">Entrenar ${esc(trunc(nd.name,26))}</button>`:`<button class="btn pri" data-a="openF" data-id="${esc(me.id)}" data-t="rutina">Armar rutina</button>`}</section>`}
 function fcardHTML(p){const L=wkDone(p),last=L[L.length-1],o=wkOpen(p);
   return `<button class="pcard fcard" data-a="openF" data-id="${esc(p.id)}" data-ctx="fit"><span class="fav" aria-hidden="true">${esc(fInit(p))}</span><span class="pi">
     <span class="pc-top"><b>${esc(pcode(p))}</b>${o?'<span class="ptag ftag live">Entrenando</span>':''}</span>
@@ -2206,7 +2221,7 @@ function fitBandHTML(p,slim){const L=wkDone(p),o=wkOpen(p),nd=nextDay(p),last=L[
     <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Atleta'}</span></div>
       ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${last?`Último entrenamiento ${relD(last.date)} · ${esc(last.dayName)}`:'Todavía sin entrenamientos'}</div></div>
     <div class="pb-stats"><div class="stat"><small>Esta semana</small><b>${weekCount(L)} ${weekCount(L)===1?'entreno':'entrenos'}</b></div><div class="stat"><small>Racha</small><b>${sw} ${sw===1?'semana':'semanas'}</b></div>
-      <div class="pb-act">${o?`<button class="btn pri small" data-a="fGoWk">Seguir · <span class="wk-clock" data-t0="${o.t0}">${clk(Date.now()-o.t0)}</span></button>`:nd?`<button class="btn pri small" data-a="fStart" data-id="${esc(nd.id)}">Entrenar ${esc(nd.name)}</button>`:`<button class="btn pri small" data-a="tab" data-t="rutina">Armar rutina</button>`}</div></div></div></section>`}
+      <div class="pb-act">${o?`<button class="btn pri small" data-a="fGoWk">Seguir · <span class="wk-clock" data-t0="${o.t0}">${clk(Date.now()-o.t0)}</span></button>`:nd?`<button class="btn pri small" data-a="fStart" data-id="${esc(nd.id)}" title="Entrenar ${esc(nd.name)}">Entrenar ${esc(trunc(nd.name,26))}</button>`:`<button class="btn pri small" data-a="tab" data-t="rutina">Armar rutina</button>`}</div></div></div></section>`}
 function fitSideHTML(p){const L=wkDone(p),nd=nextDay(p),rems=[];
   if(nd&&!wkOpen(p))rems.push(`<div class="rem">${icon(DBELL,'var(--pri)')}<div><b>Te toca</b><span>${esc(nd.name)} · ${p.rut.filter(r=>r.day===nd.id).length} ejercicios</span></div></div>`);
   const pr=[...L].reverse().flatMap(w=>w.ex.flatMap(e=>e.sets.filter(s=>s.ok&&s.pr).map(s=>({w,e,s})))).shift();
@@ -2238,10 +2253,10 @@ function wkHTML(p,w){const names=fexNames(p);
     <div class="wkh-row"><span class="wkst" id="wkSt" title="Kilos levantados en total: kilos × repeticiones de cada serie hecha, sumados">${wkStTxt(w)}</span><span class="sp"></span><button class="btn ghost small" data-a="fWkMenu" data-id="${esc(w.id)}" aria-label="Más opciones del entrenamiento">⋯</button><button class="btn pri small" data-a="fFin">Terminar</button></div></section>
   ${w.ex.map(e=>wxHTML(p,w,e)).join('')}
   <section class="card wxadd"><form id="wxAddF" class="wxaf"><input id="wxName" list="fexList" placeholder="Agregar ejercicio" required autocomplete="off" aria-label="Agregar ejercicio"><button class="btn">Agregar</button></form>
-    ${w.day?`<label class="tgl small"><input type="checkbox" id="wxToRut"> Sumarlo también a la rutina de ${esc(w.dayName)}</label>`:''}
+    ${w.day&&p.days.some(d=>d.id===w.day)?`<label class="tgl small"><input type="checkbox" id="wxToRut"> Sumarlo también a la rutina de ${esc(w.dayName)}</label>`:''}
     <datalist id="fexList">${names.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></section>
   <button class="btn pri big" data-a="fFin">Terminar entrenamiento</button>`}
-function wxHTML(p,w,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid),k=gkOf(p,e),lp=lastPerf(p,k,w.id),sg=r&&!e.sugDone&&!e.sets.some(s=>s.ok)?suggest(p,r,w.id):null,time=!!e.time;
+function wxHTML(p,w,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid),k=gkOf(p,e),lp=lastPerf(p,k,w),sg=r&&!e.sugDone&&!e.sets.some(s=>s.ok)?suggest(p,r,w):null,time=!!e.time;
   return `<section class="card wx" data-wx="${esc(e.id)}"><div class="wx-h"><div class="wx-t"><h3>${esc(e.name)}</h3>${r?`<span class="small muted">${esc(presTxt(normR(r))||'sin dosis')}${r.rest?' · descanso '+esc(r.rest):''}</span>`:''}</div>
       <button class="btn ghost small" data-a="fExMenu" data-id="${esc(e.id)}" data-ctx="wx" aria-label="Opciones de ${esc(e.name)}">⋯</button></div>
     ${lp?`<p class="wx-last">La vez pasada <span class="muted">(${relD(lp.w.date)})</span>: ${lp.sets.map(s=>setTxt(s,e)).join(' · ')}</p>`:`<p class="wx-last muted">Primera vez con este ejercicio${r&&kgOf(r.load)!=null?': arrancá con lo indicado':''}</p>`}
@@ -2263,7 +2278,7 @@ function wkSheet(p,w){const n=setsN(w),v=wkVol(w);openSheet(`<span class="eyebro
   <div class="actions"><button class="btn danger" data-a="fWkDel" data-id="${esc(w.id)}">Eliminar</button><span class="sp"></span><button class="btn" data-a="fWkCopy" data-id="${esc(w.id)}">Copiar</button><button class="btn" data-a="fWkEdit" data-id="${esc(w.id)}">Editar</button><button class="btn pri" data-a="close">Cerrar</button></div>`)}
 const wkTxt=(p,w)=>[`${w.dayName} · ${fmtD(w.date)}${w.t1&&w.t0?' · '+durTxt(w.t1-w.t0):''}`,...w.ex.filter(e=>okSets(e).length).map(e=>`${e.name}: ${okSets(e).map(s=>setTxt(s,e)+(s.pr?' (récord)':'')).join(', ')}${e.nota?' — '+e.nota:''}`),wkVol(w)?`Kilos levantados en total: ${fmtVol(wkVol(w))} kg`:''].filter(Boolean).join('\n');
 function finSheet(p,w){const c=JSON.parse(JSON.stringify(w));wkClean(c);const n=setsN(c);
-  if(!n){openSheet(`<h2>No marcaste ninguna serie</h2><p class="muted">Si entrenaste, marcá las series con ✓ (o escribí las repeticiones) y terminá de nuevo. Si no, podés descartarlo.</p><div class="actions"><button class="btn danger" data-a="fDiscard" data-id="${esc(w.id)}">Descartar entrenamiento</button><span class="sp"></span><button class="btn pri" data-a="close">Seguir</button></div>`);return}
+  if(!n){openSheet(`<h2>No marcaste ninguna serie</h2><p class="muted">Si entrenaste, marcá las series con ✓ (o escribí las repeticiones) y terminá de nuevo. Si no, podés descartarlo.</p><div class="actions"><button class="btn danger" data-a="fDiscard" data-id="${esc(w.id)}">${w._ed&&EDSNAP[w.id]?'Descartar los cambios':'Descartar entrenamiento'}</button><span class="sp"></span><button class="btn pri" data-a="close">Seguir</button></div>`);return}
   const prs=markPRs(p,c),ups=rutUpdates(p,c),v=wkVol(c),prev=w.day?wkDone(p).filter(x=>x.id!==w.id&&x.day===w.day&&wkOrd(x,w)<0).pop():null,pv=prev?wkVol(prev):0,upOn=LS.get('fUpd')!=='0';
   const drop=w.ex.reduce((a,e)=>a+e.sets.filter(s=>!s.ok&&!numRp(s.r)).length,0);
   openSheet(`<div class="fin"><span class="eyebrow">${esc(w.dayName)}</span><h2>${prs.length?'¡Entrenamiento con récord!':'¡Bien ahí, entrenamiento hecho!'}</h2>
@@ -2363,7 +2378,7 @@ function fitPerfilHTML(p){const rd=p.restDef||90,snd=LS.get('restSound')!=='0';
     <label class="f"><span>Notas</span><textarea data-ff="notas" rows="3" placeholder="Lesiones, molestias, preferencias, horarios…">${esc(p.f.notas||'')}</textarea></label></section>
   <section class="card"><h3>Durante el entrenamiento</h3><label class="f"><span>Descanso si el ejercicio no tiene uno</span><select data-fp="restDef">${[45,60,90,120,150,180,240].map(s=>`<option value="${s}"${s===rd?' selected':''}>${s<120?s+' s':(s/60)+' min'}</option>`).join('')}</select></label>
     <label class="tgl"><input type="checkbox" data-fls="restSound"${snd?' checked':''}> <span>Sonido al terminar el descanso <small>En este dispositivo. El celular vibra igual.</small></span></label></section>
-  <section class="card"><h3>${p.me?'Borrar tu perfil':'Eliminar atleta'}</h3><p class="muted small">Borra el perfil con su rutina, sus entrenamientos y sus medidas. Vas a poder deshacerlo durante unos segundos.</p><button class="btn danger" data-a="fDelP">${p.me?'Borrar mi perfil':'Eliminar a '+esc(pcode(p))}</button></section>`}
+  <section class="card"><h3>${p.me?'Borrar tu perfil':'Eliminar atleta'}</h3><p class="muted small">Borra el perfil con su rutina, sus entrenamientos y sus medidas. Vas a poder deshacerlo durante unos segundos.</p><button class="btn danger" data-a="fDelP">${p.me?'Borrar mi perfil':'Eliminar este atleta'}</button></section>`}
 
 /* ---------- dibujar la vista ---------- */
 function fitRender(p,v,th,bh,sd){$('#ttl').textContent=pcode(p);bh.innerHTML=fitBandHTML(p,!!wkOpen(p)&&S.tab==='entrenar');sd.hidden=false;sd.innerHTML=fitSideHTML(p);
@@ -2395,15 +2410,18 @@ function fitCtx(kind,el){if(!['fit','fday','fwk','wx','wkm'].includes(kind))retu
     it.push({l:'Quitar de este entrenamiento',d:1,f:()=>{const pid=p.id,wid=w.id,snap=JSON.parse(JSON.stringify(e));w.ex.splice(i,1);touch(p);rerender();
       toastUndo(`${e.name} quitado`,()=>{const q=findP(pid),ww=q&&q.wk.find(x=>x.id===wid);if(!ww)return;ww.ex.splice(Math.min(i,ww.ex.length),0,snap);touch(q);rerender()})}});return {t:e.name,it}}
   if(kind==='wkm'){const w=p.wk.find(x=>x.id===id);if(!w)return null;
+    const disc=w._ed?{l:'Descartar los cambios',f:()=>wkUndoEdit(p,w)}:{l:'Descartar entrenamiento',d:1,f:()=>wkDel(p,w.id)};
     return {t:w.dayName,it:[{l:'Cambiar la fecha',f:()=>openSheet(`<h2>Fecha del entrenamiento</h2><label class="f"><span>Fecha</span><input type="date" id="fwDate" value="${esc(w.date)}" max="${today()}"></label><div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="fDateOk" data-id="${esc(w.id)}">Guardar</button></div>`)},
-      {l:'Descartar entrenamiento',d:1,f:()=>wkDel(p,w.id)}]}}
+      disc].concat(w._ed?[{l:'Eliminar entrenamiento',d:1,f:()=>wkDel(p,w.id)}]:[])}}
   return undefined}
 function exHistSheet(p,e){const k=gkOf(p,e),L=wkDone(p),pts=exPts(p,k,L).reverse().slice(0,12);
   openSheet(`<h2>${esc(e.name)}</h2>${pts.length?`<ul class="recl">${pts.map(x=>`<li><b>${fmtD(x.date)}</b><span>${x.ss.map(s=>esc(setTxt(s,{time:x.time}))+(s.pr?' 🏆':'')).join(' · ')}</span></li>`).join('')}</ul>`:'<p class="muted">Todavía no hay registros anteriores.</p>'}
   <div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Cerrar</button></div>`)}
+function wkUndoEdit(p,w){const s=EDSNAP[w.id],i=p.wk.indexOf(w);if(i<0)return;if(s){p.wk[i]=s;delete EDSNAP[w.id]}else{w.open=false;delete w._ed;wkClean(w);if(!w.t1)w.t1=w.t0}REST=null;touch(p);render();toast('Cambios descartados')}
 function wkDel(p,wid){const pid=p.id,i=p.wk.findIndex(x=>x.id===wid);if(i<0)return;const snap=JSON.parse(JSON.stringify(p.wk[i]));if(snap.open)REST=null;p.wk.splice(i,1);touch(p);if(!$('#sheet').hidden)closeSheetNow();render();
   toastUndo(snap.open?'Entrenamiento descartado':'Entrenamiento eliminado',()=>{const q=findP(pid);if(!q||q.wk.some(x=>x.id===wid))return;if(snap.open&&wkOpen(q))snap.open=false;q.wk.push(snap);touch(q);render()})}
-function wkEdit(p,w){const o=wkOpen(p);if(o&&o.id!==w.id){toast('Primero terminá el entrenamiento en curso');return}if(!$('#sheet').hidden)closeSheetNow();w.open=true;w._ed=1;touch(p);S.tab='entrenar';LAST[p.id]='entrenar';render();window.scrollTo(0,0)}
+const EDSNAP={};
+function wkEdit(p,w){const o=wkOpen(p);if(o&&o.id!==w.id){toast('Primero terminá el entrenamiento en curso');return}if(!$('#sheet').hidden)closeSheetNow();EDSNAP[w.id]=JSON.parse(JSON.stringify(w));w.open=true;w._ed=1;touch(p);S.tab='entrenar';LAST[p.id]='entrenar';render();window.scrollTo(0,0)}
 
 /* ---------- acciones ---------- */
 function fitClick(a,b){const id=b.dataset.id,p=P();
@@ -2421,20 +2439,21 @@ function fitClick(a,b){const id=b.dataset.id,p=P();
   if(!isFit(p))return false;const w=wkOpen(p);
   switch(a){
   case 'fSet':{if(!w)return true;const e=w.ex.find(x=>x.id===id),i=+b.dataset.i,s=e&&e.sets[i];if(!s)return true;audioPrime();
-    if(s.ok){s.ok=false;delete s.pr}else{const r=e.rid&&p.rut.find(x=>x.id===e.rid),ph=phFor(e,i,lastPerf(p,gkOf(p,e),w.id),r);if(!s.w&&ph.w)s.w=ph.w;if(!s.r&&ph.r)s.r=ph.r;
+    if(s.ok){s.ok=false;delete s.pr}else{const r=e.rid&&p.rut.find(x=>x.id===e.rid),ph=phFor(e,i,lastPerf(p,gkOf(p,e),w),r);if(!s.w&&ph.w)s.w=ph.w;if(!s.r&&ph.r)s.r=ph.r;
       if(!numRp(s.r)){toast(e.time?'Anotá los segundos':'Anotá las repeticiones');const ri=document.querySelector(`[data-fs="${CSS.escape(e.id)}"][data-i="${i}"][data-k="r"]`);if(ri)ri.focus();return true}
       s.ok=true;const pr=prCheck(p,w,e,s);if(pr){s.pr=1;toast(`🏆 Récord en ${e.name}: ${pr}`);try{navigator.vibrate&&navigator.vibrate([40,60,40,60,120])}catch(err){}}else delete s.pr;
       if(e.sets.some(x=>!x.ok)||w.ex.some(x=>x!==e&&x.sets.some(y=>!y.ok)))startRest(restFor(p,e))}
     touch(p);refreshWx(p,w,e);return true}
   case 'fAddSet':{const e=w&&w.ex.find(x=>x.id===id);if(!e)return true;e.sets.push({w:'',r:'',ok:false});touch(p);refreshWx(p,w,e);return true}
-  case 'fDelSet':{const e=w&&w.ex.find(x=>x.id===id);if(!e||e.sets.length<2)return true;let j=-1;for(let k=e.sets.length-1;k>=0;k--)if(!e.sets[k].ok){j=k;break}if(j<0)j=e.sets.length-1;e.sets.splice(j,1);touch(p);refreshWx(p,w,e);return true}
-  case 'fSug':{const e=w&&w.ex.find(x=>x.id===id),r=e&&e.rid&&p.rut.find(x=>x.id===e.rid),sg=r&&suggest(p,r,w.id);if(!sg||!sg.w)return true;e.sug=sg.w;e.sugDone=1;e.sets.forEach(s=>{if(!s.ok){s.w='';s.r=''}});touch(p);refreshWx(p,w,e);toast(`Hoy probás ${fmtR(sg.w)} kg`);return true}
+  case 'fDelSet':{const e=w&&w.ex.find(x=>x.id===id);if(!e||e.sets.length<2)return true;let j=-1;for(let k=e.sets.length-1;k>=0;k--)if(!e.sets[k].ok){j=k;break}if(j<0)j=e.sets.length-1;const sn=e.sets.splice(j,1)[0];touch(p);refreshWx(p,w,e);
+    if(sn.ok){const pid=p.id,wid=w.id,eid=e.id;toastUndo(`Serie ${j+1} quitada`,()=>{const q=findP(pid),ww=q&&q.wk.find(x=>x.id===wid),ee=ww&&ww.ex.find(x=>x.id===eid);if(!ee)return;ee.sets.splice(Math.min(j,ee.sets.length),0,sn);touch(q);if(S.pid===pid)refreshWx(q,ww,ee)})}return true}
+  case 'fSug':{const e=w&&w.ex.find(x=>x.id===id),r=e&&e.rid&&p.rut.find(x=>x.id===e.rid),sg=r&&suggest(p,r,w);if(!sg||!sg.w)return true;e.sug=sg.w;e.sugDone=1;e.sets.forEach(s=>{if(!s.ok){s.w='';s.r=''}});touch(p);refreshWx(p,w,e);toast(`Hoy probás ${fmtR(sg.w)} kg`);return true}
   case 'fExMenu':case 'fDayMenu':case 'fWkMenu':{const el=a==='fWkMenu'?document.createElement('div'):b;if(a==='fWkMenu'){el.dataset.ctx='wkm';el.dataset.id=id}const rc=b.getBoundingClientRect();openCtx(el,rc.left,rc.bottom+4,false);return true}
   case 'fFin':if(w)finSheet(p,w);return true;
   case 'fFinOk':{const ww=p.wk.find(x=>x.id===id);if(!ww)return true;wkClean(ww);if(!setsN(ww)){closeSheet(true);return true}const prs=markPRs(p,ww),up=$('#finUpd');if(up)LS.set('fUpd',up.checked?'1':'0');
-    const ups=up&&up.checked?rutUpdates(p,ww):[];ups.forEach(u=>setR(p,u.r,{load:u.to}));if(!ww._ed||!ww.t1)ww.t1=Date.now();delete ww._ed;ww.open=false;REST=null;restTick();touch(p);closeSheet(true);S.tab='entrenar';LAST[p.id]='entrenar';render();window.scrollTo(0,0);
+    const ups=up&&up.checked?rutUpdates(p,ww):[];ups.forEach(u=>setR(p,u.r,{load:u.to}));if(!ww._ed||!ww.t1)ww.t1=Date.now();delete ww._ed;delete EDSNAP[ww.id];ww.open=false;REST=null;restTick();touch(p);closeSheet(true);S.tab='entrenar';LAST[p.id]='entrenar';render();window.scrollTo(0,0);
     toast(`Entrenamiento guardado${prs.length?` · 🏆 ${prs.length} ${prs.length===1?'récord':'récords'}`:''}${ups.length?' · rutina actualizada':''}`);return true}
-  case 'fDiscard':wkDel(p,id);return true;
+  case 'fDiscard':{const ww=p.wk.find(x=>x.id===id);if(ww&&ww._ed&&EDSNAP[id]){closeSheet(true);wkUndoEdit(p,ww)}else wkDel(p,id);return true}
   case 'fDateOk':{const ww=p.wk.find(x=>x.id===id),v=$('#fwDate').value;if(ww&&v){ww.date=v>today()?today():v;touch(p)}closeSheet(true);render();return true}
   case 'fRest':{if(!REST)return true;const d=b.dataset.d;if(d==='x')REST=null;else{REST.end+=(+d)*1000;if(REST.at&&REST.end>Date.now())delete REST.at;REST.dur=Math.max(REST.dur,(REST.end-Date.now())/1000)}restTick();return true}
   case 'fWkView':{const ww=p.wk.find(x=>x.id===id);if(ww)wkSheet(p,ww);return true}
@@ -2472,8 +2491,8 @@ document.addEventListener('submit',e=>{const f=e.target,p=P();if(!isFit(p))retur
     p.rut.push(it);touch(p);rerender();const nf=document.querySelector(`.fadd[data-day="${CSS.escape(f.dataset.day)}"] input[name=n]`);if(nf)nf.focus();return}
   if(f.id==='wxAddF'){e.preventDefault();const w=wkOpen(p);if(!w)return;const n=($('#wxName').value||'').trim();if(!n)return;
     let r=p.rut.find(x=>exKey(x.name)===exKey(n)&&(!w.day||x.day===w.day))||p.rut.find(x=>exKey(x.name)===exKey(n));
-    const tr=$('#wxToRut');if(!r&&tr&&tr.checked&&w.day){r=normR({id:uid(),name:n,sets:'3',reps:'',load:'',rest:'',freq:'',nota:'',hist:[],day:w.day});p.rut.push(r)}
-    const e2=newEx(p,r,n,lastPerf(p,exKey(r?r.name:n),w.id));w.ex.push(e2);touch(p);rerender();const el=document.querySelector(`.wx[data-wx="${CSS.escape(e2.id)}"]`);if(el)el.scrollIntoView({block:'center'});return}},true);
+    const tr=$('#wxToRut');if(!r&&tr&&tr.checked&&w.day&&p.days.some(d=>d.id===w.day)){r=normR({id:uid(),name:n,sets:'3',reps:'',load:'',rest:'',freq:'',nota:'',hist:[],day:w.day});p.rut.push(r)}
+    const e2=newEx(p,r,n,lastPerf(p,exKey(r?r.name:n),w));w.ex.push(e2);touch(p);rerender();const el=document.querySelector(`.wx[data-wx="${CSS.escape(e2.id)}"]`);if(el)el.scrollIntoView({block:'center'});return}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('brand')){e.preventDefault();e.target.click()}});
 
 /* ---------- atleta de ejemplo: ~10 semanas de entrenamiento para ver los gráficos ---------- */
@@ -2619,8 +2638,16 @@ function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.6';
+const APP_VERSION='0.4.7';
 const CHANGELOG=[
+  {v:'0.4.7',d:'2026-12-14',t:'Revisión de errores',items:[
+    'Mientras corre el descanso, o cuando aparece el aviso de versión nueva, el botón «Deshacer» ya no queda tapado.',
+    'Si empezás un entrenamiento en el celular y otro en la compu, al sincronizar queda abierto el más nuevo y el otro se guarda con lo que tenía hecho.',
+    'Al editar un entrenamiento viejo, «Descartar los cambios» lo deja como estaba (antes lo borraba). Eliminarlo sigue estando en el menú.',
+    '«La vez pasada» toma el entrenamiento anterior a la fecha del que estás cargando, también si lo cargás con fecha atrasada.',
+    'Quitar una serie ya hecha se puede deshacer.',
+    'Nombres muy largos ya no rompen la cabecera, el entrenamiento ni las tarjetas en pantallas chicas.',
+    'En Fitness también podés tirar hacia abajo para sincronizar.']},
   {v:'0.4.6',d:'2026-12-14',t:'Calendario de constancia más claro',items:['El calendario de Constancia ocupa el ancho de la tarjeta, muestra los siete días, marca con claridad hoy y los días que todavía no pasaron, y explica cómo se lee.']},
   {v:'0.4.5',d:'2026-12-14',t:'Atleta de ejemplo',items:['En Fitness, «Ver un atleta de ejemplo» crea un perfil con unas 10 semanas de entrenamientos, récords, peso y medidas, para ver cómo quedan todos los gráficos. Se borra desde su Perfil.']},
   {v:'0.4.4',d:'2026-12-14',t:'Subir y bajar en un toque',items:['En la rutina, debajo de series, repeticiones, carga y descanso hay botones − y + para bajar o subir un escalón en un toque. Los cambios de dosis quedan en el historial y se pueden deshacer.','El descanso sube y baja de a 15 segundos. Si lo escribís sin unidad (por ejemplo «60»), se toma como segundos.','Mientras entrenás, el número de abajo ahora dice qué es: los kilos levantados en total (kilos × repeticiones de cada serie, sumados).']},
@@ -2848,7 +2875,7 @@ document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[
     if(dy>110){c.style.transform='';if(sesDirtyGuard()){return}closeSheet()}else c.style.transform='';setTimeout(()=>{c.style.transition=''},200)},{passive:true})})();
 /* tirar hacia abajo la lista de pacientes para sincronizar */
 (()=>{let st=null;const ind=()=>{let d=$('#ptr');if(!d){d=document.createElement('div');d.id='ptr';d.className='ptr';document.body.appendChild(d)}return d};
-  document.addEventListener('touchstart',e=>{if(S.view!=='home'||!$('#sheet').hidden||window.scrollY>0||e.touches.length!==1||typeof syncNow!=='function'||!V.on)return;
+  document.addEventListener('touchstart',e=>{if((S.view!=='home'&&S.view!=='fit')||!$('#sheet').hidden||window.scrollY>0||e.touches.length!==1||typeof syncNow!=='function'||!V.on)return;
     if(e.target.closest('input,textarea'))return;st={y:e.touches[0].clientY,dy:0}},{passive:true});
   document.addEventListener('touchmove',e=>{if(!st)return;st.dy=e.touches[0].clientY-st.y;const d=ind();
     if(st.dy>12&&window.scrollY<=0){d.classList.add('on');d.style.transform=`translate(-50%,${Math.min(st.dy*.5,70)}px)`;d.textContent=st.dy>90?'Soltá para sincronizar':'Tirá para sincronizar';d.classList.toggle('ready',st.dy>90)}else{d.classList.remove('on')}},{passive:true});
@@ -3046,7 +3073,7 @@ async function syncNow(fromUser){
         let x;try{x=JSON.parse(await dText(V.fid[name]))}catch(e){if(e&&e.code)throw e;continue}
         if(x.del){if(both){V.base[name]=ru;loc.updated=Date.now();changed=true;continue}
           if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;V.base[name]=ru;changed=true;continue}
-        try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=mergePatient(np,loc);np.updated=Date.now()}
+        try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=fitNorm(mergePatient(np,loc));np.updated=Date.now()}
           const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];V.base[name]=ru;changed=true}catch(e){}}
       else if(name==='s'&&V.remoteU.s>(DATA.su||0)){let sx;try{sx=JSON.parse(await dText(V.fid.s))}catch(e){if(e&&e.code)throw e;continue}try{const st=await decJSON(V.key,sx);DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
     if(changed){await writeNow();refreshAfterRemote()}

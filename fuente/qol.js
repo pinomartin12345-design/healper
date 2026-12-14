@@ -1,8 +1,16 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.6';
+const APP_VERSION='0.4.7';
 const CHANGELOG=[
+  {v:'0.4.7',d:'2026-12-14',t:'Revisión de errores',items:[
+    'Mientras corre el descanso, o cuando aparece el aviso de versión nueva, el botón «Deshacer» ya no queda tapado.',
+    'Si empezás un entrenamiento en el celular y otro en la compu, al sincronizar queda abierto el más nuevo y el otro se guarda con lo que tenía hecho.',
+    'Al editar un entrenamiento viejo, «Descartar los cambios» lo deja como estaba (antes lo borraba). Eliminarlo sigue estando en el menú.',
+    '«La vez pasada» toma el entrenamiento anterior a la fecha del que estás cargando, también si lo cargás con fecha atrasada.',
+    'Quitar una serie ya hecha se puede deshacer.',
+    'Nombres muy largos ya no rompen la cabecera, el entrenamiento ni las tarjetas en pantallas chicas.',
+    'En Fitness también podés tirar hacia abajo para sincronizar.']},
   {v:'0.4.6',d:'2026-12-14',t:'Calendario de constancia más claro',items:['El calendario de Constancia ocupa el ancho de la tarjeta, muestra los siete días, marca con claridad hoy y los días que todavía no pasaron, y explica cómo se lee.']},
   {v:'0.4.5',d:'2026-12-14',t:'Atleta de ejemplo',items:['En Fitness, «Ver un atleta de ejemplo» crea un perfil con unas 10 semanas de entrenamientos, récords, peso y medidas, para ver cómo quedan todos los gráficos. Se borra desde su Perfil.']},
   {v:'0.4.4',d:'2026-12-14',t:'Subir y bajar en un toque',items:['En la rutina, debajo de series, repeticiones, carga y descanso hay botones − y + para bajar o subir un escalón en un toque. Los cambios de dosis quedan en el historial y se pueden deshacer.','El descanso sube y baja de a 15 segundos. Si lo escribís sin unidad (por ejemplo «60»), se toma como segundos.','Mientras entrenás, el número de abajo ahora dice qué es: los kilos levantados en total (kilos × repeticiones de cada serie, sumados).']},
@@ -230,7 +238,7 @@ document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[
     if(dy>110){c.style.transform='';if(sesDirtyGuard()){return}closeSheet()}else c.style.transform='';setTimeout(()=>{c.style.transition=''},200)},{passive:true})})();
 /* tirar hacia abajo la lista de pacientes para sincronizar */
 (()=>{let st=null;const ind=()=>{let d=$('#ptr');if(!d){d=document.createElement('div');d.id='ptr';d.className='ptr';document.body.appendChild(d)}return d};
-  document.addEventListener('touchstart',e=>{if(S.view!=='home'||!$('#sheet').hidden||window.scrollY>0||e.touches.length!==1||typeof syncNow!=='function'||!V.on)return;
+  document.addEventListener('touchstart',e=>{if((S.view!=='home'&&S.view!=='fit')||!$('#sheet').hidden||window.scrollY>0||e.touches.length!==1||typeof syncNow!=='function'||!V.on)return;
     if(e.target.closest('input,textarea'))return;st={y:e.touches[0].clientY,dy:0}},{passive:true});
   document.addEventListener('touchmove',e=>{if(!st)return;st.dy=e.touches[0].clientY-st.y;const d=ind();
     if(st.dy>12&&window.scrollY<=0){d.classList.add('on');d.style.transform=`translate(-50%,${Math.min(st.dy*.5,70)}px)`;d.textContent=st.dy>90?'Soltá para sincronizar':'Tirá para sincronizar';d.classList.toggle('ready',st.dy>90)}else{d.classList.remove('on')}},{passive:true});

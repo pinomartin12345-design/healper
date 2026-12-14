@@ -105,7 +105,7 @@ async function syncNow(fromUser){
         let x;try{x=JSON.parse(await dText(V.fid[name]))}catch(e){if(e&&e.code)throw e;continue}
         if(x.del){if(both){V.base[name]=ru;loc.updated=Date.now();changed=true;continue}
           if(loc){for(const fid of fileIds(loc))await delLocal(fid)}DATA.patients=DATA.patients.filter(p=>p.id!==id);DATA.del[id]=ru;V.base[name]=ru;changed=true;continue}
-        try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=mergePatient(np,loc);np.updated=Date.now()}
+        try{let np=migrate(await decJSON(V.key,x));np.updated=ru;if(both){np=fitNorm(mergePatient(np,loc));np.updated=Date.now()}
           const i=DATA.patients.findIndex(p=>p.id===id);if(i<0)DATA.patients.push(np);else DATA.patients[i]=np;delete DATA.del[id];V.base[name]=ru;changed=true}catch(e){}}
       else if(name==='s'&&V.remoteU.s>(DATA.su||0)){let sx;try{sx=JSON.parse(await dText(V.fid.s))}catch(e){if(e&&e.code)throw e;continue}try{const st=await decJSON(V.key,sx);DATA.qtext=obj(st.qtext);DATA.qfiles=obj(st.qfiles);DATA.su=V.remoteU.s;changed=true}catch(e){}}}
     if(changed){await writeNow();refreshAfterRemote()}
