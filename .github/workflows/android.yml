@@ -30,6 +30,20 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Espejo de Maven Central (Maven Central limita los pedidos desde GitHub)
+        shell: bash
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/espejo.gradle <<'GRADLE'
+          def espejo = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+            buildscript { repositories { google(); maven { url espejo } } }
+            repositories { google(); maven { url espejo } }
+          }
+          GRADLE
+
       - name: Dependencias
         working-directory: app
         shell: bash
@@ -59,7 +73,11 @@ jobs:
         run: |
           chmod +x gradlew
           if [ "$NOSIGN" = "1" ]; then T=assembleDebug; else T=assembleRelease; fi
-          ./gradlew $T --no-daemon --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+          for i in 1 2 3; do
+            if ./gradlew $T --no-daemon --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"; then exit 0; fi
+            echo "Intento $i falló; espero y reintento" | tee -a "$RUNNER_TEMP/build.log"; sleep $((i*45))
+          done
+          exit 1
 
       - name: Publicar APK
         if: env.NOSIGN != '1'
