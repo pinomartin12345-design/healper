@@ -106,7 +106,7 @@ function fitTick(){document.querySelectorAll('.wk-clock[data-t0]').forEach(el=>{
 function fitHomeHTML(){const me=meP(),al=FITS().filter(p=>!p.me).sort((a,b)=>b.updated-a.updated);
   return `<div class="wrap"><div class="hhead"><h2>Fitness</h2><span class="muted" style="margin-bottom:4px">Tu entrenamiento y el de tus atletas</span></div>
   ${meCardHTML(me)}
-  <div class="hhead fh2"><h3>Atletas</h3><span class="sp"></span><button class="btn" data-a="fNew">+ Nuevo atleta</button></div>
+  <div class="hhead fh2"><h3>Atletas</h3><span class="sp"></span>${FITS().some(p=>p.demo)?'':'<button class="btn ghost" data-a="fDemo">Ver un atleta de ejemplo</button>'}<button class="btn" data-a="fNew">+ Nuevo atleta</button></div>
   ${al.length?`<div class="pgrid">${al.map(fcardHTML).join('')}</div>`:`<p class="muted pad">Si entrenás a alguien, creá su perfil: solo pide un nombre o apodo y el objetivo. Nada de ficha clínica.</p>`}</div>`}
 function weekCount(L){const w0=monOf(today());return new Set(L.filter(w=>w.date>=w0).map(w=>w.date)).size}
 function streakW(L){const has=new Set(L.map(w=>monOf(w.date)));let k=monOf(today()),n=0;if(!has.has(k))k=addDays(k,-7);while(has.has(k)){n++;k=addDays(k,-7)}return n}
@@ -344,6 +344,7 @@ function fitClick(a,b){const id=b.dataset.id,p=P();
   case 'openF':openFit(id,b.dataset.t);return true;
   case 'fMe':{let me=meP();if(!me){me=newFit({me:true,f:{code:'Yo'}});DATA.patients.push(me);touch(me)}openFit(me.id,me.rut.length?'entrenar':'rutina');return true}
   case 'fNew':newFitSheet();return true;
+  case 'fDemo':fitDemo();return true;
   case 'fNObj':{const i=$('#fnObj');if(i)i.value=i.value===b.dataset.v?'':b.dataset.v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b&&i.value===b.dataset.v));return true}
   case 'fNewOk':{const n=($('#fnName').value||'').trim();if(!n){toast('Escribí un nombre o apodo');$('#fnName').focus();return true}const q=newFit({f:{code:n,obj:($('#fnObj').value||'').trim()}});DATA.patients.push(q);touch(q);closeSheet(true);openFit(q.id,'rutina');toast('Perfil creado: armale la rutina');return true}
   case 'fStart':{const q=b.dataset.pid?findP(b.dataset.pid):p;if(q&&isFit(q))startWk(q,id);return true}
@@ -406,3 +407,34 @@ document.addEventListener('submit',e=>{const f=e.target,p=P();if(!isFit(p))retur
     const tr=$('#wxToRut');if(!r&&tr&&tr.checked&&w.day){r=normR({id:uid(),name:n,sets:'3',reps:'',load:'',rest:'',freq:'',nota:'',hist:[],day:w.day});p.rut.push(r)}
     const e2=newEx(p,r,n,lastPerf(p,exKey(r?r.name:n),w.id));w.ex.push(e2);touch(p);rerender();const el=document.querySelector(`.wx[data-wx="${CSS.escape(e2.id)}"]`);if(el)el.scrollIntoView({block:'center'});return}},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('brand')){e.preventDefault();e.target.click()}});
+
+/* ---------- atleta de ejemplo: ~10 semanas de entrenamiento para ver los gráficos ---------- */
+function fitDemo(){const ex=FITS().find(p=>p.demo);if(ex){openFit(ex.id,'progreso');return}
+  let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const w0=addDays(monOf(today()),-63),p=newFit({demo:true,f:{code:'Ejemplo',obj:'Hipertrofia',inicio:w0,notas:'Atleta de ejemplo para ver cómo se ven los gráficos. Podés borrarlo desde Perfil cuando quieras.'}});
+  const D=[['Empuje',[['Press banca','4','8–10',90,47.5,'w'],['Press militar','3','8–10',90,25,'w'],['Fondos','3','8–12',60,0,'bw']]],
+    ['Tirón',[['Dominadas','3','6–10',120,0,'bw'],['Remo con barra','3','8–10',90,40,'w']]],
+    ['Piernas',[['Sentadilla','4','5',150,70,'lin'],['Peso muerto rumano','3','8–10',120,50,'w'],['Plancha','3','30 s',45,0,'time']]]];
+  const st={};
+  D.forEach(([dn,exs])=>{const d={id:uid(),name:dn};p.days.push(d);exs.forEach(([n,s,r,rest,w,t])=>{const it=normR({id:uid(),name:n,sets:s,reps:r,load:w?`${fmtR(w)} kg`:'',rest:rest+' s',freq:'',nota:'',hist:[],day:d.id});p.rut.push(it);
+    const rg=repRange(r);st[it.id]={t,w,lo:rg.lo||rg.time,hi:rg.hi||rg.time,reps:Array(+s).fill(t==='bw'?rg.lo-1:rg.lo||rg.time),n:0}})});
+  let k=0;
+  for(let wk=0;wk<10;wk++)for(const off of [0,2,4]){const date=addDays(w0,7*wk+off);if(date>=today()||(wk>0&&rnd()<.08))continue;
+    const d=p.days[k%3],items=p.rut.filter(r=>r.day===d.id);k++;
+    const ex=items.map(r=>{const s=st[r.id],ns=+r.sets;let sets;
+      if(s.t==='w'){sets=s.reps.map((x,i)=>({w:fmtR(s.w),r:String(Math.max(s.lo-1,x-(i===ns-1&&rnd()<.4?1:0))),ok:true}))}
+      else if(s.t==='lin'){const fail=rnd()<.15;sets=Array.from({length:ns},(_,i)=>({w:fmtR(s.w),r:String(fail&&i===ns-1?4:5),ok:true}))}
+      else if(s.t==='bw'){const b=s.reps[0];sets=Array.from({length:ns},(_,i)=>({w:'',r:String(Math.max(1,b-(i?1:0)-(i===ns-1&&rnd()<.5?1:0))),ok:true}))}
+      else{const b=s.reps[0];sets=Array.from({length:ns},(_,i)=>({w:'',r:String(b-(i===ns-1?5:0)),ok:true}))}
+      return {id:uid(),rid:r.id,name:r.name,sets,nota:'',...(s.t==='time'?{time:1}:{})}});
+    const t0=pd(date).getTime()+(18*60+Math.round(rnd()*60))*6e4;p.wk.push({id:uid(),date,day:d.id,dayName:d.name,t0,t1:t0+(44+Math.round(rnd()*22))*6e4,open:false,ex,nota:''});
+    items.forEach(r=>{const s=st[r.id],old=s.w;s.n++;
+      if(s.t==='w'){if(s.reps.every(x=>x>=s.hi)){s.w=r05(s.w+fitStep(s.w));s.reps=s.reps.map(()=>s.lo)}else s.reps=s.reps.map(x=>Math.min(s.hi,x+(rnd()<.85?1:0)))}
+      else if(s.t==='lin'){if(rnd()<.85)s.w+=2.5}
+      else if(s.t==='bw'){if(rnd()<.55)s.reps=s.reps.map(x=>Math.min(s.hi+3,x+1))}
+      else if(s.n%2===0)s.reps=s.reps.map(x=>x+5);
+      if(s.w!==old){r.hist.push({date,txt:`${r.sets}×${r.reps} · ${fmtR(old)} kg`,sets:r.sets,reps:r.reps,load:`${fmtR(old)} kg`});r.load=`${fmtR(s.w)} kg`}
+      if(s.t==='time')r.reps=`${s.reps[0]} s`})}
+  for(let wk=0;wk<10;wk++){const date=addDays(w0,7*wk);if(date>today())break;const b={id:uid(),date,peso:Math.round((80.4-.27*wk+(rnd()-.5)*.6)*10)/10};
+    if(wk%2===0)b.cin=Math.round((89-.4*wk)*10)/10;if(wk%3===0){b.pec=Math.round((101+.2*wk)*10)/10;b.bra=Math.round((35+.12*wk)*10)/10}p.body.push(b)}
+  wkDone(p).forEach(w=>markPRs(p,w));DATA.patients.push(p);touch(p);openFit(p.id,'progreso');toast('Atleta de ejemplo creado: mirá su progreso')}
