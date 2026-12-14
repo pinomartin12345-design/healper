@@ -8,7 +8,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 const cacheable=u=>(u.origin===location.origin&&!u.pathname.endsWith('/version.json'))||/^(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)$/.test(u.hostname);
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(!cacheable(u))return;
   if(r.cache==='reload'||r.cache==='no-cache'||r.cache==='no-store'){e.respondWith(fetch(r).then(res=>{if(res&&res.ok){const cl=res.clone();caches.open(C).then(c=>c.put(r,cl))}return res}).catch(()=>caches.match(r).then(h=>h||new Response('',{status:504}))));return}
-  if(r.mode==='navigate'){e.respondWith(caches.open(C).then(async c=>{const hit=await c.match('./index.html')||await c.match('./');
+  if(r.mode==='navigate'){const sc=new URL('./',self.registration.scope).pathname;if(u.origin!==location.origin||(u.pathname!==sc&&u.pathname!==sc+'index.html'))return;e.respondWith(caches.open(C).then(async c=>{const hit=await c.match('./index.html')||await c.match('./');
       const net=fetch(r).then(res=>{if(res.ok)c.put('./index.html',res.clone());return res}).catch(()=>null);
       if(hit){e.waitUntil(net);return hit}return (await net)||new Response('<h1>Sin conexión</h1>',{headers:{'Content-Type':'text/html; charset=utf-8'},status:503})}));return}
   e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(r);
