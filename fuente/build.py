@@ -6,7 +6,7 @@ import os,sys,shutil
 H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(H)
 rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
 sh=rd('shell.html');css=rd('app.css')
-common=['catalog.js','app.js','features.js','rutina.js','design.js','qol.js','crypto.js']
+common=['catalog.js','app.js','features.js','rutina.js','fitness.js','design.js','qol.js','crypto.js']
 def bundle(parts):return sh.replace('/*CSS*/',css).replace('/*JS*/','\n'.join(rd(p) for p in parts))
 cid=rd('client_id.txt').strip() if os.path.exists(os.path.join(H,'client_id.txt')) else ''
 head=f"""<link rel="manifest" href="manifest.webmanifest">

@@ -1,8 +1,17 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.3';
+const APP_VERSION='0.4';
 const CHANGELOG=[
+  {v:'0.4',d:'2026-12-14',t:'Fitness',items:[
+    'Nuevo espacio Fitness en la barra, con su propio verde musgo: tu entrenamiento y el de tus alumnos, sin ficha clínica.',
+    'Rutina por días (Full body, Torso / Pierna, Empuje / Tirón / Piernas o los que armes), con series, repeticiones, carga y descanso.',
+    '«Entrenar hoy»: te dice qué día toca y anotás serie por serie. Cada serie viene sugerida con lo de la vez pasada: casi todo es tocar ✓.',
+    'Temporizador de descanso al marcar cada serie, con vibración y un aviso sonoro que podés apagar.',
+    'Récords personales al momento (🏆) y sugerencia para subir la carga cuando llegaste al tope del rango.',
+    'Progreso por ejercicio (peso máximo, 1RM estimado, volumen o repeticiones), peso corporal y medidas, y un calendario de constancia.',
+    'Al terminar, un resumen del entrenamiento y la opción de actualizar las cargas de la rutina.',
+    'Para alumnos: «Copiar rutina para enviar» y «Mostrar progreso» en grande.']},
   {v:'0.3',d:'2026-12-14',t:'Rutina renovada',items:[
     'La rutina se edita ahí mismo: nombre, series, repeticiones o tiempo, carga, descanso e indicaciones, sin abrir ventanas ni borrar y volver a cargar.',
     'Progresar en un toque: + serie, + reps y + carga. El valor anterior queda en el historial con la fecha.',
@@ -95,7 +104,7 @@ function navSheetOpened(){if(navTop()!=='sheet')navPush('sheet')}
 function navSheetClosed(){if(navTop()==='sheet')navPop(1)}
 function navView(from,to){if(!NAV.ready||from===to||to==='lock'||from==='lock')return;
   if(to==='home')navPop(NAV.stack.length);else{if(navTop()==='sheet')navPop(1);navPush('view')}}
-function viewBack(){if(S.view==='backup'&&S.prev==='patient'&&P())go('patient',undefined,undefined,true);else go('home',undefined,undefined,true)}
+function viewBack(){const g=v=>go(v,undefined,undefined,true);if(S.view==='backup'&&(S.prev==='patient'||S.prev==='fitp')&&P())g(S.prev);else if(S.view==='fitp'||(S.view==='backup'&&S.prev==='fit'))g('fit');else g('home')}
 function navBack(){if(NAV.ready&&navTop()==='view'&&$('#sheet').hidden){navPop(1);viewBack();return true}return false}
 window.addEventListener('popstate',e=>{if(NAV.done){NAV.done();return}if(!NAV.ready)return;
   const i=e.state&&typeof e.state.i==='number'?e.state.i:0;
@@ -125,6 +134,7 @@ const findP=id=>DATA.patients.find(x=>x.id===id);
 let CTX=null;
 function ctxItems(el){const p=P(),id=el.dataset.id,par=el.dataset.par;const it=[];
   const kind=el.dataset.ctx||(el.classList.contains('pcard')||el.classList.contains('av')?'pac':el.classList.contains('scard')?'ses':el.classList.contains('rmain')?'rut':el.classList.contains('o-txt')?'obj':'');
+  {const fr=fitCtx(kind,el);if(fr!==undefined)return fr}if(kind==='pac'&&isFit(findP(id)))return fitCtx('fit',el);if(kind==='rut'&&isFit(p))return fitRutCtx(p,id);
   if(kind==='pac'){const q=findP(id);if(!q)return null;
     it.push({l:'Abrir',f:()=>openPatient(q.id)},{l:'Nueva sesión',f:()=>{openPatient(q.id,'sesiones');sesSheet(q)}},{l:'Exportar ficha',f:()=>{S.pid=q.id;exportSheet(q)}},
       {l:'Cambiar población',f:()=>{S.pid=q.id;draft={pops:q.pops.slice()};popSheet('Población del paciente',q.pops,'data-a="savePops"')}},
@@ -179,13 +189,13 @@ function delBib(p,bid){const pid=p.id,i=p.bib.findIndex(x=>x.id===bid);if(i<0)re
   p.bib.splice(i,1);touch(p);rerender();const used=toastUndo('Referencia borrada',()=>{const q=findP(pid);if(!q||q.bib.some(x=>x.id===bid))return;q.bib.splice(Math.min(i,q.bib.length),0,snap);touch(q);rerender()});
   if(snap.fileId)delLater([snap.fileId],used)}
 function delPatient(p){const snap=JSON.parse(JSON.stringify(p)),pid=p.id,code=pcode(p),fids=fileIds(p);
-  DATA.patients=DATA.patients.filter(x=>x.id!==pid);DATA.del[pid]=Date.now();schedPush(pid,1);save();if(!$('#sheet').hidden)closeSheetNow(true);go('home');
+  DATA.patients=DATA.patients.filter(x=>x.id!==pid);DATA.del[pid]=Date.now();schedPush(pid,1);save();if(!$('#sheet').hidden)closeSheetNow(true);go(isFit(snap)?'fit':'home');
   const used=toastUndo(`${code} eliminado`,()=>{if(findP(pid))return;delete DATA.del[pid];snap.updated=Date.now();DATA.patients.push(snap);schedPush(pid,1);save();render();toast(`${code} recuperado`)},9000);
   delLater(fids,used,9000)}
 function askDelP(p){S.pid=p.id;const b=document.createElement('button');b.dataset.a='delP';b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
 function moveR(p,i,d){const j=i+d;if(j<0||j>=p.rut.length)return;[p.rut[i],p.rut[j]]=[p.rut[j],p.rut[i]];touch(p);rerender()}
 function toggleAlta(p){if(p.alta){delete p.alta;toast(`${pcode(p)} vuelve a tus pacientes activos`)}else{p.alta=today();toast(`${pcode(p)} dado de alta`)}touch(p);render()}
-function openPatient(id,tab){S.blk='hc';S.sys=null;if(!$('#sheet').hidden)closeSheetNow(true);go('patient',id,tab||LAST[id]||(findP(id)&&findP(id).ses.length?'sesiones':'ficha'))}
+function openPatient(id,tab){if(isFit(findP(id))){openFit(id,tab);return}S.blk='hc';S.sys=null;if(!$('#sheet').hidden)closeSheetNow(true);go('patient',id,tab||LAST[id]||(findP(id)&&findP(id).ses.length?'sesiones':'ficha'))}
 async function copyTxt(t,ok){try{await navigator.clipboard.writeText(t);toast(ok||'Copiado')}catch(e){openSheet(`<h2>Copiar</h2><textarea rows="8" readonly>${esc(t)}</textarea><div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Cerrar</button></div>`)}}
 function sesTxt(p,s){return [`${pcode(p)} · sesión del ${fmtD(s.date)}${s.reeval?' (reevaluación)':''}`,s.evaPre!=null||s.evaPost!=null?`EVA: ${s.evaPre??'–'} → ${s.evaPost??'–'}`:'',sesExTxt(p,s),(s.tags||[]).length?'Etiquetas: '+s.tags.join(', '):'',s.nota?'Nota: '+s.nota:'',s.plan?'Para la próxima: '+s.plan:''].filter(Boolean).join('\n')}
 /* repetir ejercicios de una sesión anterior en la sesión nueva abierta */
@@ -194,14 +204,14 @@ function repeatInto(p,src){if(!draft||draft._kind!=='ses'||!src)return;const ids
   draft.extra=JSON.parse(JSON.stringify(src.extra||[]));draft._op=Object.keys(draft.det);const sx=$('#sEx');if(sx)sx.innerHTML=sesExHTML(p);toast(`Ejercicios de la sesión del ${fmtD(src.date)} copiados`)}
 
 /* ---------- gestos del celular ---------- */
-const NOSWIPE='input,textarea,select,.grip,.tabs,.syschips,.dials,.dial,.chips,.lrt,.tablewrap,table,.rg,.bodymap,[data-noswipe],.seg,.sxd,.hscroll';
+const NOSWIPE='input,textarea,select,.grip,.sets,.fcal,.tabs,.syschips,.dials,.dial,.chips,.lrt,.tablewrap,table,.rg,.bodymap,[data-noswipe],.seg,.sxd,.hscroll';
 let sw=null;
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),tg:e.target,sc:window.scrollY}},{passive:true});
 document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t,tg=sw.tg;sw=null;
   if(dt>650||Math.abs(dx)<75||Math.abs(dy)>50||Math.abs(dx)<Math.abs(dy)*1.8)return;
-  if(S.view!=='patient'||!$('#sheet').hidden||Date.now()-lpFired<800||!tg.closest||!tg.closest('#view,#bandHost')||tg.closest(NOSWIPE))return;
-  const i=TABS.findIndex(([k])=>k===S.tab),j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;
-  S.tab=TABS[j][0];if(S.pid)LAST[S.pid]=S.tab;render();window.scrollTo(0,0);const v=$('#view');v.classList.remove('sl','sr');void v.offsetWidth;v.classList.add(dx<0?'sl':'sr');
+  if((S.view!=='patient'&&S.view!=='fitp')||!$('#sheet').hidden||Date.now()-lpFired<800||!tg.closest||!tg.closest('#view,#bandHost')||tg.closest(NOSWIPE))return;
+  const TT=S.view==='fitp'?FTABS:TABS,i=TT.findIndex(([k])=>k===S.tab),j=i+(dx<0?1:-1);if(j<0||j>=TT.length)return;
+  S.tab=TT[j][0];if(S.pid)LAST[S.pid]=S.tab;render();window.scrollTo(0,0);const v=$('#view');v.classList.remove('sl','sr');void v.offsetWidth;v.classList.add(dx<0?'sl':'sr');
   const tb=document.querySelector('.tabs [aria-selected=true]');if(tb)tb.scrollIntoView({block:'nearest',inline:'center'})},{passive:true});
 /* deslizar hacia abajo para cerrar ventanas */
 (()=>{let st=null;const card=()=>$('.sheet-card');
@@ -224,10 +234,12 @@ function palItems(){const p=S.view==='patient'?P():null,it=[];
   const act=(l,h,f)=>it.push({l,h,f,k:'a'});
   if(p){act('Nueva sesión',pcode(p),()=>{S.tab='sesiones';LAST[p.id]='sesiones';render();sesSheet(p)});act('Exportar ficha',pcode(p),()=>exportSheet(p));
     TABS.forEach(([k,l])=>{if(k!==S.tab)act('Ir a '+l,pcode(p),()=>{S.tab=k;LAST[p.id]=k;render();window.scrollTo(0,0)})})}
+  const fp=S.view==='fitp'?P():null;if(fp){const p=fp;act('Entrenar',pcode(p),()=>{S.tab='entrenar';LAST[p.id]='entrenar';render()});FTABS.forEach(([k,l])=>{if(k!==S.tab)act('Ir a '+l,pcode(p),()=>{S.tab=k;LAST[p.id]=k;render();window.scrollTo(0,0)})})}
+  act('Fitness','Tu entrenamiento y tus alumnos',()=>clickA('fit'));act('Nuevo alumno','Fitness',()=>{go('fit');clickA('fNew')});
   act('Nuevo paciente','',()=>clickA('newP'));act('Ficha en blanco para imprimir','',()=>clickA('blank'));act('Mis pacientes','',()=>{S.q='';go('home')});
   act('Datos y seguridad','Respaldo, sincronización, novedades',()=>clickA('backup'));if(typeof syncNow==='function'&&V.on)act('Sincronizar ahora','Google Drive',()=>syncNow(true));
   act('Novedades','Versión '+APP_VERSION,()=>novedadesSheet());act('Atajos y gestos','',()=>atajosSheet());
-  const pats=[...DATA.patients].sort((a,b)=>b.updated-a.updated).map(q=>({l:pcode(q),h:[q.f.dx||q.f.motivo||'',q.alta?'de alta':''].filter(Boolean).join(' · '),f:()=>openPatient(q.id),k:'p',pops:q.pops.map(k=>POPL[k]).join(' ')}));
+  const pats=[...DATA.patients].sort((a,b)=>b.updated-a.updated).map(q=>isFit(q)?{l:pcode(q),h:['Fitness',q.f.obj||''].filter(Boolean).join(' · '),f:()=>openFit(q.id),k:'f'}:{l:pcode(q),h:[q.f.dx||q.f.motivo||'',q.alta?'de alta':''].filter(Boolean).join(' · '),f:()=>openPatient(q.id),k:'p',pops:q.pops.map(k=>POPL[k]).join(' ')});
   return pats.concat(it)}
 function clickA(a){const b=document.createElement('button');b.dataset.a=a;b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
 function openPal(){if(PAL)return;closeCtx();const d=document.createElement('div');d.id='pal';d.className='pal';
@@ -237,7 +249,7 @@ function openPal(){if(PAL)return;closeCtx();const d=document.createElement('div'
   d.addEventListener('click',e=>{const li=e.target.closest('[data-pi]');if(li){palRun(+li.dataset.pi)}})}
 function palRender(){if(!PAL)return;const q=normTxt($('#palQ').value.trim());const words=q.split(/\s+/).filter(Boolean);
   PAL.list=PAL.all.filter(x=>{const hay=normTxt(x.l+' '+(x.h||'')+' '+(x.pops||''));return words.every(w=>hay.includes(w))}).slice(0,12);PAL.sel=Math.min(PAL.sel,Math.max(0,PAL.list.length-1));
-  $('#palL').innerHTML=PAL.list.length?PAL.list.map((x,i)=>`<li role="option" data-pi="${i}" aria-selected="${i===PAL.sel}" class="${x.k==='p'?'pp':'pa'}"><b>${esc(x.l)}</b>${x.h?`<span>${esc(x.h)}</span>`:''}<em>${x.k==='p'?'Paciente':'Acción'}</em></li>`).join(''):'<li class="pe">Sin resultados</li>'}
+  $('#palL').innerHTML=PAL.list.length?PAL.list.map((x,i)=>`<li role="option" data-pi="${i}" aria-selected="${i===PAL.sel}" class="${x.k==='p'||x.k==='f'?'pp':'pa'}"><b>${esc(x.l)}</b>${x.h?`<span>${esc(x.h)}</span>`:''}<em>${x.k==='p'?'Paciente':x.k==='f'?'Fitness':'Acción'}</em></li>`).join(''):'<li class="pe">Sin resultados</li>'}
 function palRun(i){const x=PAL&&PAL.list[i];closePal();if(x)setTimeout(x.f,0)}
 function closePal(){const d=$('#pal');if(d)d.remove();PAL=null}
 document.addEventListener('keydown',e=>{
@@ -249,9 +261,10 @@ document.addEventListener('keydown',e=>{
   if(typing||e.ctrlKey||e.metaKey||e.altKey||!$('#sheet').hidden||S.view==='lock')return;
   const k=e.key;
   if(k==='?'){e.preventDefault();atajosSheet()}
-  else if(k==='n'||k==='N'){e.preventDefault();clickA('newP')}
+  else if(k==='n'||k==='N'){e.preventDefault();clickA(inFit()?'fNew':'newP')}
   else if(k==='/'){e.preventDefault();if(S.view!=='home'){S.q='';go('home')}setTimeout(()=>{const q=$('#q');if(q)q.focus()},30)}
   else if((k==='s'||k==='S')&&S.view==='patient'&&P()){e.preventDefault();const p=P();S.tab='sesiones';LAST[p.id]='sesiones';render();sesSheet(p)}
+  else if(/^[1-4]$/.test(k)&&S.view==='fitp'&&P()){e.preventDefault();S.tab=FTABS[+k-1][0];LAST[S.pid]=S.tab;render();window.scrollTo(0,0)}
   else if(/^[1-6]$/.test(k)&&S.view==='patient'&&P()){e.preventDefault();S.tab=TABS[+k-1][0];LAST[S.pid]=S.tab;render();window.scrollTo(0,0)}});
 
 /* ---------- recordatorio de respaldo ---------- */
@@ -273,7 +286,7 @@ setInterval(()=>{if(bcPending&&!saveT&&$('#sheet').hidden&&!(document.activeElem
 
 /* ---------- enganches ---------- */
 let novChecked=false;
-function afterRender(){document.body.dataset.view=S.view;if(!novChecked&&S.view!=='lock'){novChecked=true;navInit();maybeShowNovedades()}}
+function afterRender(){document.body.dataset.view=S.view;fitAfterRender();if(!novChecked&&S.view!=='lock'){novChecked=true;navInit();maybeShowNovedades()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 window.addEventListener('online',()=>setTimeout(checkUpdate,1500));
 setTimeout(checkUpdate,3000);

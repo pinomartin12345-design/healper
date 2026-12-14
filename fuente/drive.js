@@ -80,7 +80,7 @@ function autoSync(){clearTimeout(V.autoT);if(V.on&&V.key&&tokOk()&&navigator.onL
 const isEmptyV=v=>v==null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length);
 function unionBy(a,b,key){const out=(a||[]).slice(),seen=new Set(out.map(key));for(const x of b||[]){const k=key(x);if(!seen.has(k)){out.push(x);seen.add(k)}}return out}
 function mergePatient(r,l){const m=JSON.parse(JSON.stringify(r)),idk=x=>x&&x.id?x.id:JSON.stringify(x);
-  for(const k of ['ses','rut','bib'])m[k]=unionBy(m[k],l[k],idk);
+  for(const k of ['ses','rut','bib','days','wk','body'])if(m[k]||l[k])m[k]=unionBy(m[k],l[k],idk);
   m.tests=unionBy(m.tests,l.tests,x=>x.id||[x.k,x.ses,x.date,x.ts].join('|'));
   m.objs=unionBy(m.objs,l.objs,idk).map(o=>{const lo=(l.objs||[]).find(x=>x.id===o.id);return lo?Object.assign(o,{spec:unionBy(o.spec,lo.spec,idk)}):o});
   m.pops=[...new Set([...(m.pops||[]),...(l.pops||[])])];m.f=m.f||{};for(const [k,v] of Object.entries(l.f||{}))if(isEmptyV(m.f[k])&&!isEmptyV(v))m.f[k]=v;

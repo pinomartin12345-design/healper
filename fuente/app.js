@@ -36,7 +36,7 @@ async function fileURL(id){if(urlCache.has(id))return urlCache.get(id);const b=a
 /* ================= MODELO ================= */
 function newPatient(o){return Object.assign({id:uid(),pops:[],f:{},tests:[],na:{},objs:[],rut:[],rutInd:'',ses:[],bib:[],created:Date.now(),updated:Date.now()},o)}
 function migrate(p){
-  if(p&&p.f&&typeof p.f==='object'){const n=newPatient({});Object.assign(n,p);['pops','tests','objs','rut','ses','bib'].forEach(k=>{if(!Array.isArray(n[k]))n[k]=[]});if(!n.na||typeof n.na!=='object')n.na={};n.rut.forEach(normR);return n}
+  if(p&&p.f&&typeof p.f==='object'){const n=newPatient({});Object.assign(n,p);['pops','tests','objs','rut','ses','bib'].forEach(k=>{if(!Array.isArray(n[k]))n[k]=[]});if(!n.na||typeof n.na!=='object')n.na={};n.rut.forEach(normR);return fitNorm(n)}
   /* versión 1 → versión 2 */
   const c=p.cif||{},f={};
   if(p.code)f.code=p.code;if(p.age)f.edad=p.age;if(p.occ)f.ocup=p.occ;if(p.motivo)f.motivo=p.motivo;if(p.dxMed)f.dx=p.dxMed;if(p.antec)f.antecOtros=p.antec;if(p.medic)f.meds=p.medic;
@@ -69,7 +69,9 @@ function render(){const v=$('#view'),p=P(),th=$('#tabsHost'),bh=$('#bandHost'),s
   if(S.view==='lock'){$('#ttl').textContent='Bloqueado';v.innerHTML=lockHTML();return}
   if(S.view==='home'){$('#ttl').textContent='Mis pacientes';v.innerHTML=homeHTML()}
   else if(S.view==='backup'){$('#ttl').textContent='Datos y seguridad';v.innerHTML=backupHTML()}
-  else if(p){$('#ttl').textContent=pcode(p);bh.innerHTML=pBandHTML(p);sd.hidden=false;sd.innerHTML=sideHTML(p);
+  else if(S.view==='fit'){$('#ttl').textContent='Fitness';v.innerHTML=fitHomeHTML()}
+  else if(isFit(p)){if(S.view!=='fitp')S.view='fitp';fitRender(p,v,th,bh,sd)}
+  else if(p){if(S.view==='fitp'){S.view='fit';render();return}$('#ttl').textContent=pcode(p);bh.innerHTML=pBandHTML(p);sd.hidden=false;sd.innerHTML=sideHTML(p);
     th.innerHTML=`<nav class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-a="tab" data-t="${k}">${l}${k==='sesiones'&&p.ses.length?` <span class="cnt">${p.ses.length}</span>`:''}</button>`).join('')}</nav>`;
     const fn={ficha:fichaHTML,sesiones:sesHTML,evolucion:evoHTML,rutina:rutHTML,objetivos:objHTML,biblio:bibHTML}[S.tab]||fichaHTML;
     v.innerHTML=`<div class="wrap">${fn(p)}</div>`;
@@ -77,19 +79,19 @@ function render(){const v=$('#view'),p=P(),th=$('#tabsHost'),bh=$('#bandHost'),s
     if(S.tab==='evolucion'){drawEvo(p);drawExCharts(p)}
     if(S.tab==='ficha'){hydrateThumbs();const nav=document.querySelector('.syschips'),c=nav&&nav.querySelector('[aria-pressed=true]');if(c)nav.scrollLeft=c.offsetLeft-nav.clientWidth/2+c.clientWidth/2}
     v.querySelectorAll('textarea').forEach(grow)}
-  else{S.view='home';render()}
+  else{S.view=S.view==='fitp'?'fit':'home';render();return}
   if(typeof afterRender==='function')afterRender()}
 
 /* ================= INICIO ================= */
 function lastSes(p){return [...p.ses].sort(bySesDate).pop()}
-function homeHTML(){const q=S.q.trim().toLowerCase(),nAlta=DATA.patients.filter(p=>p.alta).length,hf=nAlta?(S.homeF||'act'):'act';
-  const list=DATA.patients.filter(p=>q?true:hf==='alta'?!!p.alta:!p.alta).filter(p=>!q||[p.f.code,p.f.dx,p.f.motivo,...p.pops.map(k=>POPL[k])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
+function homeHTML(){const PS=CLIN(),q=S.q.trim().toLowerCase(),nAlta=PS.filter(p=>p.alta).length,hf=nAlta?(S.homeF||'act'):'act';
+  const list=PS.filter(p=>q?true:hf==='alta'?!!p.alta:!p.alta).filter(p=>!q||[p.f.code,p.f.dx,p.f.motivo,...p.pops.map(k=>POPL[k])].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated);
   const ban=cloudBannerHTML()+(typeof backupBannerHTML==='function'?backupBannerHTML():'');
-  if(!DATA.patients.length)return `<div class="wrap">${ban}<div class="empty"><div class="emark" aria-hidden="true">＋</div><h2>Todavía no cargaste pacientes</h2>
+  if(!PS.length)return `<div class="wrap">${ban}<div class="empty"><div class="emark" aria-hidden="true">＋</div><h2>Todavía no cargaste pacientes</h2>
     <p>Creá una ficha con un código o iniciales y elegí la población. La ficha se arma sola con lo que corresponde a cada una.</p>
     <p class="muted small">${V.on?'Tus fichas se guardan cifradas en este dispositivo y se sincronizan con tu nube.':'Por ahora los datos quedan solo en este dispositivo. Para tenerlos también en el celular, conectá la sincronización desde Datos y seguridad.'}</p>
     <button class="btn pri" data-a="newP">Crear primera ficha</button><button class="btn" data-a="demo">Ver un paciente de ejemplo</button><button class="btn" data-a="blank">Ficha en blanco</button></div></div>`;
-  return `<div class="wrap">${ban}<div class="hhead"><h2>Mis pacientes</h2><span class="muted" style="margin-bottom:4px">${DATA.patients.length-nAlta} ${DATA.patients.length-nAlta===1?'activo':'activos'}${nAlta?` · ${nAlta} de alta`:''}</span>${nAlta?`<div class="seg hf"><button data-a="homeF" data-f="act" aria-pressed="${hf==='act'}">Activos</button><button data-a="homeF" data-f="alta" aria-pressed="${hf==='alta'}">De alta</button></div>`:''}</div>
+  return `<div class="wrap">${ban}<div class="hhead"><h2>Mis pacientes</h2><span class="muted" style="margin-bottom:4px">${PS.length-nAlta} ${PS.length-nAlta===1?'activo':'activos'}${nAlta?` · ${nAlta} de alta`:''}</span>${nAlta?`<div class="seg hf"><button data-a="homeF" data-f="act" aria-pressed="${hf==='act'}">Activos</button><button data-a="homeF" data-f="alta" aria-pressed="${hf==='alta'}">De alta</button></div>`:''}</div>
   <div class="homebar"><input id="q" type="search" placeholder="Buscar por código, diagnóstico, población…" value="${esc(S.q)}" aria-label="Buscar paciente"><button class="btn pri" data-a="newP">+ Nuevo paciente</button><button class="btn" data-a="blank">Ficha en blanco</button></div>
   ${list.length?`<div class="pgrid">${list.map(p=>{const l=lastSes(p);return `<button class="pcard" data-a="openP" data-id="${esc(p.id)}">
     <span class="mini">${silhouette(p,46)}</span><span class="pi">
@@ -342,9 +344,9 @@ function bSheet(b){const isNew=!b;b=b||{id:uid(),cita:'',url:'',nota:'',fileId:n
   <div class="actions">${isNew?'':`<button class="btn danger" data-a="delB">Borrar</button>`}<span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveB">Guardar</button></div>`)}
 
 /* ================= RESPALDO ================= */
-function backupHTML(){const nS=DATA.patients.reduce((a,p)=>a+p.ses.length,0),nP=DATA.patients.length;
+function backupHTML(){const PS=CLIN(),nS=PS.reduce((a,p)=>a+p.ses.length,0),nP=PS.length,nF=FITS().length,nW=FITS().reduce((a,p)=>a+p.wk.length,0);
   return `<div class="wrap">${cloudCardHTML()}${typeof installCardHTML==='function'?installCardHTML():''}${typeof novedadesCardHTML==='function'?novedadesCardHTML():''}<section class="card"><h3>${V.on?'En este dispositivo':'Dónde están tus datos'}</h3>
-  <p>${nP} ${nP===1?'paciente':'pacientes'}, ${nS} ${nS===1?'sesión':'sesiones'}. ${V.on?'Hay una copia cifrada en este dispositivo para usar la app sin internet.':'Por ahora todo se guarda solo en el navegador de <b>este dispositivo</b>.'}</p>
+  <p>${nP} ${nP===1?'paciente':'pacientes'}, ${nS} ${nS===1?'sesión':'sesiones'}${nF?` y ${nF} ${nF===1?'perfil':'perfiles'} de fitness con ${nW} ${nW===1?'entrenamiento':'entrenamientos'}`:''}. ${V.on?'Hay una copia cifrada en este dispositivo para usar la app sin internet.':'Por ahora todo se guarda solo en el navegador de <b>este dispositivo</b>.'}</p>
   ${V.on?'':'<p>Para pasar los datos entre el celular y la compu sin la nube, descargá un respaldo en uno e importalo en el otro.</p>'}
   ${idb?'':'<p class="warn">Este navegador no deja guardar datos acá: lo que cargues se pierde al cerrar. Descargá un respaldo antes de salir.</p>'}</section>
   <section class="card"><h3>Descargar respaldo</h3><p class="muted">Un archivo .json con todas las fichas, las imágenes de estudios y los PDF. El archivo no va cifrado: guardalo en un lugar seguro. Es tu salida si alguna vez olvidás la contraseña.</p>${typeof lastBackupTxt==='function'?`<p class="small muted">${lastBackupTxt()}</p>`:''}
@@ -402,8 +404,9 @@ document.addEventListener('click',async e=>{const t=e.target;
     const rg=t.closest('[data-r][data-rg]');if(rg){const id=rg.dataset.rg,r=rg.dataset.r,a=Array.isArray(p.f[id])?p.f[id]:[];const i=a.indexOf(r);if(i<0)a.push(r);else a.splice(i,1);p.f[id]=a;touch(p);rerender();return}
   }
   const b=t.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,par=b.dataset.par;
+  if((a[0]==='f'||a==='openF')&&fitClick(a,b))return;
   switch(a){
-  case 'back':if(typeof navBack==='function'&&navBack())break;if(S.view==='backup'&&S.prev==='patient'&&P())go('patient');else go('home');break;
+  case 'back':if(typeof navBack==='function'&&navBack())break;viewBack();break;
   case 'backup':if(S.view!=='backup')S.prev=S.view;go('backup');break;
   case 'close':closeSheet();break;
   case 'home':if(!$('#sheet').hidden)closeSheet();S.q='';go('home');break;
@@ -436,7 +439,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'tab':if(!$('#sheet').hidden){S.reeval=null;closeSheet()}S.tab=b.dataset.t;if(S.pid)LAST[S.pid]=S.tab;render();window.scrollTo(0,0);break;
   case 'blk':S.blk=b.dataset.b;S.sys=null;render();window.scrollTo(0,0);break;
   case 'sys':S.sys=b.dataset.s||null;render();window.scrollTo(0,0);break;
-  case 'openP':{const q=DATA.patients.find(x=>x.id===id);S.blk='hc';S.sys=null;go('patient',id,LAST[id]||(q&&q.ses.length?'sesiones':'ficha'));break}
+  case 'openP':{const q=DATA.patients.find(x=>x.id===id);if(isFit(q)){openFit(id);break}S.blk='hc';S.sys=null;go('patient',id,LAST[id]||(q&&q.ses.length?'sesiones':'ficha'));break}
   case 'demo':{const d=demo();S.blk='ent';go('patient',d.id,'ficha');break}
   case 'newP':draft={pops:[]};popSheet('Nuevo paciente',[],'data-a="createP"',`<label class="f"><span>Código o iniciales *</span><input id="nCode" placeholder="Ej.: PAAD-04 o J.R." autocomplete="off"></label>`);setTimeout(()=>{const i=$('#nCode');if(i&&window.innerWidth>700)i.focus()},50);break;
   case 'createP':{const code=$('#nCode').value.trim();if(!code){toast('Poné un código o iniciales');$('#nCode').focus();return}
@@ -618,7 +621,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='impFile'&&t.files[0]){try{const obj=JSON.parse(await t.files[0].text());if(!obj||!obj.data||!Array.isArray(obj.data.patients))throw 0;draft={imp:obj};
     const n=obj.data.patients.length;
     openSheet(`<h2>¿Importar este respaldo?</h2><p>El archivo tiene <b>${n}</b> ${n===1?'paciente':'pacientes'}${obj.exported?`, guardado el ${fmtD(isoDay(obj.exported))}`:''}.</p>
-    <p class="warn">Reemplaza los ${DATA.patients.length} pacientes que hay ahora en este dispositivo.</p>
+    <p class="warn">Reemplaza todo lo que hay ahora en este dispositivo (${CLIN().length} pacientes${FITS().length?` y ${FITS().length} perfiles de fitness`:''}).</p>
     <div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="doImp">Importar</button></div>`)}
     catch(err){toast('Ese archivo no es un respaldo válido')}t.value=''}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
