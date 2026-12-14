@@ -404,3 +404,4 @@ document.addEventListener('submit',e=>{const f=e.target,p=P();if(!isFit(p))retur
     let r=p.rut.find(x=>exKey(x.name)===exKey(n)&&(!w.day||x.day===w.day))||p.rut.find(x=>exKey(x.name)===exKey(n));
     const tr=$('#wxToRut');if(!r&&tr&&tr.checked&&w.day){r=normR({id:uid(),name:n,sets:'3',reps:'',load:'',rest:'',freq:'',nota:'',hist:[],day:w.day});p.rut.push(r)}
     const e2=newEx(p,r,n,lastPerf(p,exKey(r?r.name:n),w.id));w.ex.push(e2);touch(p);rerender();const el=document.querySelector(`.wx[data-wx="${CSS.escape(e2.id)}"]`);if(el)el.scrollIntoView({block:'center'});return}},true);
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('brand')){e.preventDefault();e.target.click()}});

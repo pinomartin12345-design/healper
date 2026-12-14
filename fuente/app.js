@@ -410,6 +410,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'backup':if(S.view!=='backup')S.prev=S.view;go('backup');break;
   case 'close':closeSheet();break;
   case 'home':if(!$('#sheet').hidden)closeSheet();S.q='';go('home');break;
+  case 'logo':if(!$('#sheet').hidden)closeSheet();if(inFit()){go('fit');break}S.q='';go('home');break;
   case 'quickS':S.tab='sesiones';LAST[p.id]='sesiones';render();sesSheet(p);break;
   case 'blank':blankSheet();break;
   case 'blankGo':{if(!draft.pops.length){toast('Elegí al menos una población');return}b.disabled=true;b.textContent='Armando…';

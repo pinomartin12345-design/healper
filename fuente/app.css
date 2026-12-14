@@ -631,3 +631,4 @@ body,.rail,.top,.side{transition:background-color .35s ease,border-color .35s ea
 .fband.slim{display:flex!important;align-items:center;gap:12px;padding:10px 16px}.fband.slim .pb-code{font-size:18px}
 body.resting #view{padding-bottom:96px}
 .exr summary .vd{justify-self:start}
+.brand[data-a=logo]{cursor:pointer;border-radius:10px}

@@ -1,8 +1,9 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.2';
+const APP_VERSION='0.4.3';
 const CHANGELOG=[
+  {v:'0.4.3',d:'2026-12-14',t:'El logo te lleva a donde estás',items:['Si estás en Fitness, tocar el logo te lleva al inicio de Fitness; si estás en la parte clínica, a tus pacientes. En el celular también funciona el logo de arriba.']},
   {v:'0.4.2',d:'2026-12-14',t:'Atletas',items:['En Fitness, los perfiles que entrenás ahora se llaman «atletas» en vez de «alumnos».']},
   {v:'0.4.1',d:'2026-12-14',t:'Fitness en rojo',items:[
     'El espacio Fitness cambia del verde musgo al rojo deportivo, con amarillo para los récords.',
