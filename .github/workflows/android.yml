@@ -1,5 +1,7 @@
 # Arma el APK de Healper para Android y lo deja para descargar en:
 # https://github.com/pinomartin12345-design/healper/releases/latest/download/healper.apk
+# Firma: secretos del repo HEALPER_KEYSTORE (el .jks en base64) y HEALPER_KEYSTORE_PASS.
+# El ID de cliente de OAuth de Android (paquete uy.healper.app) usa la huella SHA-1 de esa firma.
 name: APK de Android
 
 on:
