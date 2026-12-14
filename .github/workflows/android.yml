@@ -1,0 +1,81 @@
+# Arma el APK de Healper para Android y lo deja para descargar en:
+# https://github.com/pinomartin12345-design/healper/releases/latest/download/healper.apk
+name: APK de Android
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Dependencias
+        working-directory: app
+        shell: bash
+        run: npm install --no-audit --no-fund 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Sincronizar Capacitor
+        working-directory: app
+        shell: bash
+        run: npx cap sync android 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Llave de firma
+        shell: bash
+        env:
+          KS: ${{ secrets.HEALPER_KEYSTORE }}
+          KSP: ${{ secrets.HEALPER_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KSP" ]; then echo "Faltan los secretos HEALPER_KEYSTORE y HEALPER_KEYSTORE_PASS" | tee -a "$RUNNER_TEMP/build.log"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/healper.jks"
+          echo "HEALPER_KS=$RUNNER_TEMP/healper.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar APK
+        working-directory: app/android
+        shell: bash
+        env:
+          HEALPER_KS_PASS: ${{ secrets.HEALPER_KEYSTORE_PASS }}
+          HEALPER_VCODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Publicar APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/android/app/build/outputs/apk/release/app-release.apk healper.apk
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk healper.apk --title "Healper para Android" --notes "APK de Healper (compilación ${{ github.run_number }}). Se instala sobre la anterior y la app se actualiza sola cuando hay una versión nueva de Healper." --latest
+
+      - name: Guardar el registro de la compilación
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p /tmp/ci && cp "$RUNNER_TEMP/build.log" /tmp/ci/build.log 2>/dev/null || echo "sin registro" > /tmp/ci/build.log
+          echo "resultado: ${{ job.status }} · compilación ${{ github.run_number }} · ${{ github.sha }}" > /tmp/ci/estado.txt
+          cd /tmp/ci && git init -q && git checkout -q -b ci-logs
+          git config user.name "healper-ci" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "registro ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs

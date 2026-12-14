@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='2598e47f818e';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='c6f6310e74b4';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1376,7 +1376,7 @@ function bSheet(b){const isNew=!b;b=b||{id:uid(),cita:'',url:'',nota:'',fileId:n
 
 /* ================= RESPALDO ================= */
 function backupHTML(){const PS=CLIN(),nS=PS.reduce((a,p)=>a+p.ses.length,0),nP=PS.length,nF=FITS().length,nW=FITS().reduce((a,p)=>a+p.wk.length,0);
-  return `<div class="wrap">${cloudCardHTML()}${typeof installCardHTML==='function'?installCardHTML():''}${typeof novedadesCardHTML==='function'?novedadesCardHTML():''}<section class="card"><h3>${V.on?'En este dispositivo':'Dónde están tus datos'}</h3>
+  return `<div class="wrap">${cloudCardHTML()}${typeof installCardHTML==='function'?installCardHTML():''}${typeof apkCardHTML==='function'?apkCardHTML():''}${typeof novedadesCardHTML==='function'?novedadesCardHTML():''}<section class="card"><h3>${V.on?'En este dispositivo':'Dónde están tus datos'}</h3>
   <p>${nP} ${nP===1?'paciente':'pacientes'}, ${nS} ${nS===1?'sesión':'sesiones'}${nF?` y ${nF} ${nF===1?'perfil':'perfiles'} de fitness con ${nW} ${nW===1?'entrenamiento':'entrenamientos'}`:''}. ${V.on?'Hay una copia cifrada en este dispositivo para usar la app sin internet.':'Por ahora todo se guarda solo en el navegador de <b>este dispositivo</b>.'}</p>
   ${V.on?'':'<p>Para pasar los datos entre el celular y la compu sin la nube, descargá un respaldo en uno e importalo en el otro.</p>'}
   ${idb?'':'<p class="warn">Este navegador no deja guardar datos acá: lo que cargues se pierde al cerrar. Descargá un respaldo antes de salir.</p>'}</section>
@@ -2171,7 +2171,7 @@ let REST=null,ACX=null,FT=null;
 function audioPrime(){try{if(LS.get('restSound')==='0')return;ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}}
 function beep(){try{if(!ACX)return;const t=ACX.currentTime;[0,.24].forEach(d=>{const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g);g.connect(ACX.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
 function restFor(p,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid);return (r&&restSec(r.rest))||p.restDef||90}
-function startRest(sec){if(!(sec>0))return;REST={end:Date.now()+sec*1000,dur:sec};restTick();fitTickStart()}
+function startRest(sec){if(!(sec>0))return;REST={end:Date.now()+sec*1000,dur:sec};restTick();fitTickStart();if(typeof restNotifPerm==='function')restNotifPerm()}
 function restTick(){let bar=$('#restBar');if(!REST){if(bar)bar.remove();document.body.classList.remove('resting');return}
   if(!bar){bar=document.createElement('div');bar.id='restBar';bar.className='restbar';bar.setAttribute('role','timer');
     bar.innerHTML=`<div class="rbf"></div><div class="rbt"><small>Descanso</small><b>0:00</b></div><button type="button" data-a="fRest" data-d="-15" aria-label="Restar 15 segundos">−15</button><button type="button" data-a="fRest" data-d="15" aria-label="Sumar 15 segundos">+15</button><button type="button" data-a="fRest" data-d="x">Listo</button>`;document.body.appendChild(bar)}
@@ -2638,8 +2638,11 @@ function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.7';
+const APP_VERSION='0.9';
 const CHANGELOG=[
+  {v:'0.9',d:'2026-12-14',t:'Preparando la app de Android',items:[
+    'Healper ya sabe funcionar dentro de su propia app de Android: inicio de sesión con la cuenta del teléfono, guardar respaldos y Word con «Compartir» y aviso de fin del descanso con la pantalla apagada.',
+    'Cuando la app de Android esté lista, va a aparecer en Datos y seguridad para descargarla.']},
   {v:'0.4.7',d:'2026-12-14',t:'Revisión de errores',items:[
     'Mientras corre el descanso, o cuando aparece el aviso de versión nueva, el botón «Deshacer» ya no queda tapado.',
     'Si empezás un entrenamiento en el celular y otro en la compu, al sincronizar queda abierto el más nuevo y el otro se guarda con lo que tenía hecho.',
@@ -2987,20 +2990,20 @@ const tokOk=()=>!!V.tok&&Date.now()<V.texp;
 /* --- Google: inicio de sesión (token de 1 hora, se renueva con un toque) --- */
 function loadGIS(){if(gisP)return gisP;gisP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
   s.onload=()=>res();s.onerror=()=>{gisP=null;rej(new Error('gis'))};document.head.appendChild(s)});return gisP}
-async function initGIS(){if(TC||!GCLIENT||!navigator.onLine)return;try{await loadGIS();
+async function initGIS(){if(NATIVE||TC||!GCLIENT||!navigator.onLine)return;try{await loadGIS();
   TC=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:DSCOPE,
     callback:r=>{const w=tokWait;tokWait=null;if(r&&r.access_token&&(!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(r,DSCOPE))){
         V.tok=r.access_token;V.texp=Date.now()+((+r.expires_in||3600)-90)*1000;saveTok();if(!V.linked){V.linked=true;kvPut('glinked',true)}w&&w.res(true)}
       else{w&&w.res(false)}},
     error_callback:()=>{const w=tokWait;tokWait=null;w&&w.res(false)}})}catch(e){}}
 /* se llama desde un toque: Google abre su ventanita (la primera vez pide permiso; después se cierra sola) */
-function askToken(){if(!GCLIENT){toast('Falta configurar la conexión con Google');return Promise.resolve(false)}
+function askToken(){if(NATIVE)return nativeToken(true);if(!GCLIENT){toast('Falta configurar la conexión con Google');return Promise.resolve(false)}
   if(!TC){toast(navigator.onLine?'Conectando con Google… probá de nuevo en un segundo':'Sin internet: tus cambios quedan guardados acá');initGIS();return Promise.resolve(false)}
   return new Promise(res=>{tokWait={res};try{TC.requestAccessToken({prompt:V.linked?'':'consent'})}catch(e){tokWait=null;res(false)}})}
 
 /* --- Drive --- */
 async function gfetch(url,opt={}){let r;try{r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+V.tok}})}catch(e){throw {code:'net'}}
-  if(r.status===401){V.tok=null;V.texp=0;saveTok();throw {code:'auth'}}
+  if(r.status===401){if(NATIVE)nativeClearToken(V.tok);V.tok=null;V.texp=0;saveTok();throw {code:'auth'}}
   if(r.status===403||r.status===429){let reason='';try{const j=await r.json();reason=((((j.error||{}).errors)||[])[0]||{}).reason||''}catch(e){}throw {code:/storageQuota/i.test(reason)?'quota':'rate',reason}}
   if(!r.ok)throw {code:'http',status:r.status};return r}
 async function dList(){const out=[];let pt='';
@@ -3029,7 +3032,7 @@ async function createRemoteMeta(){V.meta={app:'healper',salt:b64(V.salt),iter:V.
 
 /* --- archivos: primero el dispositivo; si falta, se baja de Drive --- */
 async function putFile(id,blob){await putLocal(id,blob);if(V.on){if(!V.upq.includes(id)){V.upq.push(id);saveUpq()}autoSync()}}
-async function getFile(id){const b=await getLocal(id);if(b)return b;if(!V.on||!V.key||!tokOk())return null;
+async function getFile(id){const b=await getLocal(id);if(b)return b;if(!V.on||!V.key||!(await ensureTok()))return null;
   try{const n='f_'+id;if(!V.fid[n])await dList();if(!V.fid[n])return null;const pr=V.fprops[n]||{};
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(pr.iv)},V.key,await dBytes(V.fid[n]));
     const bl=new Blob([plain],{type:pr.t||'application/octet-stream'});await putLocal(id,bl);return bl}catch(e){return null}}
@@ -3041,7 +3044,7 @@ function pendingCount(){if(!V.on)return 0;let n=0;for(const p of DATA.patients)i
 function schedPush(){updSync();autoSync()}
 function pushSettings(){updSync();autoSync()}
 function pushAll(){updSync();autoSync()}
-function autoSync(){clearTimeout(V.autoT);if(V.on&&V.key&&tokOk()&&navigator.onLine)V.autoT=setTimeout(()=>syncNow(false),2500);updSync()}
+function autoSync(){clearTimeout(V.autoT);if(V.on&&V.key&&canAutoTok()&&navigator.onLine)V.autoT=setTimeout(()=>syncNow(false),2500);updSync()}
 
 /* --- fusión: si un paciente cambió acá y en otro dispositivo desde la última sincronización,
    se combinan sus listas (sesiones, ejercicios, objetivos, bibliografía, mediciones) en vez de pisar una con la otra --- */
@@ -3059,7 +3062,7 @@ const localChanged=(name,lu)=>V.base[name]!=null&&lu>V.base[name];
 async function syncNow(fromUser){
   if(!V.on||!V.key){if(fromUser){S.prev=S.view;go('backup')}return}
   if(V.syncing){V.again=true;return}
-  if(!tokOk()){if(!fromUser){updSync();return}const ok=await askToken();if(!ok){if(TC&&GCLIENT)toast('No se pudo conectar con Google. Probá de nuevo');updSync();return}}
+  if(!tokOk()){if(!fromUser){if(!(await ensureTok())){updSync();return}}else{const ok=await askToken();if(!ok){if(TC&&GCLIENT)toast('No se pudo conectar con Google. Probá de nuevo');updSync();return}}}
   V.syncing=true;V.err='';updSync();setStatus('Sincronizando…');
   try{await dList();
     if(!V.fid['vault.json'])await createRemoteMeta();else if(!V.meta||!V.meta.check)V.meta=JSON.parse(await dText(V.fid['vault.json']));
@@ -3174,10 +3177,10 @@ async function cloudConnect(){
   V.linked=!!(await kvGet('glinked'));
   if(!$('#syncBtn')){$('#status').insertAdjacentHTML('afterend',`<button id="syncBtn" class="hb syncb" data-a="syncNow">${SYNC_IC}<span class="stx">Sincronizar</span><span class="bdg" hidden></span></button>`)}
   updSync();initGIS();
-  if(V.on&&V.key&&tokOk())syncNow(false);
+  if(V.on&&V.key&&canAutoTok())syncNow(false);
   if(['home','backup','lock'].includes(S.view))render()}
-window.addEventListener('online',()=>{initGIS();if(tokOk())setTimeout(()=>syncNow(false),800);updSync()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updSync();if(V.on&&tokOk()&&pendingCount())syncNow(false)}});
+window.addEventListener('online',()=>{initGIS();if(canAutoTok())setTimeout(()=>syncNow(false),800);updSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updSync();if(V.on&&canAutoTok()&&pendingCount())syncNow(false)}});
 
 /* ================= VERSIÓN INDEPENDIENTE: descargas, instalación y uso sin internet ================= */
 dl={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';
@@ -3189,6 +3192,47 @@ function installCardHTML(){return instEv?`<section class="card"><h3>Instalar Hea
 async function doInstall(){if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;if(S.view==='backup')render()}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+
+/* ================= APP DE ANDROID (Capacitor) =================
+   Cuando Healper corre dentro de la app de Android, Google no deja iniciar sesión en la vista web:
+   el permiso para Drive lo pide la parte nativa. También guarda los archivos con «Compartir»
+   y avisa con una notificación cuando termina el descanso con la pantalla apagada. */
+const NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+const capP=n=>{const C=window.Capacitor;if(!C)return null;try{return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
+const APK_READY=false;
+const APK_URL='https://github.com/pinomartin12345-design/healper/releases/latest/download/healper.apk';
+async function nativeToken(interactive){const A=capP('HealperAuth');if(!A)return false;
+  try{const r=await A.authorize({scopes:[DSCOPE],interactive:!!interactive});
+    if(r&&r.accessToken){V.tok=r.accessToken;V.texp=Date.now()+((+r.expiresIn||3300)-60)*1000;saveTok();if(!V.linked){V.linked=true;kvPut('glinked',true)}return true}}
+  catch(e){const c=String((e&&(e.code||e.message))||'');if(interactive&&!/CANCEL/i.test(c))toast('No se pudo conectar con Google. Probá de nuevo')}
+  return false}
+function nativeClearToken(t){const A=capP('HealperAuth');if(A&&t)A.clearToken({token:t}).catch(()=>{})}
+/* token sin tocar nada: en la app de Android se renueva solo; en el navegador hace falta un toque */
+async function ensureTok(){if(tokOk())return true;if(NATIVE&&V.linked&&navigator.onLine)return nativeToken(false);return false}
+const canAutoTok=()=>tokOk()||(NATIVE&&V.linked);
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b)});
+if(NATIVE){
+  document.documentElement.classList.add('native');
+  dl.save=async({filename,data})=>{const FS=capP('Filesystem'),SH=capP('Share');if(!FS||!SH){toast('No se pudo guardar el archivo');return}
+    try{const w=await FS.writeFile({path:filename,data:await blobB64(data),directory:'CACHE'});
+      await SH.share({title:filename,files:[w.uri],dialogTitle:'Guardar o enviar '+filename})}
+    catch(e){if(!/cancel/i.test(String(e&&(e.message||e))))toast('No se pudo guardar el archivo')}};
+  const LN=capP('LocalNotifications');
+  if(LN)LN.createChannel({id:'descanso',name:'Fin del descanso',description:'Aviso cuando termina el descanso entre series',importance:5,visibility:1,vibration:true}).catch(()=>{});
+}
+/* el aviso de fin de descanso: se programa solo si la app queda en segundo plano o con la pantalla apagada */
+const RESTN=4242;let notifAsked=false;
+async function restNotifPerm(){if(!NATIVE||notifAsked)return;notifAsked=true;const LN=capP('LocalNotifications');if(!LN)return;
+  try{const p=await LN.checkPermissions();if(p.display!=='granted')await LN.requestPermissions()}catch(e){}}
+async function restNotifSync(){if(!NATIVE)return;const LN=capP('LocalNotifications');if(!LN)return;
+  try{await LN.cancel({notifications:[{id:RESTN}]})}catch(e){}
+  if(typeof REST==='undefined'||!REST||REST.at||REST.end<=Date.now()+1500||document.visibilityState==='visible')return;
+  try{await LN.schedule({notifications:[{id:RESTN,title:'Fin del descanso',body:'¡Dale, siguiente serie!',channelId:'descanso',smallIcon:'ic_stat_healper',schedule:{at:new Date(REST.end),allowWhileIdle:true}}]})}catch(e){}}
+document.addEventListener('visibilitychange',restNotifSync);
+/* en el navegador de un Android: ofrecer la app */
+function apkCardHTML(){if(NATIVE)return `<section class="card"><h3>App de Android</h3><p class="muted small">Estás usando la app de Healper para Android. Se actualiza sola cuando hay una versión nueva.</p></section>`;
+  if(!APK_READY||!/Android/i.test(navigator.userAgent))return '';
+  return `<section class="card"><h3>App de Android</h3><p>Descargá Healper como app: con su ícono, inicio de sesión con la cuenta del teléfono y aviso de fin del descanso aunque tengas la pantalla apagada.</p><a class="btn pri" href="${APK_URL}" rel="noopener">Descargar la app (APK)</a><p class="muted small">Al abrir el archivo, Android te pide permitir la instalación desde el navegador.</p></section>`}
 
 /* ================= ARRANQUE ================= */
 (async()=>{idb=await openDB();

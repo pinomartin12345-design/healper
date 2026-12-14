@@ -1,0 +1,19 @@
+{
+  "name": "healper-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Healper como app de Android (Capacitor). Carga la app publicada y le suma inicio de sesión nativo con Google, avisos y archivos.",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

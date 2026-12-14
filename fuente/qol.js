@@ -1,8 +1,11 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.7';
+const APP_VERSION='0.9';
 const CHANGELOG=[
+  {v:'0.9',d:'2026-12-14',t:'Preparando la app de Android',items:[
+    'Healper ya sabe funcionar dentro de su propia app de Android: inicio de sesión con la cuenta del teléfono, guardar respaldos y Word con «Compartir» y aviso de fin del descanso con la pantalla apagada.',
+    'Cuando la app de Android esté lista, va a aparecer en Datos y seguridad para descargarla.']},
   {v:'0.4.7',d:'2026-12-14',t:'Revisión de errores',items:[
     'Mientras corre el descanso, o cuando aparece el aviso de versión nueva, el botón «Deshacer» ya no queda tapado.',
     'Si empezás un entrenamiento en el celular y otro en la compu, al sincronizar queda abierto el más nuevo y el otro se guarda con lo que tenía hecho.',

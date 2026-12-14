@@ -18,7 +18,7 @@ head=f"""<link rel="manifest" href="manifest.webmanifest">
 <script>window.HEALPER_CLIENT_ID={cid!r};</script>
 """
 import hashlib,json,re
-core=bundle(common+['drive.js','webboot.js','boot.js'])
+core=bundle(common+['drive.js','webboot.js','native.js','boot.js'])
 ver=re.search(r"APP_VERSION='([^']+)'",rd('qol.js')).group(1)
 bid=hashlib.sha1((core+cid).encode()).hexdigest()[:12]
 web=core.replace('</title>','</title>\n'+head.replace('</script>',f'window.HEALPER_BUILD={bid!r};</script>',1),1)

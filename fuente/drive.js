@@ -19,20 +19,20 @@ const tokOk=()=>!!V.tok&&Date.now()<V.texp;
 /* --- Google: inicio de sesión (token de 1 hora, se renueva con un toque) --- */
 function loadGIS(){if(gisP)return gisP;gisP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
   s.onload=()=>res();s.onerror=()=>{gisP=null;rej(new Error('gis'))};document.head.appendChild(s)});return gisP}
-async function initGIS(){if(TC||!GCLIENT||!navigator.onLine)return;try{await loadGIS();
+async function initGIS(){if(NATIVE||TC||!GCLIENT||!navigator.onLine)return;try{await loadGIS();
   TC=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:DSCOPE,
     callback:r=>{const w=tokWait;tokWait=null;if(r&&r.access_token&&(!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(r,DSCOPE))){
         V.tok=r.access_token;V.texp=Date.now()+((+r.expires_in||3600)-90)*1000;saveTok();if(!V.linked){V.linked=true;kvPut('glinked',true)}w&&w.res(true)}
       else{w&&w.res(false)}},
     error_callback:()=>{const w=tokWait;tokWait=null;w&&w.res(false)}})}catch(e){}}
 /* se llama desde un toque: Google abre su ventanita (la primera vez pide permiso; después se cierra sola) */
-function askToken(){if(!GCLIENT){toast('Falta configurar la conexión con Google');return Promise.resolve(false)}
+function askToken(){if(NATIVE)return nativeToken(true);if(!GCLIENT){toast('Falta configurar la conexión con Google');return Promise.resolve(false)}
   if(!TC){toast(navigator.onLine?'Conectando con Google… probá de nuevo en un segundo':'Sin internet: tus cambios quedan guardados acá');initGIS();return Promise.resolve(false)}
   return new Promise(res=>{tokWait={res};try{TC.requestAccessToken({prompt:V.linked?'':'consent'})}catch(e){tokWait=null;res(false)}})}
 
 /* --- Drive --- */
 async function gfetch(url,opt={}){let r;try{r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+V.tok}})}catch(e){throw {code:'net'}}
-  if(r.status===401){V.tok=null;V.texp=0;saveTok();throw {code:'auth'}}
+  if(r.status===401){if(NATIVE)nativeClearToken(V.tok);V.tok=null;V.texp=0;saveTok();throw {code:'auth'}}
   if(r.status===403||r.status===429){let reason='';try{const j=await r.json();reason=((((j.error||{}).errors)||[])[0]||{}).reason||''}catch(e){}throw {code:/storageQuota/i.test(reason)?'quota':'rate',reason}}
   if(!r.ok)throw {code:'http',status:r.status};return r}
 async function dList(){const out=[];let pt='';
@@ -61,7 +61,7 @@ async function createRemoteMeta(){V.meta={app:'healper',salt:b64(V.salt),iter:V.
 
 /* --- archivos: primero el dispositivo; si falta, se baja de Drive --- */
 async function putFile(id,blob){await putLocal(id,blob);if(V.on){if(!V.upq.includes(id)){V.upq.push(id);saveUpq()}autoSync()}}
-async function getFile(id){const b=await getLocal(id);if(b)return b;if(!V.on||!V.key||!tokOk())return null;
+async function getFile(id){const b=await getLocal(id);if(b)return b;if(!V.on||!V.key||!(await ensureTok()))return null;
   try{const n='f_'+id;if(!V.fid[n])await dList();if(!V.fid[n])return null;const pr=V.fprops[n]||{};
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(pr.iv)},V.key,await dBytes(V.fid[n]));
     const bl=new Blob([plain],{type:pr.t||'application/octet-stream'});await putLocal(id,bl);return bl}catch(e){return null}}
@@ -73,7 +73,7 @@ function pendingCount(){if(!V.on)return 0;let n=0;for(const p of DATA.patients)i
 function schedPush(){updSync();autoSync()}
 function pushSettings(){updSync();autoSync()}
 function pushAll(){updSync();autoSync()}
-function autoSync(){clearTimeout(V.autoT);if(V.on&&V.key&&tokOk()&&navigator.onLine)V.autoT=setTimeout(()=>syncNow(false),2500);updSync()}
+function autoSync(){clearTimeout(V.autoT);if(V.on&&V.key&&canAutoTok()&&navigator.onLine)V.autoT=setTimeout(()=>syncNow(false),2500);updSync()}
 
 /* --- fusión: si un paciente cambió acá y en otro dispositivo desde la última sincronización,
    se combinan sus listas (sesiones, ejercicios, objetivos, bibliografía, mediciones) en vez de pisar una con la otra --- */
@@ -91,7 +91,7 @@ const localChanged=(name,lu)=>V.base[name]!=null&&lu>V.base[name];
 async function syncNow(fromUser){
   if(!V.on||!V.key){if(fromUser){S.prev=S.view;go('backup')}return}
   if(V.syncing){V.again=true;return}
-  if(!tokOk()){if(!fromUser){updSync();return}const ok=await askToken();if(!ok){if(TC&&GCLIENT)toast('No se pudo conectar con Google. Probá de nuevo');updSync();return}}
+  if(!tokOk()){if(!fromUser){if(!(await ensureTok())){updSync();return}}else{const ok=await askToken();if(!ok){if(TC&&GCLIENT)toast('No se pudo conectar con Google. Probá de nuevo');updSync();return}}}
   V.syncing=true;V.err='';updSync();setStatus('Sincronizando…');
   try{await dList();
     if(!V.fid['vault.json'])await createRemoteMeta();else if(!V.meta||!V.meta.check)V.meta=JSON.parse(await dText(V.fid['vault.json']));
@@ -206,7 +206,7 @@ async function cloudConnect(){
   V.linked=!!(await kvGet('glinked'));
   if(!$('#syncBtn')){$('#status').insertAdjacentHTML('afterend',`<button id="syncBtn" class="hb syncb" data-a="syncNow">${SYNC_IC}<span class="stx">Sincronizar</span><span class="bdg" hidden></span></button>`)}
   updSync();initGIS();
-  if(V.on&&V.key&&tokOk())syncNow(false);
+  if(V.on&&V.key&&canAutoTok())syncNow(false);
   if(['home','backup','lock'].includes(S.view))render()}
-window.addEventListener('online',()=>{initGIS();if(tokOk())setTimeout(()=>syncNow(false),800);updSync()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updSync();if(V.on&&tokOk()&&pendingCount())syncNow(false)}});
+window.addEventListener('online',()=>{initGIS();if(canAutoTok())setTimeout(()=>syncNow(false),800);updSync()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updSync();if(V.on&&canAutoTok()&&pendingCount())syncNow(false)}});

@@ -1,0 +1,24 @@
+{
+  "appId": "uy.healper.app",
+  "appName": "Healper",
+  "webDir": "www",
+  "server": {
+    "url": "https://pinomartin12345-design.github.io/healper/",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#0b1417",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_healper",
+      "iconColor": "#ff4d5e"
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}

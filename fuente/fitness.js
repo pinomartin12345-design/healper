@@ -95,7 +95,7 @@ let REST=null,ACX=null,FT=null;
 function audioPrime(){try{if(LS.get('restSound')==='0')return;ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}}
 function beep(){try{if(!ACX)return;const t=ACX.currentTime;[0,.24].forEach(d=>{const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g);g.connect(ACX.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
 function restFor(p,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid);return (r&&restSec(r.rest))||p.restDef||90}
-function startRest(sec){if(!(sec>0))return;REST={end:Date.now()+sec*1000,dur:sec};restTick();fitTickStart()}
+function startRest(sec){if(!(sec>0))return;REST={end:Date.now()+sec*1000,dur:sec};restTick();fitTickStart();if(typeof restNotifPerm==='function')restNotifPerm()}
 function restTick(){let bar=$('#restBar');if(!REST){if(bar)bar.remove();document.body.classList.remove('resting');return}
   if(!bar){bar=document.createElement('div');bar.id='restBar';bar.className='restbar';bar.setAttribute('role','timer');
     bar.innerHTML=`<div class="rbf"></div><div class="rbt"><small>Descanso</small><b>0:00</b></div><button type="button" data-a="fRest" data-d="-15" aria-label="Restar 15 segundos">−15</button><button type="button" data-a="fRest" data-d="15" aria-label="Sumar 15 segundos">+15</button><button type="button" data-a="fRest" data-d="x">Listo</button>`;document.body.appendChild(bar)}
