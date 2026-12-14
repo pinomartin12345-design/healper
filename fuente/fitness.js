@@ -22,7 +22,7 @@ const e1rm=(w,r)=>w>0&&r>0&&r<=15?(r===1?w:w*(1+r/30)):0;
 const r05=v=>Math.round(v*2)/2;
 const fitStep=k=>k<10?1:k<100?2.5:5;
 const kgTxt=v=>`${fmtR(Math.round(v*10)/10)} kg`;
-const fmtVol=v=>Math.round(v).toLocaleString('es-UY');
+const fmtVol=v=>{v=Math.round(v);return v<10000?String(v):v.toLocaleString('es-UY').replace(/[.,]/g,'\u2009')};
 const fmtDs=s=>{if(!s)return'';const [,m,d]=s.split('-');return `${+d} ${MES[m-1]}`};
 const addDays=(iso,n)=>{const d=pd(iso);d.setDate(d.getDate()+n);return isoDay(d)};
 const monOf=iso=>{const d=pd(iso);d.setDate(d.getDate()-(d.getDay()+6)%7);return isoDay(d)};
@@ -90,7 +90,7 @@ function rutUpdates(p,w){const out=[];w.ex.forEach(e=>{const r=e.rid&&p.rut.find
 let REST=null,ACX=null,FT=null;
 function audioPrime(){try{if(LS.get('restSound')==='0')return;ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume()}catch(e){}}
 function beep(){try{if(!ACX)return;const t=ACX.currentTime;[0,.24].forEach(d=>{const o=ACX.createOscillator(),g=ACX.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g);g.connect(ACX.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
-function restFor(p,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid);return (r&&secOf(r.rest))||p.restDef||90}
+function restFor(p,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid);return (r&&restSec(r.rest))||p.restDef||90}
 function startRest(sec){if(!(sec>0))return;REST={end:Date.now()+sec*1000,dur:sec};restTick();fitTickStart()}
 function restTick(){let bar=$('#restBar');if(!REST){if(bar)bar.remove();document.body.classList.remove('resting');return}
   if(!bar){bar=document.createElement('div');bar.id='restBar';bar.className='restbar';bar.setAttribute('role','timer');
@@ -150,7 +150,7 @@ function fitSideHTML(p){const L=wkDone(p),nd=nextDay(p),rems=[];
   if(B.length)rems.push(`<div class="rem">${icon('<path d="M5 20h14l-2-11H7z"/><path d="M9 9a3 3 0 0 1 6 0"/>','var(--pril)')}<div><b>Peso corporal</b><span>${fmtR(+B[B.length-1].peso)} kg · ${fmtDs(B[B.length-1].date)}</span></div></div>`);
   if(p.f.notas)rems.push(`<div class="rem">${icon('<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>','var(--mut)')}<div><b>Notas</b><span>${esc(p.f.notas)}</span></div></div>`);
   return `<h3>Resumen</h3><div class="sbox">${rems.join('')||'<span class="small muted">Cuando entrenes, acá vas a ver qué día toca, tu último récord y tu peso.</span>'}</div>
-  ${L.length?`<div class="sbox"><b class="small">Totales</b><span class="small muted">${L.length} entrenamientos · ${fmtVol(L.reduce((a,w)=>a+wkVol(w),0))} kg movidos</span></div>`:''}`}
+  ${L.length?`<div class="sbox"><b class="small">Totales</b><span class="small muted">${L.length} entrenamientos · ${fmtVol(L.reduce((a,w)=>a+wkVol(w),0))} kg levantados</span></div>`:''}`}
 
 /* ---------- pestaña Entrenar ---------- */
 function fitTrainHTML(p){const w=wkOpen(p);if(w)return wkHTML(p,w);const L=wkDone(p),nd=nextDay(p);
@@ -165,12 +165,12 @@ function fitTrainHTML(p){const w=wkOpen(p);if(w)return wkHTML(p,w);const L=wkDon
   <button class="btn ghost" data-a="fStart">+ Entrenamiento libre</button>${L.length?wkListHTML(p,L):''}`}
 function wkListHTML(p,L){const R=[...L].reverse(),show=S.fAll?R:R.slice(0,8);
   return `<section class="card wkls"><h3>Entrenamientos anteriores</h3><ul class="wkl">${show.map(w=>{const n=setsN(w),pr=prN(w);
-    return `<li><button class="wkli" data-a="fWkView" data-id="${esc(w.id)}" data-ctx="fwk"><span class="wkd"><b>${fmtDs(w.date)}</b><small>${relD(w.date)}</small></span><span class="wkm"><b>${esc(w.dayName)}</b><small>${n} series${wkVol(w)?` · ${fmtVol(wkVol(w))} kg`:''}${w.t1&&w.t0?' · '+durTxt(w.t1-w.t0):''}</small></span>${pr?`<span class="wkpr" title="Récords">🏆 ${pr}</span>`:''}</button></li>`}).join('')}</ul>
+    return `<li><button class="wkli" data-a="fWkView" data-id="${esc(w.id)}" data-ctx="fwk"><span class="wkd"><b>${fmtDs(w.date)}</b><small>${relD(w.date)}</small></span><span class="wkm"><b>${esc(w.dayName)}</b><small>${n} series${wkVol(w)?` · ${fmtVol(wkVol(w))} kg en total`:''}${w.t1&&w.t0?' · '+durTxt(w.t1-w.t0):''}</small></span>${pr?`<span class="wkpr" title="Récords">🏆 ${pr}</span>`:''}</button></li>`}).join('')}</ul>
   ${R.length>8&&!S.fAll?`<button class="btn ghost small" data-a="fAllWk">Ver los ${R.length}</button>`:''}</section>`}
 function wkHTML(p,w){const names=fexNames(p);
   return `<section class="card wkh"><div class="wkh-top"><div><span class="eyebrow">${w._ed?'Editando el entrenamiento del '+fmtD(w.date):w.date===today()?'Entrenando ahora':'Entrenamiento del '+fmtD(w.date)}</span><h2>${esc(w.dayName)}</h2></div>
     ${w._ed?'':`<span class="wk-clock big" data-t0="${w.t0}" aria-label="Tiempo de entrenamiento">${clk(Date.now()-w.t0)}</span>`}</div>
-    <div class="wkh-row"><span class="wkst" id="wkSt">${wkStTxt(w)}</span><span class="sp"></span><button class="btn ghost small" data-a="fWkMenu" data-id="${esc(w.id)}" aria-label="Más opciones del entrenamiento">⋯</button><button class="btn pri small" data-a="fFin">Terminar</button></div></section>
+    <div class="wkh-row"><span class="wkst" id="wkSt" title="Kilos levantados en total: kilos × repeticiones de cada serie hecha, sumados">${wkStTxt(w)}</span><span class="sp"></span><button class="btn ghost small" data-a="fWkMenu" data-id="${esc(w.id)}" aria-label="Más opciones del entrenamiento">⋯</button><button class="btn pri small" data-a="fFin">Terminar</button></div></section>
   ${w.ex.map(e=>wxHTML(p,w,e)).join('')}
   <section class="card wxadd"><form id="wxAddF" class="wxaf"><input id="wxName" list="fexList" placeholder="Agregar ejercicio" required autocomplete="off" aria-label="Agregar ejercicio"><button class="btn">Agregar</button></form>
     ${w.day?`<label class="tgl small"><input type="checkbox" id="wxToRut"> Sumarlo también a la rutina de ${esc(w.dayName)}</label>`:''}
@@ -190,20 +190,21 @@ function wxHTML(p,w,e){const r=e.rid&&p.rut.find(x=>x.id===e.rid),k=gkOf(p,e),lp
       <input class="wx-nota" data-fn="${esc(e.id)}" value="${esc(e.nota||'')}" placeholder="Nota (opcional)" aria-label="Nota de ${esc(e.name)}"></div></section>`}
 function fexNames(p){return [...new Set(p.rut.map(r=>r.name).concat(FITS().flatMap(q=>q.rut.map(r=>r.name).concat((q.wk||[]).flatMap(w=>w.ex.map(e=>e.name)))),FIT_PRESET))]}
 function refreshWx(p,w,e){const el=document.querySelector(`.wx[data-wx="${CSS.escape(e.id)}"]`);if(!el){rerender();return}const t=document.createElement('template');t.innerHTML=wxHTML(p,w,e).trim();el.replaceWith(t.content.firstChild);wkStatsUpd(w)}
-const wkStTxt=w=>{const n=setsN(w),v=wkVol(w);return `<b>${n}</b> ${n===1?'serie':'series'}${v?` · <b>${fmtVol(v)}</b> kg`:''}`};
+const wkStTxt=w=>{const n=setsN(w),v=wkVol(w);return `<b>${n}</b> ${n===1?'serie hecha':'series hechas'}${v?` · <b>${fmtVol(v)}</b> kg levantados en total`:''}`};
 function wkStatsUpd(w){const a=$('#wkSt');if(a)a.innerHTML=wkStTxt(w)}
 function wkSheet(p,w){const n=setsN(w),v=wkVol(w);openSheet(`<span class="eyebrow">${fmtD(w.date)}${w.t1&&w.t0?' · '+durTxt(w.t1-w.t0):''}</span><h2>${esc(w.dayName)}</h2>
-  <p class="muted">${n} series${v?` · ${fmtVol(v)} kg de volumen`:''}${prN(w)?` · 🏆 ${prN(w)} ${prN(w)===1?'récord':'récords'}`:''}</p>
+  <p class="muted">${n} series${v?` · ${fmtVol(v)} kg levantados en total`:''}${prN(w)?` · 🏆 ${prN(w)} ${prN(w)===1?'récord':'récords'}`:''}</p>
   <div class="wks">${w.ex.map(e=>`<div class="wkse"><b>${esc(e.name)}</b><span>${okSets(e).map(s=>esc(setTxt(s,e))+(s.pr?' 🏆':'')).join(' · ')}</span>${e.nota?`<small>${esc(e.nota)}</small>`:''}</div>`).join('')}</div>
   <div class="actions"><button class="btn danger" data-a="fWkDel" data-id="${esc(w.id)}">Eliminar</button><span class="sp"></span><button class="btn" data-a="fWkCopy" data-id="${esc(w.id)}">Copiar</button><button class="btn" data-a="fWkEdit" data-id="${esc(w.id)}">Editar</button><button class="btn pri" data-a="close">Cerrar</button></div>`)}
-const wkTxt=(p,w)=>[`${w.dayName} · ${fmtD(w.date)}${w.t1&&w.t0?' · '+durTxt(w.t1-w.t0):''}`,...w.ex.filter(e=>okSets(e).length).map(e=>`${e.name}: ${okSets(e).map(s=>setTxt(s,e)+(s.pr?' (récord)':'')).join(', ')}${e.nota?' — '+e.nota:''}`),wkVol(w)?`Volumen: ${fmtVol(wkVol(w))} kg`:''].filter(Boolean).join('\n');
+const wkTxt=(p,w)=>[`${w.dayName} · ${fmtD(w.date)}${w.t1&&w.t0?' · '+durTxt(w.t1-w.t0):''}`,...w.ex.filter(e=>okSets(e).length).map(e=>`${e.name}: ${okSets(e).map(s=>setTxt(s,e)+(s.pr?' (récord)':'')).join(', ')}${e.nota?' — '+e.nota:''}`),wkVol(w)?`Kilos levantados en total: ${fmtVol(wkVol(w))} kg`:''].filter(Boolean).join('\n');
 function finSheet(p,w){const c=JSON.parse(JSON.stringify(w));wkClean(c);const n=setsN(c);
   if(!n){openSheet(`<h2>No marcaste ninguna serie</h2><p class="muted">Si entrenaste, marcá las series con ✓ (o escribí las repeticiones) y terminá de nuevo. Si no, podés descartarlo.</p><div class="actions"><button class="btn danger" data-a="fDiscard" data-id="${esc(w.id)}">Descartar entrenamiento</button><span class="sp"></span><button class="btn pri" data-a="close">Seguir</button></div>`);return}
   const prs=markPRs(p,c),ups=rutUpdates(p,c),v=wkVol(c),prev=w.day?wkDone(p).filter(x=>x.id!==w.id&&x.day===w.day&&wkOrd(x,w)<0).pop():null,pv=prev?wkVol(prev):0,upOn=LS.get('fUpd')!=='0';
   const drop=w.ex.reduce((a,e)=>a+e.sets.filter(s=>!s.ok&&!numRp(s.r)).length,0);
   openSheet(`<div class="fin"><span class="eyebrow">${esc(w.dayName)}</span><h2>${prs.length?'¡Entrenamiento con récord!':'¡Bien ahí, entrenamiento hecho!'}</h2>
-    <div class="finst"><div><b>${w._ed?'—':durTxt(Date.now()-w.t0)}</b><small>duración</small></div><div><b>${n}</b><small>series</small></div><div><b>${fmtVol(v)}</b><small>kg de volumen</small></div></div>
-    ${pv&&v?`<p class="muted small">${v>=pv?'+':''}${Math.round((v-pv)/pv*100)} % de volumen comparado con el ${esc(w.dayName)} anterior (${fmtDs(prev.date)}).</p>`:''}
+    <div class="finst"><div><b>${w._ed?'—':durTxt(Date.now()-w.t0)}</b><small>duración</small></div><div><b>${n}</b><small>series</small></div><div><b>${fmtVol(v)}</b><small>kg levantados en total</small></div></div>
+    ${v?'<p class="muted small">Kilos levantados en total = kilos × repeticiones de cada serie, sumados. Sirve para comparar un entrenamiento con otro.</p>':''}
+    ${pv&&v?`<p class="muted small">${v>=pv?'+':''}${Math.round((v-pv)/pv*100)} % de kilos levantados comparado con el ${esc(w.dayName)} anterior (${fmtDs(prev.date)}).</p>`:''}
     ${prs.length?`<div class="finpr"><b>🏆 Récords</b><ul>${prs.map(x=>`<li><b>${esc(x.name)}</b>: ${esc(x.txt)}</li>`).join('')}</ul></div>`:''}
     ${ups.length?`<label class="tgl finup"><input type="checkbox" id="finUpd"${upOn?' checked':''}><span>Actualizar las cargas de la rutina<small>${ups.map(u=>`${esc(u.r.name)}: ${esc(u.from)} → ${esc(u.to)}`).join(' · ')}</small></span></label>`:''}
     ${drop?`<p class="muted small">${drop} ${drop===1?'serie vacía sin marcar no se guarda':'series vacías sin marcar no se guardan'}.</p>`:''}</div>
@@ -239,7 +240,7 @@ function exGroups(p,L){const m=new Map();L.forEach(w=>w.ex.forEach(e=>{if(!okSet
 function exPts(p,k,L){return L.map(w=>{const es=w.ex.filter(e=>gkOf(p,e)===k),ss=es.flatMap(okSets);if(!ss.length)return null;const W=ss.map(s=>numW(s.w)),R=ss.map(s=>numRp(s.r));
   return {date:w.date,w:Math.max(...W),e1:Math.max(...ss.map(s=>e1rm(numW(s.w),numRp(s.r)))),vol:ss.reduce((a,s)=>a+numW(s.w)*numRp(s.r),0),reps:Math.max(...R),tot:R.reduce((a,b)=>a+b,0),ss,time:es.some(e=>e.time)}}).filter(Boolean)}
 function metricsFor(pts){const time=pts.some(x=>x.time),M=[],tf=v=>v>=120?`${fmtR(Math.round(v/6)/10)} min`:`${Math.round(v)} s`;
-  if(!time&&pts.some(x=>x.w>0)){M.push({k:'w',l:'Peso máximo',s:'Máx.',fmt:kgTxt});if(pts.filter(x=>x.e1>0).length)M.push({k:'e1',l:'1RM estimado',s:'1RM est.',fmt:kgTxt});M.push({k:'vol',l:'Volumen',s:'Volumen',fmt:v=>`${fmtVol(v)} kg`})}
+  if(!time&&pts.some(x=>x.w>0)){M.push({k:'w',l:'Peso máximo',s:'Máx.',fmt:kgTxt});if(pts.filter(x=>x.e1>0).length)M.push({k:'e1',l:'1RM estimado',s:'1RM est.',fmt:kgTxt});M.push({k:'vol',l:'Kilos en total',s:'Total',fmt:v=>`${fmtVol(v)} kg`})}
   M.push(time?{k:'reps',l:'Tiempo máximo',s:'Máx.',fmt:tf}:{k:'reps',l:'Reps máximas',s:'Reps',fmt:v=>`${v} reps`},time?{k:'tot',l:'Tiempo total',s:'Total',fmt:tf}:{k:'tot',l:'Reps totales',s:'Total',fmt:v=>`${v} reps`});return M}
 function exSer(p,k,L){const pts=exPts(p,k,L),ms=metricsFor(pts),m=ms.find(x=>x.k===FMET[k])||ms[0];return {pts,ms,m,ser:pts.filter(x=>x[m.k]>0).map(x=>({date:x.date,v:Math.round(x[m.k]*10)/10}))}}
 function fitProgHTML(p){const L=wkDone(p);for(const k in FCH)delete FCH[k];return constHTML(L)+fitExHTML(p,L)+fBodyHTML(p)+recHTML(p,L)}
@@ -275,7 +276,7 @@ function fitDrawCharts(){document.querySelectorAll('details[data-fch]').forEach(
   if(!d._fw){d._fw=1;d.addEventListener('toggle',()=>{if(d.open){OPENF.add(d.dataset.fch);draw()}else OPENF.delete(d.dataset.fch)})}if(d.open)draw()})}
 function fitShowSheet(p,k){const L=wkDone(p),{m,ser}=exSer(p,k,L);if(ser.length<2)return;const a=ser[0],z=ser[ser.length-1],d=z.v-a.v,pc=a.v?Math.round(d/a.v*100):null;
   const days=Math.max(1,dayDiff(a.date)-dayDiff(z.date)),span=days>=14?`${Math.round(days/7)} semanas`:`${days} ${days===1?'día':'días'}`;
-  const what={e1:'tu fuerza estimada',w:'el peso máximo',vol:'el volumen',reps:'tu mejor serie',tot:'el total'}[m.k];
+  const what={e1:'tu fuerza estimada',w:'el peso máximo',vol:'los kilos levantados',reps:'tu mejor serie',tot:'el total'}[m.k];
   const head=d>0?(pc>=100?`¡${pc>=200?'Triplicaste':'Duplicaste'} ${what}!`:`+${pc} % en ${what}`):d<0?'Bajamos para consolidar':'Sostenido en el tiempo';
   openSheet(`<div class="exshow"><p class="muted">${esc(pcode(p))} · ${esc(gName(p,k,L))}</p><h2>${esc(head)}</h2>
     <div class="exbig"><div><small>Al empezar</small><b>${esc(m.fmt(a.v))}</b><span>${fmtD(a.date)}</span></div><div class="arr">→</div><div class="now"><small>${z.date===today()?'Hoy':'Último'}</small><b>${esc(m.fmt(z.v))}</b><span>${fmtD(z.date)}</span></div></div>

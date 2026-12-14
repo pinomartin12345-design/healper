@@ -4,7 +4,8 @@
 const numOf=s=>{const m=String(s??'').replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?+m[0]:null};
 const fmtR=n=>(Math.round(n*100)/100).toString().replace('.',',');
 const kgOf=s=>{const t=String(s??'').toLowerCase().replace(',','.');const m=t.match(/(\d+(?:\.\d+)?)\s*(kg|k\b|kilo)/);if(m)return +m[1];return /^\s*\d+(?:\.\d+)?\s*$/.test(t)?+t:null};
-const secOf=s=>{const t=String(s??'').toLowerCase().replace(',','.');let m=t.match(/^(\d+(?:\.\d+)?)\s*(s|seg|segundos?|")$/);if(m)return +m[1];m=t.match(/^(\d+(?:\.\d+)?)\s*(min|minutos?|')$/);return m?+m[1]*60:null};
+const secOf=s=>{const t=String(s??'').toLowerCase().replace(',','.');let m=t.match(/^(\d+(?:\.\d+)?)\s*(s|seg|segundos?|")$/);if(m)return +m[1];m=t.match(/^(\d+(?:\.\d+)?)\s*(min|minutos?|')$/);if(m)return +m[1]*60;m=t.match(/^(\d+):(\d{2})\s*(min)?$/);return m?+m[1]*60+ +m[2]:null};
+const restSec=t=>{t=String(t??'').trim().replace(',','.');if(!t)return null;const s=secOf(t);if(s!=null)return s;return /^\d+(\.\d+)?$/.test(t)?+t:null};
 const repsNum=s=>{const t=String(s??'').trim();if(secOf(t)!=null)return null;const m=t.match(/^(\d+)(?:\s*[-–a]\s*(\d+))?(?:\s+\D.*)?$/);return m?(m[2]?(+m[1]+ +m[2])/2:+m[1]):null};
 function parseDose(s){s=String(s||'').trim();const m=s.match(/^(\d+)\s*[x×*]\s*(.+)$/i);if(m)return {sets:m[1],reps:m[2].trim()};return {sets:'',reps:s}}
 const doseStr=o=>{const s=String(o.sets??'').trim(),r=String(o.reps??'').trim();return s&&r?`${s}×${r}`:(r||(s?`${s} ${+s===1?'serie':'series'}`:''))};
@@ -19,17 +20,22 @@ function setR(p,r,ch){normR(r);const prev={sets:r.sets,reps:r.reps,load:r.load},
   touch(p);return {prev,added}}
 /* ---- progresión en un toque ---- */
 function stepKg(k){return k<5?0.5:k<20?1:k<50?2.5:5}
-function incVal(r,k,fit){normR(r);
-  if(k==='sets'){const n=numOf(r.sets);return String((n||1)+1)}
+/* subir o bajar un escalón: dir 1 sube, dir -1 baja; null si no se puede */
+function stepVal(r,k,dir,fit){normR(r);dir=dir<0?-1:1;
+  if(k==='sets'){const n=numOf(r.sets)||(dir>0?1:0);const v=n+dir;return v>=1?String(v):null}
   if(k==='reps'){const t=String(r.reps||'').trim(),sec=secOf(t);
-    if(sec!=null){if(/min|'/.test(t))return `${fmtR(sec/60+1)} min`;return `${sec+5} s`}
-    const m=t.match(/^(\d+)(?:\s*([-–])\s*(\d+))?(\s+\D.*)?$/);if(!m)return null;return (m[3]?`${+m[1]+2}–${+m[3]+2}`:String(+m[1]+2))+(m[4]||'')}
-  if(k==='load'){const kg=kgOf(r.load);if(kg==null)return null;const n=Math.round((kg+(fit?fitStep(kg):stepKg(kg)))*2)/2;return `${fmtR(n)} kg`}}
-const INC_L={sets:'serie',reps:'reps',load:'carga'},INC_N={sets:'Series',reps:'Repeticiones',load:'Carga'};
-function rxInc(p,id,k){const r=p.rut.find(x=>x.id===id);if(!r)return;const nv=incVal(r,k,isFit(p));
-  if(nv==null){toast(k==='load'?'Para subir la carga en un toque, escribila en kg (por ejemplo «4 kg»)':'Escribí las repeticiones como número o tiempo (10, 8–12, 30 s)');return}
+    if(sec!=null){if(/min|'/.test(t)){const v=sec/60+dir;return v>=1?`${fmtR(v)} min`:null}const v=sec+5*dir;return v>=5?`${v} s`:null}
+    const m=t.match(/^(\d+)(?:\s*([-–])\s*(\d+))?(\s+\D.*)?$/);if(!m)return null;let a=+m[1]+2*dir,b=m[3]?+m[3]+2*dir:null;if(a<1){if(+m[1]>1&&b==null)a=1;else return null}return (b!=null?`${a}–${b}`:String(a))+(m[4]||'')}
+  if(k==='rest'){const t=String(r.rest||'').trim(),s=t?restSec(t):null;if(t&&s==null)return null;const v=s==null?(dir>0?90:null):s+15*dir;if(v==null||v<15)return null;
+    return v<120?`${v} s`:v%60===0?`${v/60} min`:`${Math.floor(v/60)}:${String(v%60).padStart(2,'0')} min`}
+  if(k==='load'){const kg=kgOf(r.load);if(kg==null)return null;const st=fit?fitStep(dir>0?kg:kg-.001):stepKg(dir>0?kg:kg-.001),n=Math.round((kg+st*dir)*2)/2;return n>0?`${fmtR(n)} kg`:null}}
+const incVal=(r,k,fit)=>stepVal(r,k,1,fit);
+const INC_L={sets:'series',reps:'reps',load:'carga',rest:'descanso'},INC_N={sets:'Series',reps:'Repeticiones',load:'Carga',rest:'Descanso'};
+function rxStep(p,id,k,dir){const r=p.rut.find(x=>x.id===id);if(!r)return;const nv=stepVal(r,k,dir,isFit(p));
+  if(nv==null){toast(k==='load'?(kgOf(r.load)==null?'Para cambiar la carga en un toque, escribila en kg (por ejemplo «4 kg»)':'No se puede bajar más la carga'):k==='sets'?'Tiene que quedar al menos 1 serie':k==='rest'?(r.rest&&restSec(r.rest)==null?'Escribí el descanso en segundos o minutos (90 s, 2 min)':'No se puede bajar más el descanso'):(repRange(r.reps)?'No se puede bajar más':'Escribí las repeticiones como número o tiempo (10, 8–12, 30 s)'));return}
   const before=r[k]||'—',snap=JSON.parse(JSON.stringify(r));setR(p,r,{[k]:nv});rerender();
   toastUndo(`${INC_N[k]}: ${before} → ${nv}`,()=>{const q=findP(p.id);if(!q)return;const i=q.rut.findIndex(x=>x.id===id);if(i<0)return;q.rut[i]=snap;touch(q);rerender()})}
+const rxInc=(p,id,k)=>rxStep(p,id,k,1);
 /* quitar ejercicios sin perder el nombre en las sesiones pasadas */
 function keepNames(p,id){const r=p.rut.find(x=>x.id===id);if(!r)return;for(const s of p.ses)if((s.hechos||[]).includes(id)){s.exn=s.exn||{};if(!s.exn[id])s.exn[id]=r.name}}
 const exName=(p,s,id)=>{const r=p.rut.find(x=>x.id===id);return r?r.name:((s.exn||{})[id]||'')};
@@ -48,12 +54,12 @@ function rutHTML(p){p.rut.forEach(normR);const all=[...new Set(PRESET.concat(CLI
   <ol class="rlist2" id="rList">${p.rut.map(r=>rxRow(p,r)).join('')}</ol>
   <label class="f"><span>Indicaciones generales</span><input id="rInd" value="${esc(p.rutInd)}" placeholder="Ej.: 3 veces por semana, días alternos"></label>`
   :`<p class="muted pad">La rutina está vacía. Escribí el ejercicio, las series, las repeticiones y la carga; con Enter se agrega y podés seguir con el próximo.</p>`}`}
-function rxRow(p,r,extra){const h=r.hist.length?r.hist[r.hist.length-1]:null,id=esc(r.id),inp=(k,lbl,extra='')=>`<label class="rxl"><span>${lbl}</span><input data-rf="${k}" data-id="${id}" value="${esc(r[k])}" placeholder="—" ${extra} aria-label="${lbl} de ${esc(r.name)}"></label>`;
-  const can=k=>incVal(r,k)!=null;
+function rxRow(p,r,extra){const h=r.hist.length?r.hist[r.hist.length-1]:null,id=esc(r.id),fit=isFit(p),can=(k,d)=>stepVal(r,k,d,fit)!=null,
+    inp=(k,lbl,extra='')=>`<div class="rxc"><label class="rxl"><span>${lbl}</span><input data-rf="${k}" data-id="${id}" value="${esc(r[k])}" placeholder="—" ${extra} aria-label="${lbl} de ${esc(r.name)}"></label><div class="stp2" role="group" aria-label="${INC_N[k]}"><button type="button" data-a="rxStep" data-d="-1" data-k="${k}" data-id="${id}"${can(k,-1)?'':' aria-disabled="true"'} tabindex="-1" aria-label="Bajar ${INC_N[k].toLowerCase()} de ${esc(r.name)}" title="Bajar">−</button><button type="button" data-a="rxStep" data-d="1" data-k="${k}" data-id="${id}"${can(k,1)?'':' aria-disabled="true"'} tabindex="-1" aria-label="Subir ${INC_N[k].toLowerCase()} de ${esc(r.name)}" title="Subir">+</button></div></div>`;
   return `<li class="rx" data-ctx="rut" data-id="${id}"><div class="rxh"><span class="grip" data-noswipe title="Arrastrá para reordenar" aria-hidden="true">⋮⋮</span>
     <input class="rxname" data-rf="name" data-id="${id}" value="${esc(r.name)}" aria-label="Nombre del ejercicio">${extra||''}${h?`<span class="hist small" title="Cambio anterior">Antes: ${esc(h.txt)} · ${fmtD(h.date).replace(/ \d{4}$/,'')}</span>`:''}<button class="btn ghost small rxm" data-a="rxMenu" data-id="${id}" aria-label="Más opciones de ${esc(r.name)}">⋯</button></div>
     <div class="rxb"><div class="rxf">${inp('sets','Series','inputmode="numeric"')}${inp('reps','Reps / tiempo')}${inp('load','Carga')}${inp('rest','Descanso')}</div>
-    <div class="rxp">${['sets','reps','load'].map(k=>`<button type="button" class="btn small inc" data-a="rxInc" data-k="${k}" data-id="${id}"${can(k)?'':' aria-disabled="true"'} title="Subir ${INC_N[k].toLowerCase()}">+ ${INC_L[k]}</button>`).join('')}</div></div>
+    </div>
     ${h?`<span class="rxhm small">Antes: ${esc(h.txt)} · ${fmtD(h.date).replace(/ \d{4}$/,'')}</span>`:''}
     <input class="rxnota" data-rf="nota" data-id="${id}" value="${esc(r.nota)}" placeholder="+ Indicaciones (técnica, rango, qué evitar…)" aria-label="Indicaciones de ${esc(r.name)}"></li>`}
 /* editor completo (historial, frecuencia) */
@@ -73,7 +79,8 @@ function saveRSheet(p,id){const r=p.rut.find(x=>x.id===id);if(!r)return;
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.rf)return;const p=P();if(!p)return;const r=p.rut.find(x=>x.id===t.dataset.id);if(!r)return;
   let k=t.dataset.rf,v=t.value;
   if(k==='name'){v=v.trim();if(!v){t.value=r.name;return}r.name=v;touch(p);return}
-  if(k==='nota'||k==='rest'){r[k]=v.trim();touch(p);return}
+  if(k==='nota'){r[k]=v.trim();touch(p);return}
+  if(k==='rest'){r.rest=v.trim();touch(p);refreshRow(p,r.id);return}
   const d=k==='reps'?parseDose(v):null;if(d&&d.sets)setR(p,r,{sets:d.sets,reps:d.reps});else setR(p,r,{[k]:v});refreshRow(p,r.id)},true);
 /* redibuja solo esa fila, después de que el foco pasó al campo siguiente (Tab) */
 function refreshRow(p,id){setTimeout(()=>{const sel=`.rlist2 .rx[data-id="${CSS.escape(id)}"]`,li=document.querySelector(sel),r=p.rut.find(x=>x.id===id);if(!li||!r)return;

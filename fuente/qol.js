@@ -1,8 +1,9 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.3';
+const APP_VERSION='0.4.4';
 const CHANGELOG=[
+  {v:'0.4.4',d:'2026-12-14',t:'Subir y bajar en un toque',items:['En la rutina, debajo de series, repeticiones, carga y descanso hay botones − y + para bajar o subir un escalón en un toque. Los cambios de dosis quedan en el historial y se pueden deshacer.','El descanso sube y baja de a 15 segundos. Si lo escribís sin unidad (por ejemplo «60»), se toma como segundos.','Mientras entrenás, el número de abajo ahora dice qué es: los kilos levantados en total (kilos × repeticiones de cada serie, sumados).']},
   {v:'0.4.3',d:'2026-12-14',t:'El logo te lleva a donde estás',items:['Si estás en Fitness, tocar el logo te lleva al inicio de Fitness; si estás en la parte clínica, a tus pacientes. En el celular también funciona el logo de arriba.']},
   {v:'0.4.2',d:'2026-12-14',t:'Atletas',items:['En Fitness, los perfiles que entrenás ahora se llaman «atletas» en vez de «alumnos».']},
   {v:'0.4.1',d:'2026-12-14',t:'Fitness en rojo',items:[
@@ -14,7 +15,7 @@ const CHANGELOG=[
     '«Entrenar hoy»: te dice qué día toca y anotás serie por serie. Cada serie viene sugerida con lo de la vez pasada: casi todo es tocar ✓.',
     'Temporizador de descanso al marcar cada serie, con vibración y un aviso sonoro que podés apagar.',
     'Récords personales al momento (🏆) y sugerencia para subir la carga cuando llegaste al tope del rango.',
-    'Progreso por ejercicio (peso máximo, 1RM estimado, volumen o repeticiones), peso corporal y medidas, y un calendario de constancia.',
+    'Progreso por ejercicio (peso máximo, 1RM estimado, kilos en total o repeticiones), peso corporal y medidas, y un calendario de constancia.',
     'Al terminar, un resumen del entrenamiento y la opción de actualizar las cargas de la rutina.',
     'Para alumnos: «Copiar rutina para enviar» y «Mostrar progreso» en grande.']},
   {v:'0.3',d:'2026-12-14',t:'Rutina renovada',items:[

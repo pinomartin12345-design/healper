@@ -521,6 +521,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'sxRm':{const d=(draft.det||{})[id];if(d){d._rm=!d._rm;$('#sEx').innerHTML=sesExHTML(p)}break}
   case 'sxAdd':{const x=(draft.extra||[])[+b.dataset.i];if(x){x._add=!x._add;b.setAttribute('aria-pressed',x._add)}break}
   case 'rxInc':rxInc(p,id,b.dataset.k);break;
+  case 'rxStep':rxStep(p,id,b.dataset.k,+b.dataset.d);break;
   case 'rxMenu':{const li=b.closest('.rx'),rc=b.getBoundingClientRect();if(li)openCtx(li,rc.left,rc.bottom+4,false);break}
   case 'exShow':exShowSheet(p,id);break;
   case 'exXAdd':{(draft.extra=draft.extra||[]).push({name:'',sets:'',reps:'',load:'',nota:''});$('#sEx').innerHTML=sesExHTML(p);const ins=document.querySelectorAll('[data-sx][data-c=name]');if(ins.length)ins[ins.length-1].focus();break}
