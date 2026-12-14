@@ -1,5 +1,5 @@
 /* ================= FITNESS 0.4 =================
-   Perfiles de entrenamiento (vos + alumnos) con muy pocos datos. Viven en DATA.patients con kind:'fit',
+   Perfiles de entrenamiento (vos + atletas) con muy pocos datos. Viven en DATA.patients con kind:'fit',
    así heredan el cifrado, la sincronización con Drive, el respaldo y el deshacer. */
 const isFit=p=>!!p&&p.kind==='fit';
 const CLIN=()=>DATA.patients.filter(p=>!isFit(p));
@@ -104,9 +104,9 @@ function fitTick(){document.querySelectorAll('.wk-clock[data-t0]').forEach(el=>{
 
 /* ---------- inicio de Fitness ---------- */
 function fitHomeHTML(){const me=meP(),al=FITS().filter(p=>!p.me).sort((a,b)=>b.updated-a.updated);
-  return `<div class="wrap"><div class="hhead"><h2>Fitness</h2><span class="muted" style="margin-bottom:4px">Tu entrenamiento y el de tus alumnos</span></div>
+  return `<div class="wrap"><div class="hhead"><h2>Fitness</h2><span class="muted" style="margin-bottom:4px">Tu entrenamiento y el de tus atletas</span></div>
   ${meCardHTML(me)}
-  <div class="hhead fh2"><h3>Alumnos</h3><span class="sp"></span><button class="btn" data-a="fNew">+ Nuevo alumno</button></div>
+  <div class="hhead fh2"><h3>Atletas</h3><span class="sp"></span><button class="btn" data-a="fNew">+ Nuevo atleta</button></div>
   ${al.length?`<div class="pgrid">${al.map(fcardHTML).join('')}</div>`:`<p class="muted pad">Si entrenás a alguien, creá su perfil: solo pide un nombre o apodo y el objetivo. Nada de ficha clínica.</p>`}</div>`}
 function weekCount(L){const w0=monOf(today());return new Set(L.filter(w=>w.date>=w0).map(w=>w.date)).size}
 function streakW(L){const has=new Set(L.map(w=>monOf(w.date)));let k=monOf(today()),n=0;if(!has.has(k))k=addDays(k,-7);while(has.has(k)){n++;k=addDays(k,-7)}return n}
@@ -126,7 +126,7 @@ const fInit=p=>{const sg=pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/)
 function fitRecentsHTML(){const list=FITS().sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
   return '<span class="rl">Recientes</span>'+list.map(p=>`<button class="av fav2${S.view==='fitp'&&S.pid===p.id?' on':''}" data-a="openF" data-id="${esc(p.id)}" data-ctx="fit" title="${esc(pcode(p))}" aria-label="Abrir ${esc(pcode(p))}"><span>${esc(fInit(p))}</span></button>`).join('')}
 function openFit(id,tab){const p=findP(id);if(!p)return;if(!$('#sheet').hidden)closeSheetNow(true);go('fitp',id,tab||(wkOpen(p)?'entrenar':LAST[id]||(p.rut.length?'entrenar':'rutina')))}
-function newFitSheet(){openSheet(`<h2>Nuevo alumno</h2><label class="f"><span>Nombre o apodo</span><input id="fnName" autocomplete="off" placeholder="Ej.: Juan, JP, Cliente 3"></label>
+function newFitSheet(){openSheet(`<h2>Nuevo atleta</h2><label class="f"><span>Nombre o apodo</span><input id="fnName" autocomplete="off" placeholder="Ej.: Juan, JP, Cliente 3"></label>
   <div class="f"><span>Objetivo</span><div class="chips">${FOBJ.map(o=>`<button type="button" class="chip" data-a="fNObj" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><input id="fnObj" placeholder="u otro objetivo"></div>
   <p class="muted small">Es un perfil de entrenamiento: no lleva ficha clínica, EVA ni anamnesis.</p>
   <div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="fNewOk">Crear</button></div>`);setTimeout(()=>{const i=$('#fnName');if(i)i.focus()},60)}
@@ -134,11 +134,11 @@ function newFitSheet(){openSheet(`<h2>Nuevo alumno</h2><label class="f"><span>No
 /* ---------- perfil: cabecera y columna ---------- */
 const DBELL='<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>';
 function fitBandHTML(p,slim){const L=wkDone(p),o=wkOpen(p),nd=nextDay(p),last=L[L.length-1],sw=streakW(L);
-  if(slim)return `<section class="pband fband slim" aria-label="Perfil de entrenamiento"><span class="fav" aria-hidden="true">${esc(fInit(p))}</span><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Alumno'}</span></section>`;
+  if(slim)return `<section class="pband fband slim" aria-label="Perfil de entrenamiento"><span class="fav" aria-hidden="true">${esc(fInit(p))}</span><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Atleta'}</span></section>`;
   const meta=[p.f.obj,p.f.inicio?'desde el '+fmtD(p.f.inicio):''].filter(Boolean).map(esc).join(' · ');
   return `<section class="pband fband" aria-label="Perfil de entrenamiento"><svg class="art" width="300" height="170" viewBox="0 0 300 170" aria-hidden="true"><g fill="none" style="stroke:var(--pri)" stroke-width="2" opacity=".55"><path d="M40 85h220"/><rect x="58" y="45" width="16" height="80" rx="4"/><rect x="78" y="55" width="12" height="60" rx="4"/><rect x="226" y="45" width="16" height="80" rx="4"/><rect x="210" y="55" width="12" height="60" rx="4"/><path d="M28 78v14M272 78v14"/></g></svg>
     <div class="pb-fig"><span class="fav big" aria-hidden="true">${esc(fInit(p))}</span></div>
-    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Alumno'}</span></div>
+    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Atleta'}</span></div>
       ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${last?`Último entrenamiento ${relD(last.date)} · ${esc(last.dayName)}`:'Todavía sin entrenamientos'}</div></div>
     <div class="pb-stats"><div class="stat"><small>Esta semana</small><b>${weekCount(L)} ${weekCount(L)===1?'entreno':'entrenos'}</b></div><div class="stat"><small>Racha</small><b>${sw} ${sw===1?'semana':'semanas'}</b></div>
       <div class="pb-act">${o?`<button class="btn pri small" data-a="fGoWk">Seguir · <span class="wk-clock" data-t0="${o.t0}">${clk(Date.now()-o.t0)}</span></button>`:nd?`<button class="btn pri small" data-a="fStart" data-id="${esc(nd.id)}">Entrenar ${esc(nd.name)}</button>`:`<button class="btn pri small" data-a="tab" data-t="rutina">Armar rutina</button>`}</div></div></div></section>`}
@@ -294,7 +294,7 @@ function fitPerfilHTML(p){const rd=p.restDef||90,snd=LS.get('restSound')!=='0';
     <label class="f"><span>Notas</span><textarea data-ff="notas" rows="3" placeholder="Lesiones, molestias, preferencias, horarios…">${esc(p.f.notas||'')}</textarea></label></section>
   <section class="card"><h3>Durante el entrenamiento</h3><label class="f"><span>Descanso si el ejercicio no tiene uno</span><select data-fp="restDef">${[45,60,90,120,150,180,240].map(s=>`<option value="${s}"${s===rd?' selected':''}>${s<120?s+' s':(s/60)+' min'}</option>`).join('')}</select></label>
     <label class="tgl"><input type="checkbox" data-fls="restSound"${snd?' checked':''}> <span>Sonido al terminar el descanso <small>En este dispositivo. El celular vibra igual.</small></span></label></section>
-  <section class="card"><h3>${p.me?'Borrar tu perfil':'Eliminar alumno'}</h3><p class="muted small">Borra el perfil con su rutina, sus entrenamientos y sus medidas. Vas a poder deshacerlo durante unos segundos.</p><button class="btn danger" data-a="fDelP">${p.me?'Borrar mi perfil':'Eliminar a '+esc(pcode(p))}</button></section>`}
+  <section class="card"><h3>${p.me?'Borrar tu perfil':'Eliminar atleta'}</h3><p class="muted small">Borra el perfil con su rutina, sus entrenamientos y sus medidas. Vas a poder deshacerlo durante unos segundos.</p><button class="btn danger" data-a="fDelP">${p.me?'Borrar mi perfil':'Eliminar a '+esc(pcode(p))}</button></section>`}
 
 /* ---------- dibujar la vista ---------- */
 function fitRender(p,v,th,bh,sd){$('#ttl').textContent=pcode(p);bh.innerHTML=fitBandHTML(p,!!wkOpen(p)&&S.tab==='entrenar');sd.hidden=false;sd.innerHTML=fitSideHTML(p);
@@ -310,7 +310,7 @@ function fitAfterRender(){const f=inFit();document.body.dataset.space=f?'fit':'c
 function fitCtx(kind,el){if(!['fit','fday','fwk','wx','wkm'].includes(kind))return undefined;const id=el.dataset.id,p=P();
   if(kind==='fit'){const q=findP(id);if(!q)return null;const nd=nextDay(q),it=[{l:'Abrir',f:()=>openFit(q.id)}];
     if(wkOpen(q))it.push({l:'Seguir el entrenamiento',f:()=>openFit(q.id,'entrenar')});else if(nd)it.push({l:'Entrenar '+nd.name,f:()=>{openFit(q.id,'entrenar');startWk(q,nd.id)}});
-    it.push({l:'Copiar rutina',f:()=>copyTxt(fitRutTxt(q),'Rutina copiada')},{l:q.me?'Borrar mi perfil':'Eliminar alumno',d:1,f:()=>{if(S.pid!==q.id||S.view!=='fitp')openFit(q.id,'perfil');else{S.tab='perfil';render()}}});return {t:pcode(q),it}}
+    it.push({l:'Copiar rutina',f:()=>copyTxt(fitRutTxt(q),'Rutina copiada')},{l:q.me?'Borrar mi perfil':'Eliminar atleta',d:1,f:()=>{if(S.pid!==q.id||S.view!=='fitp')openFit(q.id,'perfil');else{S.tab='perfil';render()}}});return {t:pcode(q),it}}
   if(!isFit(p))return null;
   if(kind==='fday'){const i=p.days.findIndex(d=>d.id===id);if(i<0)return null;const d=p.days[i],it=[];
     if(p.rut.some(r=>r.day===id)&&!wkOpen(p))it.push({l:'Empezar '+d.name,f:()=>startWk(p,id)});

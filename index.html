@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='e467c9773d7f';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='2e8ae1ad5542';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -657,7 +657,7 @@ body.resting #view{padding-bottom:96px}
   <nav class="rail" aria-label="Principal">
     <button class="logo" data-a="home" aria-label="Healper, inicio"><svg width="42" height="42" aria-hidden="true"><use href="#hlogo"></use></svg></button>
     <button class="rb" id="navHome" data-a="home" aria-label="Pacientes" title="Pacientes (N nuevo, / buscar)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.8-1.6-5-4-5.7"></path></svg><span class="rbl">Pacientes</span></button>
-    <button class="rb" id="navFit" data-a="fit" aria-label="Fitness" title="Fitness: tu entrenamiento y tus alumnos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"></path></svg><span class="rbl">Fitness</span></button>
+    <button class="rb" id="navFit" data-a="fit" aria-label="Fitness" title="Fitness: tu entrenamiento y tus atletas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"></path></svg><span class="rbl">Fitness</span></button>
     <button class="rb" data-a="blank" aria-label="Ficha en blanco" title="Ficha en blanco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></svg><span class="rbl">En blanco</span></button>
     <div id="recents" class="recents"></div>
     <button class="rb" id="menuBtn" data-a="backup" aria-label="Datos y seguridad" title="Datos y seguridad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="rbl">Datos</span></button>
@@ -2042,7 +2042,7 @@ function exShowSheet(p,id){const r=p.rut.find(x=>x.id===id),s=r&&exSeries(p,r);i
     <div class="actions"><span class="sp"></span><button class="btn pri" data-a="close">Cerrar</button></div>`,true);requestAnimationFrame(()=>{const sv=$('#exShowSvg');if(sv)drawExLine(sv,s.pts,s.fmt,true)})}
 
 /* ================= FITNESS 0.4 =================
-   Perfiles de entrenamiento (vos + alumnos) con muy pocos datos. Viven en DATA.patients con kind:'fit',
+   Perfiles de entrenamiento (vos + atletas) con muy pocos datos. Viven en DATA.patients con kind:'fit',
    así heredan el cifrado, la sincronización con Drive, el respaldo y el deshacer. */
 const isFit=p=>!!p&&p.kind==='fit';
 const CLIN=()=>DATA.patients.filter(p=>!isFit(p));
@@ -2147,9 +2147,9 @@ function fitTick(){document.querySelectorAll('.wk-clock[data-t0]').forEach(el=>{
 
 /* ---------- inicio de Fitness ---------- */
 function fitHomeHTML(){const me=meP(),al=FITS().filter(p=>!p.me).sort((a,b)=>b.updated-a.updated);
-  return `<div class="wrap"><div class="hhead"><h2>Fitness</h2><span class="muted" style="margin-bottom:4px">Tu entrenamiento y el de tus alumnos</span></div>
+  return `<div class="wrap"><div class="hhead"><h2>Fitness</h2><span class="muted" style="margin-bottom:4px">Tu entrenamiento y el de tus atletas</span></div>
   ${meCardHTML(me)}
-  <div class="hhead fh2"><h3>Alumnos</h3><span class="sp"></span><button class="btn" data-a="fNew">+ Nuevo alumno</button></div>
+  <div class="hhead fh2"><h3>Atletas</h3><span class="sp"></span><button class="btn" data-a="fNew">+ Nuevo atleta</button></div>
   ${al.length?`<div class="pgrid">${al.map(fcardHTML).join('')}</div>`:`<p class="muted pad">Si entrenás a alguien, creá su perfil: solo pide un nombre o apodo y el objetivo. Nada de ficha clínica.</p>`}</div>`}
 function weekCount(L){const w0=monOf(today());return new Set(L.filter(w=>w.date>=w0).map(w=>w.date)).size}
 function streakW(L){const has=new Set(L.map(w=>monOf(w.date)));let k=monOf(today()),n=0;if(!has.has(k))k=addDays(k,-7);while(has.has(k)){n++;k=addDays(k,-7)}return n}
@@ -2169,7 +2169,7 @@ const fInit=p=>{const sg=pcode(p).split(/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]+/)
 function fitRecentsHTML(){const list=FITS().sort((a,b)=>b.updated-a.updated).slice(0,4);if(!list.length)return '';
   return '<span class="rl">Recientes</span>'+list.map(p=>`<button class="av fav2${S.view==='fitp'&&S.pid===p.id?' on':''}" data-a="openF" data-id="${esc(p.id)}" data-ctx="fit" title="${esc(pcode(p))}" aria-label="Abrir ${esc(pcode(p))}"><span>${esc(fInit(p))}</span></button>`).join('')}
 function openFit(id,tab){const p=findP(id);if(!p)return;if(!$('#sheet').hidden)closeSheetNow(true);go('fitp',id,tab||(wkOpen(p)?'entrenar':LAST[id]||(p.rut.length?'entrenar':'rutina')))}
-function newFitSheet(){openSheet(`<h2>Nuevo alumno</h2><label class="f"><span>Nombre o apodo</span><input id="fnName" autocomplete="off" placeholder="Ej.: Juan, JP, Cliente 3"></label>
+function newFitSheet(){openSheet(`<h2>Nuevo atleta</h2><label class="f"><span>Nombre o apodo</span><input id="fnName" autocomplete="off" placeholder="Ej.: Juan, JP, Cliente 3"></label>
   <div class="f"><span>Objetivo</span><div class="chips">${FOBJ.map(o=>`<button type="button" class="chip" data-a="fNObj" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><input id="fnObj" placeholder="u otro objetivo"></div>
   <p class="muted small">Es un perfil de entrenamiento: no lleva ficha clínica, EVA ni anamnesis.</p>
   <div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="fNewOk">Crear</button></div>`);setTimeout(()=>{const i=$('#fnName');if(i)i.focus()},60)}
@@ -2177,11 +2177,11 @@ function newFitSheet(){openSheet(`<h2>Nuevo alumno</h2><label class="f"><span>No
 /* ---------- perfil: cabecera y columna ---------- */
 const DBELL='<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>';
 function fitBandHTML(p,slim){const L=wkDone(p),o=wkOpen(p),nd=nextDay(p),last=L[L.length-1],sw=streakW(L);
-  if(slim)return `<section class="pband fband slim" aria-label="Perfil de entrenamiento"><span class="fav" aria-hidden="true">${esc(fInit(p))}</span><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Alumno'}</span></section>`;
+  if(slim)return `<section class="pband fband slim" aria-label="Perfil de entrenamiento"><span class="fav" aria-hidden="true">${esc(fInit(p))}</span><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Atleta'}</span></section>`;
   const meta=[p.f.obj,p.f.inicio?'desde el '+fmtD(p.f.inicio):''].filter(Boolean).map(esc).join(' · ');
   return `<section class="pband fband" aria-label="Perfil de entrenamiento"><svg class="art" width="300" height="170" viewBox="0 0 300 170" aria-hidden="true"><g fill="none" style="stroke:var(--pri)" stroke-width="2" opacity=".55"><path d="M40 85h220"/><rect x="58" y="45" width="16" height="80" rx="4"/><rect x="78" y="55" width="12" height="60" rx="4"/><rect x="226" y="45" width="16" height="80" rx="4"/><rect x="210" y="55" width="12" height="60" rx="4"/><path d="M28 78v14M272 78v14"/></g></svg>
     <div class="pb-fig"><span class="fav big" aria-hidden="true">${esc(fInit(p))}</span></div>
-    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Alumno'}</span></div>
+    <div class="pb-body"><div class="pb-main"><div class="pb-top"><span class="pb-code">${esc(pcode(p))}</span><span class="ptag ftag">${p.me?'Vos':'Atleta'}</span></div>
       ${meta?`<div class="pb-meta">${meta}</div>`:''}<div class="pb-pain">${last?`Último entrenamiento ${relD(last.date)} · ${esc(last.dayName)}`:'Todavía sin entrenamientos'}</div></div>
     <div class="pb-stats"><div class="stat"><small>Esta semana</small><b>${weekCount(L)} ${weekCount(L)===1?'entreno':'entrenos'}</b></div><div class="stat"><small>Racha</small><b>${sw} ${sw===1?'semana':'semanas'}</b></div>
       <div class="pb-act">${o?`<button class="btn pri small" data-a="fGoWk">Seguir · <span class="wk-clock" data-t0="${o.t0}">${clk(Date.now()-o.t0)}</span></button>`:nd?`<button class="btn pri small" data-a="fStart" data-id="${esc(nd.id)}">Entrenar ${esc(nd.name)}</button>`:`<button class="btn pri small" data-a="tab" data-t="rutina">Armar rutina</button>`}</div></div></div></section>`}
@@ -2337,7 +2337,7 @@ function fitPerfilHTML(p){const rd=p.restDef||90,snd=LS.get('restSound')!=='0';
     <label class="f"><span>Notas</span><textarea data-ff="notas" rows="3" placeholder="Lesiones, molestias, preferencias, horarios…">${esc(p.f.notas||'')}</textarea></label></section>
   <section class="card"><h3>Durante el entrenamiento</h3><label class="f"><span>Descanso si el ejercicio no tiene uno</span><select data-fp="restDef">${[45,60,90,120,150,180,240].map(s=>`<option value="${s}"${s===rd?' selected':''}>${s<120?s+' s':(s/60)+' min'}</option>`).join('')}</select></label>
     <label class="tgl"><input type="checkbox" data-fls="restSound"${snd?' checked':''}> <span>Sonido al terminar el descanso <small>En este dispositivo. El celular vibra igual.</small></span></label></section>
-  <section class="card"><h3>${p.me?'Borrar tu perfil':'Eliminar alumno'}</h3><p class="muted small">Borra el perfil con su rutina, sus entrenamientos y sus medidas. Vas a poder deshacerlo durante unos segundos.</p><button class="btn danger" data-a="fDelP">${p.me?'Borrar mi perfil':'Eliminar a '+esc(pcode(p))}</button></section>`}
+  <section class="card"><h3>${p.me?'Borrar tu perfil':'Eliminar atleta'}</h3><p class="muted small">Borra el perfil con su rutina, sus entrenamientos y sus medidas. Vas a poder deshacerlo durante unos segundos.</p><button class="btn danger" data-a="fDelP">${p.me?'Borrar mi perfil':'Eliminar a '+esc(pcode(p))}</button></section>`}
 
 /* ---------- dibujar la vista ---------- */
 function fitRender(p,v,th,bh,sd){$('#ttl').textContent=pcode(p);bh.innerHTML=fitBandHTML(p,!!wkOpen(p)&&S.tab==='entrenar');sd.hidden=false;sd.innerHTML=fitSideHTML(p);
@@ -2353,7 +2353,7 @@ function fitAfterRender(){const f=inFit();document.body.dataset.space=f?'fit':'c
 function fitCtx(kind,el){if(!['fit','fday','fwk','wx','wkm'].includes(kind))return undefined;const id=el.dataset.id,p=P();
   if(kind==='fit'){const q=findP(id);if(!q)return null;const nd=nextDay(q),it=[{l:'Abrir',f:()=>openFit(q.id)}];
     if(wkOpen(q))it.push({l:'Seguir el entrenamiento',f:()=>openFit(q.id,'entrenar')});else if(nd)it.push({l:'Entrenar '+nd.name,f:()=>{openFit(q.id,'entrenar');startWk(q,nd.id)}});
-    it.push({l:'Copiar rutina',f:()=>copyTxt(fitRutTxt(q),'Rutina copiada')},{l:q.me?'Borrar mi perfil':'Eliminar alumno',d:1,f:()=>{if(S.pid!==q.id||S.view!=='fitp')openFit(q.id,'perfil');else{S.tab='perfil';render()}}});return {t:pcode(q),it}}
+    it.push({l:'Copiar rutina',f:()=>copyTxt(fitRutTxt(q),'Rutina copiada')},{l:q.me?'Borrar mi perfil':'Eliminar atleta',d:1,f:()=>{if(S.pid!==q.id||S.view!=='fitp')openFit(q.id,'perfil');else{S.tab='perfil';render()}}});return {t:pcode(q),it}}
   if(!isFit(p))return null;
   if(kind==='fday'){const i=p.days.findIndex(d=>d.id===id);if(i<0)return null;const d=p.days[i],it=[];
     if(p.rut.some(r=>r.day===id)&&!wkOpen(p))it.push({l:'Empezar '+d.name,f:()=>startWk(p,id)});
@@ -2560,8 +2560,9 @@ function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.1';
+const APP_VERSION='0.4.2';
 const CHANGELOG=[
+  {v:'0.4.2',d:'2026-12-14',t:'Atletas',items:['En Fitness, los perfiles que entrenás ahora se llaman «atletas» en vez de «alumnos».']},
   {v:'0.4.1',d:'2026-12-14',t:'Fitness en rojo',items:[
     'El espacio Fitness cambia del verde musgo al rojo deportivo, con amarillo para los récords.',
     'En el celular, el porcentaje de progreso de cada ejercicio ya no se estira a lo ancho.']},
@@ -2797,7 +2798,7 @@ function palItems(){const p=S.view==='patient'?P():null,it=[];
   if(p){act('Nueva sesión',pcode(p),()=>{S.tab='sesiones';LAST[p.id]='sesiones';render();sesSheet(p)});act('Exportar ficha',pcode(p),()=>exportSheet(p));
     TABS.forEach(([k,l])=>{if(k!==S.tab)act('Ir a '+l,pcode(p),()=>{S.tab=k;LAST[p.id]=k;render();window.scrollTo(0,0)})})}
   const fp=S.view==='fitp'?P():null;if(fp){const p=fp;act('Entrenar',pcode(p),()=>{S.tab='entrenar';LAST[p.id]='entrenar';render()});FTABS.forEach(([k,l])=>{if(k!==S.tab)act('Ir a '+l,pcode(p),()=>{S.tab=k;LAST[p.id]=k;render();window.scrollTo(0,0)})})}
-  act('Fitness','Tu entrenamiento y tus alumnos',()=>clickA('fit'));act('Nuevo alumno','Fitness',()=>{go('fit');clickA('fNew')});
+  act('Fitness','Tu entrenamiento y tus atletas',()=>clickA('fit'));act('Nuevo atleta','Fitness',()=>{go('fit');clickA('fNew')});
   act('Nuevo paciente','',()=>clickA('newP'));act('Ficha en blanco para imprimir','',()=>clickA('blank'));act('Mis pacientes','',()=>{S.q='';go('home')});
   act('Datos y seguridad','Respaldo, sincronización, novedades',()=>clickA('backup'));if(typeof syncNow==='function'&&V.on)act('Sincronizar ahora','Google Drive',()=>syncNow(true));
   act('Novedades','Versión '+APP_VERSION,()=>novedadesSheet());act('Atajos y gestos','',()=>atajosSheet());

@@ -1,8 +1,9 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.1';
+const APP_VERSION='0.4.2';
 const CHANGELOG=[
+  {v:'0.4.2',d:'2026-12-14',t:'Atletas',items:['En Fitness, los perfiles que entrenás ahora se llaman «atletas» en vez de «alumnos».']},
   {v:'0.4.1',d:'2026-12-14',t:'Fitness en rojo',items:[
     'El espacio Fitness cambia del verde musgo al rojo deportivo, con amarillo para los récords.',
     'En el celular, el porcentaje de progreso de cada ejercicio ya no se estira a lo ancho.']},
@@ -238,7 +239,7 @@ function palItems(){const p=S.view==='patient'?P():null,it=[];
   if(p){act('Nueva sesión',pcode(p),()=>{S.tab='sesiones';LAST[p.id]='sesiones';render();sesSheet(p)});act('Exportar ficha',pcode(p),()=>exportSheet(p));
     TABS.forEach(([k,l])=>{if(k!==S.tab)act('Ir a '+l,pcode(p),()=>{S.tab=k;LAST[p.id]=k;render();window.scrollTo(0,0)})})}
   const fp=S.view==='fitp'?P():null;if(fp){const p=fp;act('Entrenar',pcode(p),()=>{S.tab='entrenar';LAST[p.id]='entrenar';render()});FTABS.forEach(([k,l])=>{if(k!==S.tab)act('Ir a '+l,pcode(p),()=>{S.tab=k;LAST[p.id]=k;render();window.scrollTo(0,0)})})}
-  act('Fitness','Tu entrenamiento y tus alumnos',()=>clickA('fit'));act('Nuevo alumno','Fitness',()=>{go('fit');clickA('fNew')});
+  act('Fitness','Tu entrenamiento y tus atletas',()=>clickA('fit'));act('Nuevo atleta','Fitness',()=>{go('fit');clickA('fNew')});
   act('Nuevo paciente','',()=>clickA('newP'));act('Ficha en blanco para imprimir','',()=>clickA('blank'));act('Mis pacientes','',()=>{S.q='';go('home')});
   act('Datos y seguridad','Respaldo, sincronización, novedades',()=>clickA('backup'));if(typeof syncNow==='function'&&V.on)act('Sincronizar ahora','Google Drive',()=>syncNow(true));
   act('Novedades','Versión '+APP_VERSION,()=>novedadesSheet());act('Atajos y gestos','',()=>atajosSheet());
