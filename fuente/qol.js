@@ -1,8 +1,9 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.5';
+const APP_VERSION='0.4.6';
 const CHANGELOG=[
+  {v:'0.4.6',d:'2026-12-14',t:'Calendario de constancia más claro',items:['El calendario de Constancia ocupa el ancho de la tarjeta, muestra los siete días, marca con claridad hoy y los días que todavía no pasaron, y explica cómo se lee.']},
   {v:'0.4.5',d:'2026-12-14',t:'Atleta de ejemplo',items:['En Fitness, «Ver un atleta de ejemplo» crea un perfil con unas 10 semanas de entrenamientos, récords, peso y medidas, para ver cómo quedan todos los gráficos. Se borra desde su Perfil.']},
   {v:'0.4.4',d:'2026-12-14',t:'Subir y bajar en un toque',items:['En la rutina, debajo de series, repeticiones, carga y descanso hay botones − y + para bajar o subir un escalón en un toque. Los cambios de dosis quedan en el historial y se pueden deshacer.','El descanso sube y baja de a 15 segundos. Si lo escribís sin unidad (por ejemplo «60»), se toma como segundos.','Mientras entrenás, el número de abajo ahora dice qué es: los kilos levantados en total (kilos × repeticiones de cada serie, sumados).']},
   {v:'0.4.3',d:'2026-12-14',t:'El logo te lleva a donde estás',items:['Si estás en Fitness, tocar el logo te lleva al inicio de Fitness; si estás en la parte clínica, a tus pacientes. En el celular también funciona el logo de arriba.']},

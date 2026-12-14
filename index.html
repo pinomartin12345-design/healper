@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='d89f61855643';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='e7bb15145cba';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -626,10 +626,16 @@ body,.rail,.top,.side{transition:background-color .35s ease,border-color .35s ea
 .vd.neu{background:var(--soft2);color:var(--ink2)}
 .fcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.fcs div{display:flex;flex-direction:column;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .fcs b{font:700 22px var(--fd);color:var(--pril)}.fcs small{font-size:12px;color:var(--mut)}
-.fcal{overflow-x:auto;padding-bottom:4px}.fcm{display:grid;grid-template-columns:repeat(var(--w),14px);gap:3px;margin-left:20px;font-size:10px;color:var(--mut);height:14px}
-.fcm span{white-space:nowrap}.fcg{display:flex;gap:6px}.fcd{display:grid;grid-template-rows:repeat(7,14px);gap:3px;font-size:9px;color:var(--mut);width:14px;line-height:14px}
-.fcc{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-template-columns:repeat(var(--w),14px);gap:3px}
-.cd{width:14px;height:14px;border-radius:4px;background:var(--soft2)}.cd.l1{background:var(--prib)}.cd.l2{background:var(--pri)}.cd.td{outline:2px solid var(--pril);outline-offset:-1px}.cd.fu{opacity:.25}
+.fcal{overflow-x:auto;padding-bottom:4px}
+.fcgrid{display:grid;grid-template-columns:16px repeat(var(--w),minmax(10px,1fr));gap:3px;max-width:calc(16px + var(--w)*31px);align-items:center}
+.fcm{font-size:10px;color:var(--mut);white-space:nowrap;line-height:14px;height:14px;overflow:visible}
+.fcd{font-size:10px;color:var(--mut);line-height:1;text-align:left}
+.cd{display:block;aspect-ratio:1;width:100%;border-radius:4px;background:var(--soft2);box-sizing:border-box}
+.cd.on{background:var(--pri)}.cd.l2{background:var(--pril)}
+.cd.td{box-shadow:inset 0 0 0 2px var(--ink2)}
+.cd.fu{background:transparent;border:1px dashed var(--line2)}
+.fcleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:10px 0 0;font-size:12px;color:var(--ink2)}.fcleg>span{display:inline-flex;align-items:center;gap:6px}
+.fcleg i.cd{width:12px;height:12px;flex:none}
 .bml,.recl{list-style:none;margin:4px 0 8px;padding:0}.bml li,.recl li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--sep);font-size:14px}
 .bml li span,.recl li span{flex:1;color:var(--ink2)}.recl li{flex-wrap:wrap}.recl li b{min-width:140px}
 .chip.prc{display:inline-flex;align-items:center;min-height:32px;background:var(--acct);border-color:var(--accb);color:var(--accl);cursor:default}
@@ -640,7 +646,7 @@ body,.rail,.top,.side{transition:background-color .35s ease,border-color .35s ea
  .restbar{bottom:calc(74px + env(safe-area-inset-bottom));min-width:calc(100vw - 20px)}
  .wkh{top:56px;padding:12px 14px}.wkh h2{font-size:18px}.wk-clock.big{font-size:22px}
  .srow{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 50px;gap:6px}
- .finst b{font-size:18px}.fcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .finst b{font-size:18px}.fcs{grid-template-columns:repeat(2,minmax(0,1fr))}.fcgrid{gap:2px}
  .mecard{flex-wrap:wrap;padding:16px}.mecard .btn{flex:1 1 100%}
  .fday-h{flex-wrap:nowrap}.fday-h>.muted{display:none}.fday-n{flex:1 1 auto;min-width:0}.fadd input[name=n]{grid-column:1/-1}
  .fband .pb-fig{width:46px}.fav.big{width:46px;height:46px;font-size:15px}
@@ -2305,11 +2311,14 @@ function exSer(p,k,L){const pts=exPts(p,k,L),ms=metricsFor(pts),m=ms.find(x=>x.k
 function fitProgHTML(p){const L=wkDone(p);for(const k in FCH)delete FCH[k];return constHTML(L)+fitExHTML(p,L)+fBodyHTML(p)+recHTML(p,L)}
 function constHTML(L){if(!L.length)return `<section class="card"><h3>Constancia</h3><p class="muted small">Cuando termines entrenamientos, acá vas a ver los días que entrenaste, tu racha y tu promedio semanal.</p></section>`;
   const cnt=new Map();L.forEach(w=>cnt.set(w.date,(cnt.get(w.date)||0)+1));const w0=monOf(today()),W=17,st=addDays(w0,-7*(W-1)),t=today();
-  const avg=new Set(L.filter(w=>w.date>=addDays(w0,-49)).map(w=>w.date)).size/8,sw=streakW(L);let cells='',mon='';
-  for(let c=0;c<W;c++){const d0=addDays(st,7*c),pm=c?addDays(st,7*(c-1)).slice(5,7):'';mon+=`<span>${c===0||d0.slice(5,7)!==pm?MES[+d0.slice(5,7)-1]:''}</span>`;
-    for(let r=0;r<7;r++){const d=addDays(d0,r),n=cnt.get(d)||0;cells+=`<span class="cd l${Math.min(n,2)}${d===t?' td':''}${d>t?' fu':''}" title="${fmtD(d)}${n?' · entrenaste':''}"></span>`}}
+  const avg=new Set(L.filter(w=>w.date>=addDays(w0,-49)).map(w=>w.date)).size/8,sw=streakW(L),DL=['L','M','X','J','V','S','D'],DN=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+  /* una columna por semana (de lunes a domingo), una fila por día */
+  let g='<span></span>';for(let c=0;c<W;c++){const d0=addDays(st,7*c),pm=c?addDays(st,7*(c-1)).slice(5,7):'';g+=`<span class="fcm">${c===0||d0.slice(5,7)!==pm?MES[+d0.slice(5,7)-1]:''}</span>`}
+  for(let r=0;r<7;r++){g+=`<span class="fcd">${DL[r]}</span>`;for(let c=0;c<W;c++){const d=addDays(st,7*c+r),n=cnt.get(d)||0,fu=d>t;
+    g+=`<span class="cd${n?' on':''}${n>1?' l2':''}${d===t?' td':''}${fu?' fu':''}" title="${DN[r]} ${fmtD(d)}${d===t?' (hoy)':''}${n?' · entrenaste'+(n>1?' '+n+' veces':''):fu?'':' · sin entrenar'}"></span>`}}
   return `<section class="card fconst"><h3>Constancia</h3><div class="fcs"><div><b>${weekCount(L)}</b><small>esta semana</small></div><div><b>${fmtR(Math.round(avg*10)/10)}</b><small>por semana (últimas 8)</small></div><div><b>${sw}</b><small>${sw===1?'semana seguida':'semanas seguidas'}</small></div><div><b>${L.length}</b><small>en total</small></div></div>
-  <div class="fcal" data-noswipe><div class="fcm" style="--w:${W}">${mon}</div><div class="fcg"><div class="fcd"><span>L</span><span></span><span>X</span><span></span><span>V</span><span></span><span>D</span></div><div class="fcc" style="--w:${W}">${cells}</div></div></div></section>`}
+  <div class="fcal" data-noswipe><div class="fcgrid" style="--w:${W}">${g}</div>
+  <p class="fcleg"><span><i class="cd on"></i>entrenaste</span><span><i class="cd"></i>no entrenaste</span><span><i class="cd td"></i>hoy</span><span class="muted">Cada columna es una semana, de lunes a domingo.</span></p></div></section>`}
 function fitExHTML(p,L){const G=exGroups(p,L);if(!G.length)return `<section class="card"><h3>Progreso por ejercicio</h3><p class="muted small">Cuando termines tu primer entrenamiento, acá vas a ver cómo progresa cada ejercicio.</p></section>`;
   return `<section class="card exprog"><div class="eh2"><h3>Progreso por ejercicio</h3><span class="small muted">Tocá uno para ver el gráfico</span></div>${G.map(g=>{const {pts,ms,m,ser}=exSer(p,g.k,L),name=gName(p,g.k,L),id='ex:'+g.k;FCH[id]={pts:ser,fmt:m.fmt};
     const a=ser.length?ser[0].v:0,z=ser.length?ser[ser.length-1].v:0,pc=ser.length>1&&a?Math.round((z-a)/a*100):0;
@@ -2610,8 +2619,9 @@ function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4.5';
+const APP_VERSION='0.4.6';
 const CHANGELOG=[
+  {v:'0.4.6',d:'2026-12-14',t:'Calendario de constancia más claro',items:['El calendario de Constancia ocupa el ancho de la tarjeta, muestra los siete días, marca con claridad hoy y los días que todavía no pasaron, y explica cómo se lee.']},
   {v:'0.4.5',d:'2026-12-14',t:'Atleta de ejemplo',items:['En Fitness, «Ver un atleta de ejemplo» crea un perfil con unas 10 semanas de entrenamientos, récords, peso y medidas, para ver cómo quedan todos los gráficos. Se borra desde su Perfil.']},
   {v:'0.4.4',d:'2026-12-14',t:'Subir y bajar en un toque',items:['En la rutina, debajo de series, repeticiones, carga y descanso hay botones − y + para bajar o subir un escalón en un toque. Los cambios de dosis quedan en el historial y se pueden deshacer.','El descanso sube y baja de a 15 segundos. Si lo escribís sin unidad (por ejemplo «60»), se toma como segundos.','Mientras entrenás, el número de abajo ahora dice qué es: los kilos levantados en total (kilos × repeticiones de cada serie, sumados).']},
   {v:'0.4.3',d:'2026-12-14',t:'El logo te lleva a donde estás',items:['Si estás en Fitness, tocar el logo te lleva al inicio de Fitness; si estás en la parte clínica, a tus pacientes. En el celular también funciona el logo de arriba.']},

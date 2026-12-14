@@ -246,11 +246,14 @@ function exSer(p,k,L){const pts=exPts(p,k,L),ms=metricsFor(pts),m=ms.find(x=>x.k
 function fitProgHTML(p){const L=wkDone(p);for(const k in FCH)delete FCH[k];return constHTML(L)+fitExHTML(p,L)+fBodyHTML(p)+recHTML(p,L)}
 function constHTML(L){if(!L.length)return `<section class="card"><h3>Constancia</h3><p class="muted small">Cuando termines entrenamientos, acá vas a ver los días que entrenaste, tu racha y tu promedio semanal.</p></section>`;
   const cnt=new Map();L.forEach(w=>cnt.set(w.date,(cnt.get(w.date)||0)+1));const w0=monOf(today()),W=17,st=addDays(w0,-7*(W-1)),t=today();
-  const avg=new Set(L.filter(w=>w.date>=addDays(w0,-49)).map(w=>w.date)).size/8,sw=streakW(L);let cells='',mon='';
-  for(let c=0;c<W;c++){const d0=addDays(st,7*c),pm=c?addDays(st,7*(c-1)).slice(5,7):'';mon+=`<span>${c===0||d0.slice(5,7)!==pm?MES[+d0.slice(5,7)-1]:''}</span>`;
-    for(let r=0;r<7;r++){const d=addDays(d0,r),n=cnt.get(d)||0;cells+=`<span class="cd l${Math.min(n,2)}${d===t?' td':''}${d>t?' fu':''}" title="${fmtD(d)}${n?' · entrenaste':''}"></span>`}}
+  const avg=new Set(L.filter(w=>w.date>=addDays(w0,-49)).map(w=>w.date)).size/8,sw=streakW(L),DL=['L','M','X','J','V','S','D'],DN=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+  /* una columna por semana (de lunes a domingo), una fila por día */
+  let g='<span></span>';for(let c=0;c<W;c++){const d0=addDays(st,7*c),pm=c?addDays(st,7*(c-1)).slice(5,7):'';g+=`<span class="fcm">${c===0||d0.slice(5,7)!==pm?MES[+d0.slice(5,7)-1]:''}</span>`}
+  for(let r=0;r<7;r++){g+=`<span class="fcd">${DL[r]}</span>`;for(let c=0;c<W;c++){const d=addDays(st,7*c+r),n=cnt.get(d)||0,fu=d>t;
+    g+=`<span class="cd${n?' on':''}${n>1?' l2':''}${d===t?' td':''}${fu?' fu':''}" title="${DN[r]} ${fmtD(d)}${d===t?' (hoy)':''}${n?' · entrenaste'+(n>1?' '+n+' veces':''):fu?'':' · sin entrenar'}"></span>`}}
   return `<section class="card fconst"><h3>Constancia</h3><div class="fcs"><div><b>${weekCount(L)}</b><small>esta semana</small></div><div><b>${fmtR(Math.round(avg*10)/10)}</b><small>por semana (últimas 8)</small></div><div><b>${sw}</b><small>${sw===1?'semana seguida':'semanas seguidas'}</small></div><div><b>${L.length}</b><small>en total</small></div></div>
-  <div class="fcal" data-noswipe><div class="fcm" style="--w:${W}">${mon}</div><div class="fcg"><div class="fcd"><span>L</span><span></span><span>X</span><span></span><span>V</span><span></span><span>D</span></div><div class="fcc" style="--w:${W}">${cells}</div></div></div></section>`}
+  <div class="fcal" data-noswipe><div class="fcgrid" style="--w:${W}">${g}</div>
+  <p class="fcleg"><span><i class="cd on"></i>entrenaste</span><span><i class="cd"></i>no entrenaste</span><span><i class="cd td"></i>hoy</span><span class="muted">Cada columna es una semana, de lunes a domingo.</span></p></div></section>`}
 function fitExHTML(p,L){const G=exGroups(p,L);if(!G.length)return `<section class="card"><h3>Progreso por ejercicio</h3><p class="muted small">Cuando termines tu primer entrenamiento, acá vas a ver cómo progresa cada ejercicio.</p></section>`;
   return `<section class="card exprog"><div class="eh2"><h3>Progreso por ejercicio</h3><span class="small muted">Tocá uno para ver el gráfico</span></div>${G.map(g=>{const {pts,ms,m,ser}=exSer(p,g.k,L),name=gName(p,g.k,L),id='ex:'+g.k;FCH[id]={pts:ser,fmt:m.fmt};
     const a=ser.length?ser[0].v:0,z=ser.length?ser[ser.length-1].v:0,pc=ser.length>1&&a?Math.round((z-a)/a*100):0;
