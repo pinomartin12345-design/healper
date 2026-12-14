@@ -476,7 +476,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'qFileView':{const k=qDraft.k,f=DATA.qfiles[k],u=await fileURL(f.id);draft={_kind:'qfile',back:qDraft};
     openSheet(`<h2>Planilla · ${esc(TESTS[k].name)}</h2>${f.type==='application/pdf'?`<p>${esc(f.name)}</p>${dl?'<button class="btn pri" data-a="qFilePdf">Abrir PDF</button>':u?`<a class="btn pri" href="${u}" target="_blank" rel="noopener">Abrir PDF</a>`:''}`:u?`<img class="big" src="${u}" alt="Planilla de ${esc(TESTS[k].name)}">`:'<p class="muted">No se encontró la planilla en este dispositivo.</p>'}
     <div class="actions"><button class="btn danger" data-a="qFileDel">Quitar planilla</button><span class="sp"></span><button class="btn pri" data-a="qTextBack">Volver al cuestionario</button></div>`,1);break}
-  case 'qFilePdf':{const f=DATA.qfiles[draft.back.k],bl=await getFile(f.id);if(bl&&dl){try{await dl.save({filename:f.name||'planilla.pdf',data:bl})}catch(err){}}break}
+  case 'qFilePdf':{const f=DATA.qfiles[draft.back.k],bl=await getFile(f.id);if(bl&&dl){try{await (dl.open||dl.save)({filename:f.name||'planilla.pdf',data:bl})}catch(err){}}break}
   case 'qFileDel':{if(!armed(b))return;const k=draft.back.k;await delFile(DATA.qfiles[k].id);delete DATA.qfiles[k];saveSettings();const back=draft.back;draft=null;qDraft=back;qSheet();break}
   case 'qTextBack':{const back=draft.back;draft=null;qDraft=back;qSheet();break}
   case 'qSave':{const k=qDraft.k,T=TESTS[k],its=qItems(k);if(its.some((it,i)=>!qAns(it,qDraft.ans[i])))return;const r=qScore(k,qDraft.ans);
@@ -572,7 +572,7 @@ document.addEventListener('click',async e=>{const t=e.target;
     closeSheet();touch(p);render();toast(isNew?'Referencia agregada':'Referencia actualizada');break}
   case 'delB':{const bid=draft.id;closeSheet(true);delBib(p,bid);break}
   case 'pdfB':{const bb=p.bib.find(x=>x.id===id),blob=await getFile(bb.fileId);if(!blob){toast('No se encontró el PDF en este dispositivo');return}
-    if(dl){try{await dl.save({filename:bb.fileName||'articulo.pdf',data:blob})}catch(err){if(err&&err.code!=='declined')toast('No se pudo abrir el PDF')}}
+    if(dl){try{await (dl.open||dl.save)({filename:bb.fileName||'articulo.pdf',data:blob})}catch(err){if(err&&err.code!=='declined')toast('No se pudo abrir el PDF')}}
     else{const u=URL.createObjectURL(blob);openSheet(`<h2>${esc(bb.fileName)}</h2><p><a class="btn pri" href="${u}" target="_blank" rel="noopener">Abrir PDF</a></p><div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`)}break}
   /* respaldo */
   case 'exp':{if(!dl)return;b.disabled=true;b.textContent='Preparando…';

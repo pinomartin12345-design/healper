@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Healper",
+  "mainBinaryName": "Healper",
+  "version": "1.0.0",
+  "identifier": "uy.healper.escritorio",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Healper",
+    "copyright": "Healper",
+    "category": "Productivity",
+    "shortDescription": "Registro de pacientes y entrenamientos",
+    "longDescription": "Healper: fichas de pacientes, sesiones, rutinas y seguimiento de entrenamientos, con tus datos cifrados en tu dispositivo y en tu Google Drive.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Spanish"],
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

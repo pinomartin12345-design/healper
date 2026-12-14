@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-abrir-archivo"
+description = "Enables the abrir_archivo command without any pre-configured scope."
+commands.allow = ["abrir_archivo"]
+
+[[permission]]
+identifier = "deny-abrir-archivo"
+description = "Denies the abrir_archivo command without any pre-configured scope."
+commands.deny = ["abrir_archivo"]

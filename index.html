@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='c6f6310e74b4';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='b639aa583d9b';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1507,7 +1507,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'qFileView':{const k=qDraft.k,f=DATA.qfiles[k],u=await fileURL(f.id);draft={_kind:'qfile',back:qDraft};
     openSheet(`<h2>Planilla · ${esc(TESTS[k].name)}</h2>${f.type==='application/pdf'?`<p>${esc(f.name)}</p>${dl?'<button class="btn pri" data-a="qFilePdf">Abrir PDF</button>':u?`<a class="btn pri" href="${u}" target="_blank" rel="noopener">Abrir PDF</a>`:''}`:u?`<img class="big" src="${u}" alt="Planilla de ${esc(TESTS[k].name)}">`:'<p class="muted">No se encontró la planilla en este dispositivo.</p>'}
     <div class="actions"><button class="btn danger" data-a="qFileDel">Quitar planilla</button><span class="sp"></span><button class="btn pri" data-a="qTextBack">Volver al cuestionario</button></div>`,1);break}
-  case 'qFilePdf':{const f=DATA.qfiles[draft.back.k],bl=await getFile(f.id);if(bl&&dl){try{await dl.save({filename:f.name||'planilla.pdf',data:bl})}catch(err){}}break}
+  case 'qFilePdf':{const f=DATA.qfiles[draft.back.k],bl=await getFile(f.id);if(bl&&dl){try{await (dl.open||dl.save)({filename:f.name||'planilla.pdf',data:bl})}catch(err){}}break}
   case 'qFileDel':{if(!armed(b))return;const k=draft.back.k;await delFile(DATA.qfiles[k].id);delete DATA.qfiles[k];saveSettings();const back=draft.back;draft=null;qDraft=back;qSheet();break}
   case 'qTextBack':{const back=draft.back;draft=null;qDraft=back;qSheet();break}
   case 'qSave':{const k=qDraft.k,T=TESTS[k],its=qItems(k);if(its.some((it,i)=>!qAns(it,qDraft.ans[i])))return;const r=qScore(k,qDraft.ans);
@@ -1603,7 +1603,7 @@ document.addEventListener('click',async e=>{const t=e.target;
     closeSheet();touch(p);render();toast(isNew?'Referencia agregada':'Referencia actualizada');break}
   case 'delB':{const bid=draft.id;closeSheet(true);delBib(p,bid);break}
   case 'pdfB':{const bb=p.bib.find(x=>x.id===id),blob=await getFile(bb.fileId);if(!blob){toast('No se encontró el PDF en este dispositivo');return}
-    if(dl){try{await dl.save({filename:bb.fileName||'articulo.pdf',data:blob})}catch(err){if(err&&err.code!=='declined')toast('No se pudo abrir el PDF')}}
+    if(dl){try{await (dl.open||dl.save)({filename:bb.fileName||'articulo.pdf',data:blob})}catch(err){if(err&&err.code!=='declined')toast('No se pudo abrir el PDF')}}
     else{const u=URL.createObjectURL(blob);openSheet(`<h2>${esc(bb.fileName)}</h2><p><a class="btn pri" href="${u}" target="_blank" rel="noopener">Abrir PDF</a></p><div class="actions"><span class="sp"></span><button class="btn" data-a="close">Cerrar</button></div>`)}break}
   /* respaldo */
   case 'exp':{if(!dl)return;b.disabled=true;b.textContent='Preparando…';
@@ -2638,8 +2638,12 @@ function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.9';
+const APP_VERSION='0.9.1';
 const CHANGELOG=[
+  {v:'0.9.1',d:'2026-12-14',t:'Preparando la app de Windows',items:[
+    'Healper ya sabe funcionar dentro de su propio programa de Windows: se conecta con Google desde tu navegador, guarda respaldos y Word con «Guardar como», abre los PDF con el programa de la PC y manda los links al navegador.',
+    'La conexión con Google Drive ya no vence cada semana: después de aceptar una vez más, queda conectada.',
+    'Nueva página con la política de privacidad de Healper.']},
   {v:'0.9',d:'2026-12-14',t:'Preparando la app de Android',items:[
     'Healper ya sabe funcionar dentro de su propia app de Android: inicio de sesión con la cuenta del teléfono, guardar respaldos y Word con «Compartir» y aviso de fin del descanso con la pantalla apagada.',
     'Cuando la app de Android esté lista, va a aparecer en Datos y seguridad para descargarla.']},
@@ -3107,12 +3111,12 @@ function updSync(){const b=$('#syncBtn');if(!b)return;const n=pendingCount();
   const t=b.querySelector('.stx');if(t)t.textContent=!V.on?'Sincronizar':V.syncing?'Sincronizando…':n?'Sincronizar':'Al día'}
 
 /* --- conectar, crear, unir, desbloquear, bloquear --- */
-async function driveConnect(btn){const ok=await askToken();if(!ok){toast('No se pudo conectar con Google');return}
+async function driveConnect(btn){const ok=await askToken();if(!ok){if(!NATIVE)toast('No se pudo conectar con Google');return}
   if(btn){btn.disabled=true;btn.textContent='Buscando tus fichas en Drive…'}
   try{await refreshMeta();V.ready=true}catch(e){toast('No se pudo leer tu Drive');if(btn){btn.disabled=false;btn.textContent='Conectar con Google Drive'}return}
   if(V.on&&V.key){syncNow(false);render();return}
   if(V.meta){S.view='lock';render();window.scrollTo(0,0)}else render()}
-async function driveDisconnect(){try{if(V.tok&&window.google&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(V.tok,()=>{})}catch(e){}
+async function driveDisconnect(){try{if(NATIVE)nativeSignOut();else if(V.tok&&window.google&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(V.tok,()=>{})}catch(e){}
   V.tok=null;V.texp=0;V.linked=false;saveTok();kvPut('glinked',false);updSync();render();toast('Google desconectado en este dispositivo')}
 async function vaultCreate(pass,rem){const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(pass,salt,V.iter);
   V.key=key;V.salt=salt;V.on=true;V.localEnc=null;await remember(key,rem);await writeNow();
@@ -3193,25 +3197,44 @@ async function doInstall(){if(!instEv)return;instEv.prompt();try{await instEv.us
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 
-/* ================= APP DE ANDROID (Capacitor) =================
-   Cuando Healper corre dentro de la app de Android, Google no deja iniciar sesión en la vista web:
-   el permiso para Drive lo pide la parte nativa. También guarda los archivos con «Compartir»
-   y avisa con una notificación cuando termina el descanso con la pantalla apagada. */
-const NATIVE=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+/* ================= APPS DE ANDROID (Capacitor) Y DE WINDOWS (Tauri) =================
+   Dentro de una app, Google no deja iniciar sesión en la vista web: el permiso para Drive lo pide
+   la parte nativa (en Android con la cuenta del teléfono; en Windows abriendo el navegador).
+   En Android los archivos se guardan con «Compartir» y el fin del descanso avisa con una notificación;
+   en Windows se guardan con «Guardar como», los PDF se abren con el programa de la PC
+   y los links externos van al navegador. */
+const CAP=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+const TAURI=!CAP&&!!(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==='function');
+const NATIVE=CAP||TAURI;
+const tinv=(c,a)=>window.__TAURI__.core.invoke(c,a);
 const capP=n=>{const C=window.Capacitor;if(!C)return null;try{return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
 const APK_READY=false;
 const APK_URL='https://github.com/pinomartin12345-design/healper/releases/latest/download/healper.apk';
-async function nativeToken(interactive){const A=capP('HealperAuth');if(!A)return false;
-  try{const r=await A.authorize({scopes:[DSCOPE],interactive:!!interactive});
-    if(r&&r.accessToken){V.tok=r.accessToken;V.texp=Date.now()+((+r.expiresIn||3300)-60)*1000;saveTok();if(!V.linked){V.linked=true;kvPut('glinked',true)}return true}}
-  catch(e){const c=String((e&&(e.code||e.message))||'');if(interactive&&!/CANCEL/i.test(c))toast('No se pudo conectar con Google. Probá de nuevo')}
+const WIN_READY=false;
+const WIN_URL='https://github.com/pinomartin12345-design/healper/releases/download/windows/Healper-Windows.exe';
+function nativeSetTok(r){V.tok=r.accessToken;V.texp=Date.now()+((+r.expiresIn||3300)-60)*1000;saveTok();if(!V.linked){V.linked=true;kvPut('glinked',true)}}
+/* si el permiso guardado ya no sirve, la app muestra que hay que volver a conectar */
+function nativeUnlink(){if(V.linked){V.linked=false;kvPut('glinked',false);if(typeof updSync==='function')updSync()}}
+async function nativeToken(interactive){
+  if(TAURI){if(interactive)toast('Se abrió tu navegador: elegí tu cuenta de Google y tocá «Permitir»');
+    try{const r=await tinv('google_token',{interactive:!!interactive});if(r&&r.accessToken){nativeSetTok(r);return true}}
+    catch(e){const c=String((e&&(e.message||e))||'');
+      if(/NEEDS_CONSENT/.test(c)){if(!interactive)nativeUnlink()}
+      else if(interactive)toast(/CANCELADO/.test(c)?'No se conectó: no diste el permiso en el navegador':/SIN_PERMISO/.test(c)?'Falta el permiso para la carpeta de Healper en Drive. Conectá de nuevo y marcalo':/TIEMPO/.test(c)?'Pasó mucho tiempo sin respuesta del navegador. Probá conectar de nuevo':/RED/.test(c)?'No hay conexión con Google. Probá de nuevo en un rato':'No se pudo conectar con Google. Probá de nuevo')}
+    return false}
+  const A=capP('HealperAuth');if(!A)return false;
+  try{const r=await A.authorize({scopes:[DSCOPE],interactive:!!interactive});if(r&&r.accessToken){nativeSetTok(r);return true}}
+  catch(e){const c=String((e&&(e.code||e.message))||'');if(!interactive&&/NEEDS_CONSENT/.test(c))nativeUnlink();else if(interactive&&!/CANCEL/i.test(c))toast('No se pudo conectar con Google. Probá de nuevo')}
   return false}
-function nativeClearToken(t){const A=capP('HealperAuth');if(A&&t)A.clearToken({token:t}).catch(()=>{})}
+/* con un permiso vencido: en Android se descarta el guardado; en Windows el próximo pedido trae uno nuevo */
+function nativeClearToken(t){if(!CAP)return;const A=capP('HealperAuth');if(A&&t)A.clearToken({token:t}).catch(()=>{})}
+/* desconectar Google en este dispositivo */
+function nativeSignOut(){if(TAURI)tinv('google_salir').catch(()=>{})}
 /* token sin tocar nada: en la app de Android se renueva solo; en el navegador hace falta un toque */
 async function ensureTok(){if(tokOk())return true;if(NATIVE&&V.linked&&navigator.onLine)return nativeToken(false);return false}
 const canAutoTok=()=>tokOk()||(NATIVE&&V.linked);
 const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(b)});
-if(NATIVE){
+if(CAP){
   document.documentElement.classList.add('native');
   dl.save=async({filename,data})=>{const FS=capP('Filesystem'),SH=capP('Share');if(!FS||!SH){toast('No se pudo guardar el archivo');return}
     try{const w=await FS.writeFile({path:filename,data:await blobB64(data),directory:'CACHE'});
@@ -3220,17 +3243,32 @@ if(NATIVE){
   const LN=capP('LocalNotifications');
   if(LN)LN.createChannel({id:'descanso',name:'Fin del descanso',description:'Aviso cuando termina el descanso entre series',importance:5,visibility:1,vibration:true}).catch(()=>{});
 }
+if(TAURI){
+  document.documentElement.classList.add('desk');
+  /* «Guardar como»: si se cancela, avisa «declined» para que no diga que se descargó */
+  dl.save=async({filename,data})=>{let ok;try{ok=await tinv('guardar_archivo',{nombre:filename,datos:await blobB64(data)})}catch(e){throw new Error('guardar')}
+    if(!ok)throw {code:'declined'}};
+  dl.open=async({filename,data})=>{try{await tinv('abrir_archivo',{nombre:filename,datos:await blobB64(data)})}catch(e){throw new Error('abrir')}};
+  /* los links a otros sitios se abren en el navegador de la PC */
+  const ext=h=>{try{const u=new URL(h,location.href);return /^(https?|mailto):$/.test(u.protocol)&&(u.origin!==location.origin)?u.href:null}catch(e){return null}};
+  document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||a.hasAttribute('download'))return;
+    const u=ext(a.getAttribute('href'));if(u){e.preventDefault();tinv('abrir_externo',{url:u}).catch(()=>toast('No se pudo abrir el link'))}},true);
+  const wopen=window.open.bind(window);
+  window.open=(h,...r)=>{const u=ext(h);if(u){tinv('abrir_externo',{url:u}).catch(()=>toast('No se pudo abrir el link'));return null}return wopen(h,...r)};
+}
 /* el aviso de fin de descanso: se programa solo si la app queda en segundo plano o con la pantalla apagada */
 const RESTN=4242;let notifAsked=false;
-async function restNotifPerm(){if(!NATIVE||notifAsked)return;notifAsked=true;const LN=capP('LocalNotifications');if(!LN)return;
+async function restNotifPerm(){if(!CAP||notifAsked)return;notifAsked=true;const LN=capP('LocalNotifications');if(!LN)return;
   try{const p=await LN.checkPermissions();if(p.display!=='granted')await LN.requestPermissions()}catch(e){}}
-async function restNotifSync(){if(!NATIVE)return;const LN=capP('LocalNotifications');if(!LN)return;
+async function restNotifSync(){if(!CAP)return;const LN=capP('LocalNotifications');if(!LN)return;
   try{await LN.cancel({notifications:[{id:RESTN}]})}catch(e){}
   if(typeof REST==='undefined'||!REST||REST.at||REST.end<=Date.now()+1500||document.visibilityState==='visible')return;
   try{await LN.schedule({notifications:[{id:RESTN,title:'Fin del descanso',body:'¡Dale, siguiente serie!',channelId:'descanso',smallIcon:'ic_stat_healper',schedule:{at:new Date(REST.end),allowWhileIdle:true}}]})}catch(e){}}
 document.addEventListener('visibilitychange',restNotifSync);
-/* en el navegador de un Android: ofrecer la app */
-function apkCardHTML(){if(NATIVE)return `<section class="card"><h3>App de Android</h3><p class="muted small">Estás usando la app de Healper para Android. Se actualiza sola cuando hay una versión nueva.</p></section>`;
+/* en el navegador de un Android o de una PC con Windows: ofrecer la app */
+function apkCardHTML(){if(CAP)return `<section class="card"><h3>App de Android</h3><p class="muted small">Estás usando la app de Healper para Android. Se actualiza sola cuando hay una versión nueva.</p></section>`;
+  if(TAURI)return `<section class="card"><h3>App de Windows</h3><p class="muted small">Estás usando la app de Healper para Windows. Se actualiza sola cuando hay una versión nueva.</p></section>`;
+  if(WIN_READY&&/Windows NT/i.test(navigator.userAgent)&&!/Android/i.test(navigator.userAgent))return `<section class="card"><h3>App de Windows</h3><p>Descargá Healper como programa de Windows: con su ventana y su ícono, se conecta con Google desde tu navegador y guarda los archivos con «Guardar como».</p><a class="btn pri" href="${WIN_URL}" rel="noopener">Descargar para Windows</a><p class="muted small">Al abrir el instalador, Windows puede avisar que es de un editor desconocido: tocá «Más información» y después «Ejecutar de todas formas».</p></section>`;
   if(!APK_READY||!/Android/i.test(navigator.userAgent))return '';
   return `<section class="card"><h3>App de Android</h3><p>Descargá Healper como app: con su ícono, inicio de sesión con la cuenta del teléfono y aviso de fin del descanso aunque tengas la pantalla apagada.</p><a class="btn pri" href="${APK_URL}" rel="noopener">Descargar la app (APK)</a><p class="muted small">Al abrir el archivo, Android te pide permitir la instalación desde el navegador.</p></section>`}
 

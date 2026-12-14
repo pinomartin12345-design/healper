@@ -1,8 +1,12 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.9';
+const APP_VERSION='0.9.1';
 const CHANGELOG=[
+  {v:'0.9.1',d:'2026-12-14',t:'Preparando la app de Windows',items:[
+    'Healper ya sabe funcionar dentro de su propio programa de Windows: se conecta con Google desde tu navegador, guarda respaldos y Word con «Guardar como», abre los PDF con el programa de la PC y manda los links al navegador.',
+    'La conexión con Google Drive ya no vence cada semana: después de aceptar una vez más, queda conectada.',
+    'Nueva página con la política de privacidad de Healper.']},
   {v:'0.9',d:'2026-12-14',t:'Preparando la app de Android',items:[
     'Healper ya sabe funcionar dentro de su propia app de Android: inicio de sesión con la cuenta del teléfono, guardar respaldos y Word con «Compartir» y aviso de fin del descanso con la pantalla apagada.',
     'Cuando la app de Android esté lista, va a aparecer en Datos y seguridad para descargarla.']},

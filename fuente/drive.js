@@ -136,12 +136,12 @@ function updSync(){const b=$('#syncBtn');if(!b)return;const n=pendingCount();
   const t=b.querySelector('.stx');if(t)t.textContent=!V.on?'Sincronizar':V.syncing?'Sincronizando…':n?'Sincronizar':'Al día'}
 
 /* --- conectar, crear, unir, desbloquear, bloquear --- */
-async function driveConnect(btn){const ok=await askToken();if(!ok){toast('No se pudo conectar con Google');return}
+async function driveConnect(btn){const ok=await askToken();if(!ok){if(!NATIVE)toast('No se pudo conectar con Google');return}
   if(btn){btn.disabled=true;btn.textContent='Buscando tus fichas en Drive…'}
   try{await refreshMeta();V.ready=true}catch(e){toast('No se pudo leer tu Drive');if(btn){btn.disabled=false;btn.textContent='Conectar con Google Drive'}return}
   if(V.on&&V.key){syncNow(false);render();return}
   if(V.meta){S.view='lock';render();window.scrollTo(0,0)}else render()}
-async function driveDisconnect(){try{if(V.tok&&window.google&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(V.tok,()=>{})}catch(e){}
+async function driveDisconnect(){try{if(NATIVE)nativeSignOut();else if(V.tok&&window.google&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(V.tok,()=>{})}catch(e){}
   V.tok=null;V.texp=0;V.linked=false;saveTok();kvPut('glinked',false);updSync();render();toast('Google desconectado en este dispositivo')}
 async function vaultCreate(pass,rem){const salt=crypto.getRandomValues(new Uint8Array(16));const key=await deriveKey(pass,salt,V.iter);
   V.key=key;V.salt=salt;V.on=true;V.localEnc=null;await remember(key,rem);await writeNow();

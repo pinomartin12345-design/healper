@@ -1,0 +1,77 @@
+# Arma el instalador de Healper para Windows y lo deja para descargar en:
+# https://github.com/pinomartin12345-design/healper/releases/download/windows/Healper-Windows.exe
+# Necesita el secreto del repo HEALPER_GSECRET (secreto del cliente de OAuth «Healper Windows»).
+# Sin él compila igual para probar, pero no publica.
+name: Instalador de Windows
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Secreto de Google
+        shell: bash
+        env:
+          GS: ${{ secrets.HEALPER_GSECRET }}
+        run: |
+          if [ -z "$GS" ]; then echo "Falta el secreto HEALPER_GSECRET: compilo igual para probar, pero no publico" | tee -a "$RUNNER_TEMP/build.log"; echo "NOPUB=1" >> "$GITHUB_ENV"; fi
+
+      - name: Dependencias
+        working-directory: desktop
+        shell: bash
+        run: npm install --no-audit --no-fund 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Compilar el instalador
+        working-directory: desktop
+        shell: bash
+        env:
+          HEALPER_GSECRET: ${{ secrets.HEALPER_GSECRET }}
+        run: |
+          set -o pipefail
+          npx tauri build --bundles nsis 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+          ls -la src-tauri/target/release/bundle/nsis | tee -a "$RUNNER_TEMP/build.log"
+
+      - name: Publicar el instalador
+        if: env.NOPUB != '1'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp desktop/src-tauri/target/release/bundle/nsis/*-setup.exe Healper-Windows.exe
+          gh release delete windows --yes --cleanup-tag || true
+          gh release create windows Healper-Windows.exe --title "Healper para Windows" --notes "Instalador de Healper para Windows (compilación ${{ github.run_number }}). Se instala sobre el anterior y la app se actualiza sola cuando hay una versión nueva de Healper. Windows puede avisar que es de un editor desconocido: «Más información» → «Ejecutar de todas formas»." --latest=false
+
+      - name: Guardar el registro de la compilación
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/ci" && cp "$RUNNER_TEMP/build.log" "$RUNNER_TEMP/ci/build.log" 2>/dev/null || echo "sin registro" > "$RUNNER_TEMP/ci/build.log"
+          echo "resultado: ${{ job.status }} · compilación ${{ github.run_number }} · ${{ github.sha }}" > "$RUNNER_TEMP/ci/estado.txt"
+          cd "$RUNNER_TEMP/ci" && git init -q && git checkout -q -b ci-logs-win
+          git config user.name "healper-ci" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "registro ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs-win
