@@ -302,7 +302,7 @@ function fitRender(p,v,th,bh,sd){$('#ttl').textContent=pcode(p);bh.innerHTML=fit
   th.innerHTML=`<nav class="tabs" role="tablist">${FTABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-a="tab" data-t="${k}">${l}${k==='entrenar'&&o?' <span class="cnt live" aria-label="en curso">●</span>':''}</button>`).join('')}</nav>`;
   v.innerHTML=`<div class="wrap">${({entrenar:fitTrainHTML,rutina:fitRutHTML,progreso:fitProgHTML,perfil:fitPerfilHTML})[S.tab](p)}</div>`;
   if(S.tab==='progreso')fitDrawCharts();v.querySelectorAll('textarea').forEach(grow);if(document.querySelector('.wk-clock[data-t0]')||REST)fitTickStart()}
-function fitAfterRender(){const f=inFit();document.body.dataset.space=f?'fit':'clin';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=f?'#0d110b':'#0b1417';
+function fitAfterRender(){const f=inFit();document.body.dataset.space=f?'fit':'clin';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=f?'#100c0d':'#0b1417';
   const tg=document.querySelector('.brand .tg');if(tg)tg.textContent=f?'coach & fitness':'registro kinésico';const nf=$('#navFit');if(nf)nf.setAttribute('aria-current',f);
   const nh=$('#navHome');if(nh)nh.setAttribute('aria-current',S.view==='home');restTick();if(document.querySelector('.wk-clock[data-t0]'))fitTickStart()}
 

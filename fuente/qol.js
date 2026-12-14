@@ -1,10 +1,13 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.4';
+const APP_VERSION='0.4.1';
 const CHANGELOG=[
+  {v:'0.4.1',d:'2026-12-14',t:'Fitness en rojo',items:[
+    'El espacio Fitness cambia del verde musgo al rojo deportivo, con amarillo para los récords.',
+    'En el celular, el porcentaje de progreso de cada ejercicio ya no se estira a lo ancho.']},
   {v:'0.4',d:'2026-12-14',t:'Fitness',items:[
-    'Nuevo espacio Fitness en la barra, con su propio verde musgo: tu entrenamiento y el de tus alumnos, sin ficha clínica.',
+    'Nuevo espacio Fitness en la barra, con sus propios colores: tu entrenamiento y el de tus alumnos, sin ficha clínica.',
     'Rutina por días (Full body, Torso / Pierna, Empuje / Tirón / Piernas o los que armes), con series, repeticiones, carga y descanso.',
     '«Entrenar hoy»: te dice qué día toca y anotás serie por serie. Cada serie viene sugerida con lo de la vez pasada: casi todo es tocar ✓.',
     'Temporizador de descanso al marcar cada serie, con vibración y un aviso sonoro que podés apagar.',

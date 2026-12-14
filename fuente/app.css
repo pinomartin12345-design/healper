@@ -538,14 +538,8 @@ html,body{overscroll-behavior-y:contain}
  .exr summary{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.exr summary svg{display:none}
 }
 
-/* ===== 0.4 · espacio Fitness: verde musgo ===== */
-body[data-space=fit]{--bg:#0d110b;--rail:#11170e;--card:#151c12;--soft:#121810;--soft2:#1b2417;--head:#11170e;
---ink:#eef1e6;--ink2:#cbd3bb;--mut:#98a487;--line:#2a3424;--line2:#3b4a32;
---pri:#a6bd6e;--priink:#151b0a;--pril:#c8da98;--tint:rgba(166,189,110,.13);
---acc:#e8a36b;--accl:#f2bf92;--acct:rgba(232,163,107,.15);--ok:#c8da98;--prog:#f0c674;
---sep:#1e271a;--prib:#4a5c33;--sheet:#10160d;--prid:#26321b;--line3:#263020;--sep2:#1c2418;--band1:#1d2717;
---sidebg:rgba(17,23,14,.7);--topbg:rgba(13,17,11,.86);--accb:#5e3f27;--accink:#2a1606;--accd:#2c1d12;--mutt:rgba(152,164,135,.16);
---focbg:#0e130c;--tbtn:#4b5e23;--lg1:#2c3a20;--lg2:#161d11;--lgp:#a6bd6e;--lga:#e8a36b}
+/* ===== 0.4.1 · espacio Fitness: rojo deportivo ===== */
+body[data-space=fit]{--bg:#100c0d;--rail:#151111;--card:#1b1516;--soft:#171212;--soft2:#241c1d;--head:#151111;--ink:#f2eeee;--ink2:#d1c7c8;--mut:#a79597;--line:#312627;--line2:#453637;--pri:#ff4d5e;--priink:#1d0c0e;--pril:#ff9aa4;--tint:rgba(255,77,94,0.14);--acc:#ffc857;--accl:#ffdf94;--acct:rgba(255,200,87,0.15);--ok:#ff9aa4;--prog:#f0c674;--sep:#251d1e;--prib:#6f2a31;--sheet:#141010;--prid:#35181a;--line3:#2b2222;--sep2:#221b1c;--band1:#281517;--sidebg:rgba(21,17,17,0.7);--topbg:rgba(16,12,13,0.86);--accb:#685227;--accink:#1f180a;--accd:#292214;--mutt:rgba(167,149,151,0.16);--focbg:#110d0e;--tbtn:#721d25;--lg1:#422427;--lg2:#1d1617;--lgp:#ff4d5e;--lga:#ffc857}
 body,.rail,.top,.side{transition:background-color .35s ease,border-color .35s ease}
 
 /* ---- fitness: componentes ---- */
@@ -636,3 +630,4 @@ body,.rail,.top,.side{transition:background-color .35s ease,border-color .35s ea
 }
 .fband.slim{display:flex!important;align-items:center;gap:12px;padding:10px 16px}.fband.slim .pb-code{font-size:18px}
 body.resting #view{padding-bottom:96px}
+.exr summary .vd{justify-self:start}
