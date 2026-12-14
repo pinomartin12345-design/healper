@@ -21,7 +21,7 @@ async function nativeToken(interactive){
     try{const r=await tinv('google_token',{interactive:!!interactive});if(r&&r.accessToken){nativeSetTok(r);return true}}
     catch(e){const c=String((e&&(e.message||e))||'');
       if(/NEEDS_CONSENT/.test(c)){if(!interactive)nativeUnlink()}
-      else if(interactive)toast(/CANCELADO/.test(c)?'No se conectó: no diste el permiso en el navegador':/SIN_PERMISO/.test(c)?'Falta el permiso para la carpeta de Healper en Drive. Conectá de nuevo y marcalo':/TIEMPO/.test(c)?'Pasó mucho tiempo sin respuesta del navegador. Probá conectar de nuevo':/RED/.test(c)?'No hay conexión con Google. Probá de nuevo en un rato':'No se pudo conectar con Google. Probá de nuevo')}
+      else if(interactive)toast(/CANCELADO/.test(c)?'No se conectó: no diste el permiso en el navegador':/SIN_PERMISO/.test(c)?'Falta el permiso para la carpeta de Healper en Drive. Conectá de nuevo y marcalo':/TIEMPO/.test(c)?'Pasó mucho tiempo sin respuesta del navegador. Probá conectar de nuevo':/RED/.test(c)?'No hay conexión con Google. Probá de nuevo en un rato ('+c.slice(0,90)+')':'No se pudo conectar con Google. Detalle: '+c.slice(0,140))}
     return false}
   const A=capP('HealperAuth');if(!A)return false;
   try{const r=await A.authorize({scopes:[DSCOPE],interactive:!!interactive});if(r&&r.accessToken){nativeSetTok(r);return true}}
