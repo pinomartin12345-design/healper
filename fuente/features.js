@@ -72,7 +72,7 @@ async function exportWord(p,o){const D=await loadDocx();const {Document,Packer,P
   if(o.evo){const ms=evoMeasures(p).filter(x=>x.pts.length>1);if(ms.length){kids.push(new Paragraph({heading:HeadingLevel.HEADING_1,children:[new TextRun('Evolución')]}));
     kids.push(table(['Medida','Inicial','Actual','Cambio','Interpretación'],ms.map(x=>{const st=evoStats(x);return [x.name,`${x.fmt(st.first)} (${fmtD(x.pts[0].d)})`,`${x.fmt(st.last)} (${fmtD(x.pts[x.pts.length-1].d)})`,`${st.sign}${x.fmt(Math.abs(st.diff))}${st.pct!=null?` (${st.sign}${Math.abs(st.pct)} %)`:''}`,st.verdict]})))}}
   if(o.rut&&p.rut.length){kids.push(new Paragraph({heading:HeadingLevel.HEADING_1,children:[new TextRun('Rutina')]}));
-    kids.push(table(['Ejercicio','Dosis','Carga','Indicaciones'],p.rut.map(r=>[r.name,r.dose,r.load,[r.freq,r.nota].filter(Boolean).join(' · ')])));if(p.rutInd)kids.push(new Paragraph({spacing:{before:120},children:[new TextRun(p.rutInd)]}))}
+    kids.push(table(['Ejercicio','Dosis','Carga','Indicaciones'],p.rut.map(r=>[r.name,doseStr(normR(r))||r.dose,r.load,[r.rest&&'descanso '+r.rest,r.freq,r.nota].filter(Boolean).join(' · ')])));if(p.rutInd)kids.push(new Paragraph({spacing:{before:120},children:[new TextRun(p.rutInd)]}))}
   if(o.ses&&p.ses.length){kids.push(new Paragraph({heading:HeadingLevel.HEADING_1,children:[new TextRun('Sesiones')]}));
     kids.push(table(['Nº','Fecha','EVA','Nota','Para la próxima'],[...p.ses].sort(bySesDate).map((s,i)=>[String(i+1)+(s.reeval?' (reev.)':''),fmtD(s.date),s.evaPre!=null||s.evaPost!=null?`${s.evaPre??'–'} → ${s.evaPost??'–'}`:'',[s.tags&&s.tags.join(', '),s.nota,sesExTxt(p,s)].filter(Boolean).join('\n'),s.plan||''])))}
   const doc=new Document({creator:'Healper',title:`Ficha ${pcode(p)}`,styles:{default:{document:{run:{font:'Calibri',size:22}}}},sections:[{children:kids}]});
@@ -129,6 +129,7 @@ function evoHTML(p){const ms=evoMeasures(p);const two=ms.filter(x=>x.pts.length>
   ${two.some(x=>x.small)?`<section class="card"><h3>Fuerza y tono por músculo</h3><table class="lr evt"><thead><tr><th>Músculo</th><th>Inicial</th><th>Actual</th><th>Cambio</th></tr></thead><tbody>
     ${two.filter(x=>x.small).map(x=>{const st=evoStats(x);return `<tr><td>${esc(x.name)}</td><td>${esc(x.fmt(st.first))}</td><td>${esc(x.fmt(st.last))}</td><td class="${st.better>0?'up':st.better<0?'down':''}">${st.diff?st.sign+esc(x.fmt(Math.abs(st.diff))):'='}</td></tr>`}).join('')}</tbody></table></section>`:''}
   ${one.length?`<section class="card"><h3>Con una sola medición</h3><p class="muted small">Se van a comparar cuando hagas una reevaluación.</p><ul class="onel">${one.map(x=>`<li><span>${esc(x.name)}</span><b>${esc(x.fmt(x.pts[0].v))}</b></li>`).join('')}</ul></section>`:''}
+  ${exProgressHTML(p)}
   ${!ms.length?'<p class="muted pad">Todavía no hay mediciones. Completá la EVA, la fuerza o aplicá tests en la ficha, y después hacé una reevaluación desde una sesión.</p>':''}`}
 function drawEvo(p){const ms=evoMeasures(p);if(window._evoRO)window._evoRO.disconnect();const ro=new ResizeObserver(es=>es.forEach(e=>drawOne(e.target)));window._evoRO=ro;
   function drawOne(s){const x=ms.find(m=>m.key===s.dataset.evo);if(!x)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
@@ -144,14 +145,7 @@ function drawEvo(p){const ms=evoMeasures(p);if(window._evoRO)window._evoRO.disco
   document.querySelectorAll('svg[data-evo]').forEach(s=>{ro.observe(s);drawOne(s)})}
 
 /* ================= DETALLE DE EJERCICIOS EN LA SESIÓN ================= */
-const detTxt=d=>d?[d.dose,d.load,d.nota].filter(Boolean).join(' · '):'';
-function sesExHTML(p){const det=draft.det||{},op=draft._op||[];
-  const rows=p.rut.map(r=>{const on=draft.hechos.includes(r.id),d=det[r.id]||{},open=on&&(op.includes(r.id)||!!detTxt(d));
-    return `<div class="sx${on?' on':''}"><div class="sxh"><button type="button" class="chip" aria-pressed="${on}" data-h="${esc(r.id)}">${esc(r.name)}</button>${rutTxt(r)?`<span class="small muted">${esc(rutTxt(r))}</span>`:''}<span class="sp"></span>${on&&!open?`<button type="button" class="btn ghost small" data-a="exDet" data-id="${esc(r.id)}">+ detalle</button>`:''}</div>
-    ${open?`<div class="sxd"><input data-sd="${esc(r.id)}" data-c="dose" value="${esc(d.dose)}" placeholder="Hecho (${esc(r.dose||'3×10')})" aria-label="Dosis realizada en ${esc(r.name)}"><input data-sd="${esc(r.id)}" data-c="load" value="${esc(d.load)}" placeholder="Carga${r.load?' ('+esc(r.load)+')':''}" aria-label="Carga en ${esc(r.name)}"><input class="full" data-sd="${esc(r.id)}" data-c="nota" value="${esc(d.nota)}" placeholder="Observación: tolerancia, técnica, dolor…" aria-label="Observación de ${esc(r.name)}"></div>`:''}</div>`}).join('');
-  const extra=(draft.extra||[]).map((x,i)=>`<div class="sx on"><div class="sxd"><input class="full" data-sx="${i}" data-c="name" value="${esc(x.name)}" placeholder="Ejercicio fuera de la rutina" aria-label="Ejercicio"><input data-sx="${i}" data-c="dose" value="${esc(x.dose)}" placeholder="Dosis" aria-label="Dosis"><input data-sx="${i}" data-c="load" value="${esc(x.load)}" placeholder="Carga" aria-label="Carga"><input class="full" data-sx="${i}" data-c="nota" value="${esc(x.nota)}" placeholder="Observación" aria-label="Observación"></div><button type="button" class="btn ghost small" data-a="exXDel" data-i="${i}">Quitar</button></div>`).join('');
-  return rows+extra+`<button type="button" class="btn ghost small" data-a="exXAdd">+ Otro ejercicio</button>`}
-function sesExList(p,s){return (s.hechos||[]).map(id=>{const r=p.rut.find(x=>x.id===id);return r?{n:r.name,d:detTxt((s.det||{})[id])}:null}).filter(Boolean)
+function sesExList(p,s){return (s.hechos||[]).map(id=>{const n=exName(p,s,id);return n?{n,d:detTxt((s.det||{})[id])}:null}).filter(Boolean)
   .concat((s.extra||[]).filter(x=>x.name).map(x=>({n:x.name,d:detTxt(x)})))}
 const sesExTxt=(p,s)=>{const l=sesExList(p,s);return l.length?'Ejercicios: '+l.map(x=>x.d?`${x.n} (${x.d})`:x.n).join(', '):''};
 function exLogHTML(r){const p=P();if(!p)return '';const log=[...p.ses].sort(bySesDate).reverse().filter(s=>(s.hechos||[]).includes(r.id)).slice(0,15);

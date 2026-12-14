@@ -36,7 +36,7 @@ async function fileURL(id){if(urlCache.has(id))return urlCache.get(id);const b=a
 /* ================= MODELO ================= */
 function newPatient(o){return Object.assign({id:uid(),pops:[],f:{},tests:[],na:{},objs:[],rut:[],rutInd:'',ses:[],bib:[],created:Date.now(),updated:Date.now()},o)}
 function migrate(p){
-  if(p&&p.f&&typeof p.f==='object'){const n=newPatient({});Object.assign(n,p);['pops','tests','objs','rut','ses','bib'].forEach(k=>{if(!Array.isArray(n[k]))n[k]=[]});if(!n.na||typeof n.na!=='object')n.na={};return n}
+  if(p&&p.f&&typeof p.f==='object'){const n=newPatient({});Object.assign(n,p);['pops','tests','objs','rut','ses','bib'].forEach(k=>{if(!Array.isArray(n[k]))n[k]=[]});if(!n.na||typeof n.na!=='object')n.na={};n.rut.forEach(normR);return n}
   /* versión 1 → versión 2 */
   const c=p.cif||{},f={};
   if(p.code)f.code=p.code;if(p.age)f.edad=p.age;if(p.occ)f.ocup=p.occ;if(p.motivo)f.motivo=p.motivo;if(p.dxMed)f.dx=p.dxMed;if(p.antec)f.antecOtros=p.antec;if(p.medic)f.meds=p.medic;
@@ -74,7 +74,7 @@ function render(){const v=$('#view'),p=P(),th=$('#tabsHost'),bh=$('#bandHost'),s
     const fn={ficha:fichaHTML,sesiones:sesHTML,evolucion:evoHTML,rutina:rutHTML,objetivos:objHTML,biblio:bibHTML}[S.tab]||fichaHTML;
     v.innerHTML=`<div class="wrap">${fn(p)}</div>`;
     if(S.tab==='sesiones')drawEva(p);
-    if(S.tab==='evolucion')drawEvo(p);
+    if(S.tab==='evolucion'){drawEvo(p);drawExCharts(p)}
     if(S.tab==='ficha'){hydrateThumbs();const nav=document.querySelector('.syschips'),c=nav&&nav.querySelector('[aria-pressed=true]');if(c)nav.scrollLeft=c.offsetLeft-nav.clientWidth/2+c.clientWidth/2}
     v.querySelectorAll('textarea').forEach(grow)}
   else{S.view='home';render()}
@@ -309,28 +309,7 @@ function drawEva(p){const s=$('#evaSvg');if(!s)return;const all=[...p.ses].sort(
 /* ================= RUTINA ================= */
 const DOSES=['3×10','3×12','3×15','2×15','3×30 s','3×45 s','10 min','20 min'];
 const PRESET=['Sentadilla','Sentadilla a silla','Puente glúteo','Peso muerto rumano','Estocada','Elevación de talones','Step-up','Remo con banda','Press de pecho con banda','Rotación externa con banda','Elevación lateral','Plancha','Plancha lateral','Bird-dog','Dead bug','Gato-camello','Caminata','Bicicleta fija','Estiramiento de isquiotibiales','Respiración diafragmática'];
-const rutTxt=r=>[r.dose,r.load,r.freq].filter(Boolean).join(' · ');
-function rutHTML(p){const all=[...new Set(PRESET.concat(DATA.patients.flatMap(q=>q.rut.map(r=>r.name))))];
-  return `<section class="card"><h3>Agregar ejercicio</h3>
-  <form id="rForm" class="rform"><input id="rName" list="exList" placeholder="Ejercicio" required autocomplete="off" aria-label="Ejercicio"><input id="rDose" list="doseList" placeholder="3×10" aria-label="Dosis"><input id="rLoad" placeholder="Carga (4 kg, banda roja)" aria-label="Carga"><button class="btn pri">Agregar</button></form>
-  <div class="chips small">${DOSES.map(d=>`<button type="button" class="chip" data-dose="${esc(d)}">${esc(d)}</button>`).join('')}</div>
-  <datalist id="exList">${all.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="doseList">${DOSES.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></section>
-  ${p.rut.length?`<div class="rhead"><h3>Rutina actual · ${p.rut.length}</h3><button class="btn" data-a="copyR">Copiar para enviar</button></div>
-  <ol class="rlist">${p.rut.map((r,i)=>{const h=r.hist&&r.hist.length?r.hist[r.hist.length-1]:null;return `<li class="rrow"><button class="rmain" data-a="editR" data-id="${esc(r.id)}"><b>${esc(r.name)}</b>
-    <span>${esc(rutTxt(r))||'<i class="muted">sin dosis — tocá para editar</i>'}</span>${r.nota?`<span class="muted small">${esc(r.nota)}</span>`:''}
-    ${h?`<span class="hist small">Antes: ${esc(h.txt)} (${fmtD(h.date)})</span>`:''}</button>
-    <span class="rord"><button aria-label="Subir ${esc(r.name)}" data-a="upR" data-id="${esc(r.id)}" ${i===0?'disabled':''}>↑</button></span></li>`}).join('')}</ol>
-  <label class="f"><span>Indicaciones generales</span><input id="rInd" value="${esc(p.rutInd)}" placeholder="Ej.: 3 veces por semana, días alternos"></label>`
-  :`<p class="muted pad">La rutina está vacía. Escribí el ejercicio, la dosis y la carga; con Enter se agrega y podés seguir con el próximo.</p>`}`}
-function rSheet(r){openSheet(`<h2>Editar ejercicio</h2>
-  <label class="f"><span>Ejercicio</span><input id="eName" value="${esc(r.name)}"></label>
-  <div class="grid2"><label class="f"><span>Dosis</span><input id="eDose" value="${esc(r.dose)}" placeholder="3×10"></label><label class="f"><span>Carga</span><input id="eLoad" value="${esc(r.load)}"></label></div>
-  <label class="f"><span>Frecuencia</span><input id="eFreq" value="${esc(r.freq)}" placeholder="Ej.: 3 por semana"></label>
-  <label class="f"><span>Indicaciones</span><textarea id="eNota" rows="2" placeholder="Técnica, rango, qué evitar…">${esc(r.nota)}</textarea></label>
-  ${exLogHTML(r)}
-  ${r.hist&&r.hist.length?`<div class="f"><span>Cambios anteriores</span><ul class="hl">${r.hist.slice().reverse().map(h=>`<li>${fmtD(h.date)}: ${esc(h.txt)}</li>`).join('')}</ul></div>`:''}
-  <p class="muted small">Si cambiás la dosis o la carga, la anterior queda guardada como historial de progresión.</p>
-  <div class="actions"><button class="btn danger" data-a="delR" data-id="${esc(r.id)}">Quitar</button><span class="sp"></span><button class="btn" data-a="close">Cancelar</button><button class="btn pri" data-a="saveR" data-id="${esc(r.id)}">Guardar</button></div>`)}
+/* rutina: ver rutina.js */
 
 /* ================= OBJETIVOS ================= */
 const STL={pend:'Pendiente',prog:'En progreso',ok:'Logrado'},NEXT={pend:'prog',prog:'ok',ok:'pend'};
@@ -412,7 +391,7 @@ document.addEventListener('click',async e=>{const t=e.target;
     qb.parentElement.querySelectorAll('.qb').forEach(b=>b.setAttribute('aria-pressed',b===qb));
     const T=TESTS[qDraft.k],done=its.filter((it,x)=>qAns(it,qDraft.ans[x])).length;$('#qTot').textContent=qTotTxt(T,qScore(qDraft.k,qDraft.ans),done,its.length);$('#qSaveBtn').disabled=done<its.length;
     if(qAns(its[i],qDraft.ans[i])){const nx=qb.closest('.qi').nextElementSibling;if(nx&&!qAns(its[i+1],qDraft.ans[i+1])&&window.innerWidth<700)nx.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
-  const ds=t.closest('[data-dose]');if(ds){$('#rDose').value=ds.dataset.dose;($('#rName').value?$('#rLoad'):$('#rName')).focus();return}
+  const ds=t.closest('[data-dose]');if(ds){applyDoseChip(ds.dataset.dose);return}
   /* ficha */
   if(p){
     const ch=t.closest('[data-ch]');if(ch){const id=ch.dataset.ch,v=ch.dataset.v;p.f[id]=p.f[id]===v?'':v;touch(p);rerender();return}
@@ -533,14 +512,21 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'addTag':{const inp=$('#sNewTag'),v=inp.value.trim();if(!v)return;if(!draft.tags.includes(v))draft.tags.push(v);
     const ex=[...document.querySelectorAll('#sTags [data-tag]')].find(c=>c.dataset.tag===v);
     if(ex)ex.setAttribute('aria-pressed','true');else $('#sTags').insertAdjacentHTML('beforeend',`<button type="button" class="chip" aria-pressed="true" data-tag="${esc(v)}">${esc(v)}</button>`);inp.value='';break}
-  case 'exDet':{draft._op=(draft._op||[]).concat(id);$('#sEx').innerHTML=sesExHTML(p);const i=document.querySelector(`[data-sd="${id}"]`);if(i)i.focus();break}
-  case 'exXAdd':{(draft.extra=draft.extra||[]).push({name:'',dose:'',load:'',nota:''});$('#sEx').innerHTML=sesExHTML(p);const ins=document.querySelectorAll('[data-sx][data-c=name]');if(ins.length)ins[ins.length-1].focus();break}
+  case 'exDet':sesOpenDet(p,id);break;
+  case 'sxUpd':{const d=(draft.det||{})[id];if(d){d._upd=!d._upd;b.setAttribute('aria-pressed',d._upd)}break}
+  case 'sxRm':{const d=(draft.det||{})[id];if(d){d._rm=!d._rm;$('#sEx').innerHTML=sesExHTML(p)}break}
+  case 'sxAdd':{const x=(draft.extra||[])[+b.dataset.i];if(x){x._add=!x._add;b.setAttribute('aria-pressed',x._add)}break}
+  case 'rxInc':rxInc(p,id,b.dataset.k);break;
+  case 'rxMenu':{const li=b.closest('.rx'),rc=b.getBoundingClientRect();if(li)openCtx(li,rc.left,rc.bottom+4,false);break}
+  case 'exShow':exShowSheet(p,id);break;
+  case 'exXAdd':{(draft.extra=draft.extra||[]).push({name:'',sets:'',reps:'',load:'',nota:''});$('#sEx').innerHTML=sesExHTML(p);const ins=document.querySelectorAll('[data-sx][data-c=name]');if(ins.length)ins[ins.length-1].focus();break}
   case 'exXDel':draft.extra.splice(+b.dataset.i,1);$('#sEx').innerHTML=sesExHTML(p);break;
   case 'saveS':{draft.date=$('#sDate').value||today();draft.nota=$('#sNota').value.trim();draft.plan=$('#sPlan').value.trim();
     delete draft._op;if(draft.det){for(const k of Object.keys(draft.det))if(!draft.hechos.includes(k)||!detTxt(draft.det[k]))delete draft.det[k]}if(draft.extra)draft.extra=draft.extra.filter(x=>x.name&&x.name.trim());
+    const rmsg=sesApplyRut(p,draft);
     const isNew=draft._new;delete draft._new;delete draft._kind;const i=p.ses.findIndex(x=>x.id===draft.id);if(i<0)p.ses.push(draft);else p.ses[i]=draft;
     const goRe=draft.reeval&&(isNew||!p.tests.some(t=>t.ses===draft.id));const sid=draft.id,sd=draft.date;
-    closeSheet();touch(p);render();if(goRe){S.reeval={sid,date:sd};reevalSheet()}else toast(isNew?'Sesión registrada':'Sesión actualizada');break}
+    closeSheet();touch(p);render();if(goRe){S.reeval={sid,date:sd};reevalSheet()}else toast((isNew?'Sesión registrada':'Sesión actualizada')+(rmsg.length?' · '+rmsg.join(' · '):''));break}
   case 'sesRe':draft.reeval=!draft.reeval;b.setAttribute('aria-pressed',draft.reeval);break;
   case 'openRe':{const sid=draft.id,sd=$('#sDate').value||draft.date;draft=null;S.reeval={sid,date:sd};reevalSheet();break}
   case 'newRe':S.tab='sesiones';render();sesSheet(p);draft.reeval=true;$('.rvchip').setAttribute('aria-pressed','true');break;
@@ -557,10 +543,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   case 'delS':{const sid=draft.id;closeSheet(true);delSes(p,sid);break}
   /* rutina */
   case 'editR':rSheet(p.rut.find(x=>x.id===id));break;
-  case 'saveR':{const r=p.rut.find(x=>x.id===id);const old=[r.dose,r.load].filter(Boolean).join(' · ');
-    r.name=$('#eName').value.trim()||r.name;r.dose=$('#eDose').value.trim();r.load=$('#eLoad').value.trim();r.freq=$('#eFreq').value.trim();r.nota=$('#eNota').value.trim();
-    const nw=[r.dose,r.load].filter(Boolean).join(' · ');if(old&&old!==nw){r.hist=r.hist||[];r.hist.push({date:today(),txt:old})}
-    closeSheet();touch(p);render();break}
+  case 'saveR':saveRSheet(p,id);closeSheet(true);render();break;
   case 'delR':closeSheet(true);delRut(p,id);break;
   case 'upR':{const i=p.rut.findIndex(x=>x.id===id);if(i>0){[p.rut[i-1],p.rut[i]]=[p.rut[i],p.rut[i-1]];touch(p);render()}break}
   case 'copyR':{const txt='Rutina de ejercicios\n\n'+p.rut.map((r,i)=>`${i+1}. ${r.name}${rutTxt(r)?': '+rutTxt(r):''}${r.nota?`\n   ${r.nota}`:''}`).join('\n')+(p.rutInd?`\n\n${p.rutInd}`:'');
@@ -646,7 +629,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if(a.length<8){err.textContent='Usá al menos 8 caracteres.';err.hidden=false;return}if(a!==b2){err.textContent='Las contraseñas no coinciden.';err.hidden=false;return}
     const btn=f.querySelector('button');btn.disabled=true;btn.textContent='Cifrando y subiendo…';await vaultCreate(a,$('#suRem').checked);render();toast('Nube cifrada activada');return}
   const p=P();if(!p)return;
-  if(f.id==='rForm'){const n=$('#rName').value.trim();if(!n)return;p.rut.push({id:uid(),name:n,dose:$('#rDose').value.trim(),load:$('#rLoad').value.trim(),freq:'',nota:'',hist:[]});touch(p);render();$('#rName').focus()}
+  if(f.id==='rForm'){addRutFromForm(p)}
   else if(f.id==='oForm'){const v=$('#oNew').value.trim();if(!v)return;p.objs.push({id:uid(),text:v,status:'pend',spec:[]});touch(p);rerender()}
   else if(f.classList.contains('specForm')){const o=p.objs.find(x=>x.id===f.dataset.par),inp=f.querySelector('input'),v=inp.value.trim();if(o&&v){o.spec.push({id:uid(),text:v,status:'pend'});touch(p);rerender();
     const nf=[...document.querySelectorAll('.specForm')].find(x=>x.dataset.par===o.id);if(nf)nf.querySelector('input').focus({preventScroll:true})}}});

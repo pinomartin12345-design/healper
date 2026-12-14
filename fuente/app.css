@@ -485,3 +485,52 @@ html,body{overscroll-behavior-y:contain}
 .tline .th{gap:4px 12px;flex-wrap:wrap}
 .pc-top b{overflow-wrap:anywhere}
 @media(max-width:760px){.pb-code{font-size:clamp(15px,5.2vw,19px)}}
+
+/* ===== 0.3 · rutina ===== */
+.rform2{display:grid;grid-template-columns:minmax(160px,2fr) 80px minmax(90px,1fr) minmax(110px,1.2fr) auto;gap:8px;align-items:center}
+.rlist2{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+.rx{padding:10px 14px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;transition:box-shadow .15s}
+.rx.dragging{box-shadow:0 12px 30px rgba(0,0,0,.45);border-color:var(--pri);opacity:.95;position:relative;z-index:2}
+.rxh{display:flex;align-items:center;gap:6px;min-width:0}
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mut);font-size:18px;letter-spacing:-2px;padding:8px 6px 8px 2px;line-height:1}
+.grip:active{cursor:grabbing}
+.rxname{flex:1;min-width:0;border:1px solid transparent;background:transparent;font:700 16px var(--fb);color:var(--ink);padding:5px 8px;border-radius:10px}
+.rxname:hover{border-color:var(--line)}.rxname:focus{border-color:var(--pri);background:var(--soft)}
+.rxh .hist{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.rxm{font-size:20px;line-height:1;min-width:40px}
+.rxb{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.rxf{display:grid;grid-template-columns:repeat(4,minmax(64px,118px));gap:8px}
+.rxl{display:flex;flex-direction:column;gap:3px;min-width:0}.rxl span{font-size:11px;color:var(--mut);font-weight:600}
+.rxl input{width:100%;box-sizing:border-box;min-width:0;padding:7px 10px}
+.rxp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
+.inc{border-radius:999px;padding:4px 12px;min-height:34px;font-size:13px;color:var(--pril);border-color:#24504f;background:var(--tint)}
+.inc[aria-disabled=true]{opacity:.4}
+.rxhm{display:none;color:var(--mut);padding:0 2px}
+.rxnota{width:100%;box-sizing:border-box;font-size:13px;border:1px solid transparent!important;background:transparent!important;padding:5px 8px!important;color:var(--ink2,#b9cbce)}
+.rxnota:hover{border-color:var(--line)!important}.rxnota:focus{border-color:var(--pri)!important;background:var(--soft)!important}
+.rxnota::placeholder{color:var(--mut);opacity:.8}
+.sxd2{display:flex;flex-direction:column;gap:8px;padding:8px 0 4px 6px}
+.sxd2 .rxf{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sxu{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sx.rm .sxh .chip{text-decoration:line-through;opacity:.7}
+.exprog .eh2{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.exr{border-top:1px solid #1c2e33}.exr:first-of-type{border-top:0}
+.exr summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:10px 2px;cursor:pointer;list-style:none}
+.exr summary::-webkit-details-marker{display:none}
+.exr summary .exn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exr summary b{font-size:13px;white-space:nowrap;color:var(--pril)}
+.exr[open] summary{color:var(--ink)}
+.exr .fig{margin:4px 0 10px}.exflat{margin:8px 2px 0;padding-top:10px;border-top:1px solid #1c2e33}.exr>.btn{margin-bottom:12px}
+.exshow{text-align:center}.exshow h2{font-size:clamp(22px,4vw,34px);margin:6px 0 18px}
+.exbig{display:flex;justify-content:center;align-items:center;gap:clamp(12px,4vw,40px);margin-bottom:10px}
+.exbig>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.exbig small{color:var(--mut);font-size:13px}.exbig b{font:700 clamp(28px,6vw,52px) var(--fd);letter-spacing:-1px}.exbig span{font-size:12px;color:var(--mut)}
+.exbig .now b{color:var(--pri)}.exbig .arr{font-size:clamp(24px,4vw,40px);color:var(--mut)}
+.fig.big{height:clamp(240px,40vh,380px)}.fig.big svg{width:100%;height:100%}
+@media(max-width:760px){
+ .rform2{grid-template-columns:1fr 1fr 1fr}.rform2 #rName{grid-column:1/-1}.rform2 .btn{grid-column:1/-1}
+ .rxb{display:block}.rxf{grid-template-columns:.8fr 1.1fr 1.3fr .9fr;gap:6px}.rxl input{padding:7px 6px;text-align:center}.rxl span{text-align:center;font-size:10px}
+ .rxp{margin:8px 0 0}.inc{flex:1}.sxd2 .rxf{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .rxh .hist{display:none}.rx .rxhm{display:block}
+ .exr summary{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.exr summary svg{display:none}
+}

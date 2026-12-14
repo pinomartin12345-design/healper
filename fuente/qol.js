@@ -1,8 +1,17 @@
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.2.1';
+const APP_VERSION='0.3';
 const CHANGELOG=[
+  {v:'0.3',d:'2026-12-14',t:'Rutina renovada',items:[
+    'La rutina se edita ahí mismo: nombre, series, repeticiones o tiempo, carga, descanso e indicaciones, sin abrir ventanas ni borrar y volver a cargar.',
+    'Progresar en un toque: + serie, + reps y + carga. El valor anterior queda en el historial con la fecha.',
+    'Reordená los ejercicios arrastrando el asa ⋮⋮, y el menú ⋯ de cada ejercicio tiene duplicar, historial y quitar.',
+    'Al agregar un ejercicio que ya usaste, trae las series, repeticiones y carga de la última vez.',
+    'En la sesión, «Cambiar» arranca con lo indicado. Si cambiás algo, podés usar esos valores en la rutina con un toque.',
+    'Desde la sesión podés sacar un ejercicio de la rutina, y «Otro ejercicio» se puede agregar a la rutina.',
+    'Evolución: progreso por ejercicio (carga, repeticiones o tiempo), plegado para no recargar la pestaña, con «Mostrar al paciente» en grande.',
+    'Los ejercicios que quitás de la rutina conservan su nombre en las sesiones pasadas.']},
   {v:'0.2.1',d:'2026-12-10',t:'Correcciones',items:[
     'El botón y el gesto «atrás» podían desordenarse al cerrar una ventana y abrir otra pantalla con el mismo toque, y en casos raros salir de la app.',
     'Sincronización: los cambios de dos dispositivos se combinan también cuando el que sincroniza tiene la versión más nueva.',
@@ -125,7 +134,7 @@ function ctxItems(el){const p=P(),id=el.dataset.id,par=el.dataset.par;const it=[
     it.push({l:'Editar',f:()=>sesSheet(p,s)},{l:'Repetir en una sesión nueva',f:()=>{sesSheet(p);repeatInto(p,s)}},{l:'Copiar como texto',f:()=>copyTxt(sesTxt(p,s),'Sesión copiada')},{l:'Eliminar sesión',d:1,f:()=>delSes(p,s.id)});
     return {t:`Sesión del ${fmtD(s.date)}`,it}}
   if(kind==='rut'){const i=p.rut.findIndex(x=>x.id===id);if(i<0)return null;const r=p.rut[i];
-    it.push({l:'Editar',f:()=>rSheet(r)});if(i>0)it.push({l:'Subir',f:()=>moveR(p,i,-1)});if(i<p.rut.length-1)it.push({l:'Bajar',f:()=>moveR(p,i,1)});
+    it.push({l:'Editar e historial',f:()=>rSheet(r)});if(i>0)it.push({l:'Subir',f:()=>moveR(p,i,-1)});if(i<p.rut.length-1)it.push({l:'Bajar',f:()=>moveR(p,i,1)});
     it.push({l:'Duplicar',f:()=>{const c=JSON.parse(JSON.stringify(r));c.id=uid();c.hist=[];p.rut.splice(i+1,0,c);touch(p);rerender();toast('Ejercicio duplicado')}},{l:'Quitar de la rutina',d:1,f:()=>delRut(p,r.id)});
     return {t:r.name,it}}
   if(kind==='obj'){const o=findO(p,id,par);if(!o)return null;
@@ -160,7 +169,7 @@ window.addEventListener('scroll',()=>{const d=$('#ctxMenu');if(d&&Date.now()-d._
 /* ---------- acciones con deshacer ---------- */
 function delSes(p,sid){const pid=p.id,i=p.ses.findIndex(x=>x.id===sid);if(i<0)return;const snap=JSON.parse(JSON.stringify(p.ses[i]));
   p.ses.splice(i,1);touch(p);rerender();toastUndo('Sesión borrada',()=>{const q=findP(pid);if(!q||q.ses.some(x=>x.id===sid))return;q.ses.push(snap);touch(q);rerender();toast('Sesión recuperada')})}
-function delRut(p,rid){const pid=p.id,i=p.rut.findIndex(x=>x.id===rid);if(i<0)return;const snap=JSON.parse(JSON.stringify(p.rut[i]));
+function delRut(p,rid){const pid=p.id,i=p.rut.findIndex(x=>x.id===rid);if(i<0)return;keepNames(p,rid);const snap=JSON.parse(JSON.stringify(p.rut[i]));
   p.rut.splice(i,1);touch(p);rerender();toastUndo(`«${snap.name}» quitado de la rutina`,()=>{const q=findP(pid);if(!q||q.rut.some(x=>x.id===rid))return;q.rut.splice(Math.min(i,q.rut.length),0,snap);touch(q);rerender()})}
 function delObj(p,oid,par){const pid=p.id;let snap,idx;
   if(par){const o=p.objs.find(x=>x.id===par);if(!o)return;idx=o.spec.findIndex(s=>s.id===oid);if(idx<0)return;snap=o.spec.splice(idx,1)[0]}
@@ -185,7 +194,7 @@ function repeatInto(p,src){if(!draft||draft._kind!=='ses'||!src)return;const ids
   draft.extra=JSON.parse(JSON.stringify(src.extra||[]));draft._op=Object.keys(draft.det);const sx=$('#sEx');if(sx)sx.innerHTML=sesExHTML(p);toast(`Ejercicios de la sesión del ${fmtD(src.date)} copiados`)}
 
 /* ---------- gestos del celular ---------- */
-const NOSWIPE='input,textarea,select,.tabs,.syschips,.dials,.dial,.chips,.lrt,.tablewrap,table,.rg,.bodymap,[data-noswipe],.seg,.sxd,.hscroll';
+const NOSWIPE='input,textarea,select,.grip,.tabs,.syschips,.dials,.dial,.chips,.lrt,.tablewrap,table,.rg,.bodymap,[data-noswipe],.seg,.sxd,.hscroll';
 let sw=null;
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1){sw=null;return}const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:Date.now(),tg:e.target,sc:window.scrollY}},{passive:true});
 document.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=Date.now()-sw.t,tg=sw.tg;sw=null;
