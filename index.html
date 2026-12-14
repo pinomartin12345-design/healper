@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='237709ea62d0';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='e8b3fa0f3e43';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1898,7 +1898,7 @@ function sesApplyRut(p,s){const det=s.det||{},msgs=[];
 /* ---------- progreso por ejercicio (Evolución) ---------- */
 function presAt(r,date){normR(r);const h=r.hist;for(let i=0;i<h.length;i++)if(date<h[i].date){const x=h[i];if(x.sets!=null||x.reps!=null||x.load!=null)return x;const [ds,ld]=String(x.txt||'').split(' · ');return {...parseDose(ds),load:ld||''}}return r}
 function exSeries(p,r){normR(r);const ses=[...p.ses].sort(bySesDate).filter(s=>(s.hechos||[]).includes(r.id));
-  let pts=ses.map(s=>{const d=detNorm({...((s.det||{})[r.id]||{})});const v=d&&(d.sets||d.reps||d.load)?{sets:d.sets||presAt(r,s.date).sets,reps:d.reps||presAt(r,s.date).reps,load:d.load||presAt(r,s.date).load}:presAt(r,s.date);return {date:s.date,...v}});
+  let pts=ses.map(s=>{const d=detNorm({...((s.det||{})[r.id]||{})});const v=d&&(d.sets||d.reps||d.load)?{sets:d.sets||presAt(r,s.date).sets,reps:d.reps||presAt(r,s.date).reps,load:d.load||presAt(r,s.date).load}:presAt(r,s.date);return {...v,date:s.date}});
   if(pts.length<2&&r.hist.length){pts=r.hist.map(h=>({date:h.date,...(h.sets!=null||h.load!=null?h:{...parseDose(String(h.txt).split(' · ')[0]),load:String(h.txt).split(' · ')[1]||''})}));pts.push({date:today(),sets:r.sets,reps:r.reps,load:r.load})}
   const kg=pts.map(x=>kgOf(x.load));if(kg.filter(v=>v!=null).length>=2)return {unit:'kg',name:'Carga',fmt:v=>`${fmtR(v)} kg`,pts:pts.map((x,i)=>({date:x.date,v:kg[i]})).filter(x=>x.v!=null)};
   const vol=pts.map(x=>{const rp=repsNum(x.reps);return rp==null?null:(numOf(x.sets)||1)*rp});if(vol.filter(v=>v!=null).length>=2)return {unit:'rep',name:'Repeticiones totales',fmt:v=>`${fmtR(v)} reps`,pts:pts.map((x,i)=>({date:x.date,v:vol[i]})).filter(x=>x.v!=null)};
@@ -1928,7 +1928,7 @@ function drawExLine(svg,pts,fmt,big){const W=svg.clientWidth,H=svg.clientHeight;
   g+=`<polyline points="${pts.map((p,i)=>`${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')}" fill="none" stroke="#2dd4bf" stroke-width="${big?4:2.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const every=Math.ceil(pts.length/(big?10:6));pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="${big?(last?8:5):(last?5:3.5)}" fill="${last?'#ff7fa3':'#7eeadb'}"/>`;
     if(i===0||last||i%every===0)g+=`<text x="${x(i).toFixed(1)}" y="${H-B+fs+6}" text-anchor="middle" font-size="${fs}" fill="#8fa9ad">${esc(fmtD(p.date).replace(/ \d{4}$/,''))}</text>`;
-    if((i===0||last)&&big)g+=`<text x="${x(i).toFixed(1)}" y="${(y(p.v)-14).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="#e6f1f2">${esc(fmt(p.v))}</text>`});
+    if((i===0||last)&&big)g+=`<text x="${(x(i)+(i===0?10:-10)).toFixed(1)}" y="${(y(p.v)-14).toFixed(1)}" text-anchor="${i===0?'start':'end'}" font-size="18" font-weight="700" fill="#e6f1f2">${esc(fmt(p.v))}</text>`});
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
 function drawExCharts(p){document.querySelectorAll('details.exr').forEach(d=>{if(d._w)return;d._w=1;d.addEventListener('toggle',()=>{if(!d.open)return;const id=d.dataset.ex,r=p.rut.find(x=>x.id===id),s=r&&exSeries(p,r),svg=d.querySelector('svg[data-exc]');if(s&&svg)requestAnimationFrame(()=>drawExLine(svg,s.pts,s.fmt,false))})})}
 function exShowSheet(p,id){const r=p.rut.find(x=>x.id===id),s=r&&exSeries(p,r);if(!s)return;const a=s.pts[0],b=s.pts[s.pts.length-1],d=b.v-a.v,pc=a.v?Math.round(d/a.v*100):null;
