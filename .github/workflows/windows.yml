@@ -45,6 +45,13 @@ jobs:
         shell: bash
         run: npm install --no-audit --no-fund 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
+      - name: Pruebas (conexión con Google simulada y nombres de archivo)
+        working-directory: desktop/src-tauri
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
       - name: Compilar el instalador
         working-directory: desktop
         shell: bash
