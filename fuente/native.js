@@ -9,9 +9,9 @@ const TAURI=!CAP&&!!(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TA
 const NATIVE=CAP||TAURI;
 const tinv=(c,a)=>window.__TAURI__.core.invoke(c,a);
 const capP=n=>{const C=window.Capacitor;if(!C)return null;try{return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
-const APK_READY=false;
+const APK_READY=true;
 const APK_URL='https://github.com/pinomartin12345-design/healper/releases/latest/download/healper.apk';
-const WIN_READY=false;
+const WIN_READY=true;
 const WIN_URL='https://github.com/pinomartin12345-design/healper/releases/download/windows/Healper-Windows.exe';
 function nativeSetTok(r){V.tok=r.accessToken;V.texp=Date.now()+((+r.expiresIn||3300)-60)*1000;saveTok();if(!V.linked){V.linked=true;kvPut('glinked',true)}}
 /* si el permiso guardado ya no sirve, la app muestra que hay que volver a conectar */

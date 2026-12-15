@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Healper">
-<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='542a33f423bb';</script>
+<script>window.HEALPER_CLIENT_ID='388910552574-3s76kt4hmldtsn623iie86h07mn7fitv.apps.googleusercontent.com';window.HEALPER_BUILD='15f7856ee55d';</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
@@ -2638,8 +2638,13 @@ function refreshDial(row){const k=row.dataset.k,v=draft[k],L=Math.PI*DIAL.r2;row
 /* ================= CALIDAD DE VIDA (0.2) =================
    Versiones y novedades · aviso de versión nueva · botón/gesto «atrás» · menú contextual (clic derecho / mantener apretado)
    · deshacer · gestos del celular · atajos de teclado y buscador rápido (Ctrl+K) · recordatorio de respaldo */
-const APP_VERSION='0.9.1';
+const APP_VERSION='1.0';
 const CHANGELOG=[
+  {v:'1.0',d:'2026-12-15',t:'Healper ya es una app',items:[
+    'App para Android: se instala con un archivo (APK), se conecta con la cuenta de Google del teléfono, guarda respaldos y Word con «Compartir» y avisa con una notificación cuando termina el descanso.',
+    'Programa para Windows: abre en su propia ventana, se conecta con Google desde tu navegador, guarda con «Guardar como», abre los PDF con el programa de la PC y manda los links al navegador.',
+    'Las dos se actualizan solas cuando hay una versión nueva y usan los mismos datos por Drive.',
+    'Para descargarlas: en «Datos y seguridad» aparece el botón de Android cuando abrís Healper desde el celular y el de Windows cuando la abrís desde una PC.']},
   {v:'0.9.1',d:'2026-12-14',t:'Preparando la app de Windows',items:[
     'Healper ya sabe funcionar dentro de su propio programa de Windows: se conecta con Google desde tu navegador, guarda respaldos y Word con «Guardar como», abre los PDF con el programa de la PC y manda los links al navegador.',
     'La conexión con Google Drive ya no vence cada semana: después de aceptar una vez más, queda conectada.',
@@ -3208,9 +3213,9 @@ const TAURI=!CAP&&!!(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TA
 const NATIVE=CAP||TAURI;
 const tinv=(c,a)=>window.__TAURI__.core.invoke(c,a);
 const capP=n=>{const C=window.Capacitor;if(!C)return null;try{return (C.Plugins&&C.Plugins[n])||(C.registerPlugin?C.registerPlugin(n):null)}catch(e){return null}};
-const APK_READY=false;
+const APK_READY=true;
 const APK_URL='https://github.com/pinomartin12345-design/healper/releases/latest/download/healper.apk';
-const WIN_READY=false;
+const WIN_READY=true;
 const WIN_URL='https://github.com/pinomartin12345-design/healper/releases/download/windows/Healper-Windows.exe';
 function nativeSetTok(r){V.tok=r.accessToken;V.texp=Date.now()+((+r.expiresIn||3300)-60)*1000;saveTok();if(!V.linked){V.linked=true;kvPut('glinked',true)}}
 /* si el permiso guardado ya no sirve, la app muestra que hay que volver a conectar */
