@@ -21,6 +21,11 @@ pub const CLIENT_ID: &str = "388910552574-mgahu5n5o18sv792jh8npkie15h7o5hq.apps.
 /// Google pide el «secreto» también a los programas de escritorio, aunque en ellos no es secreto
 /// (queda dentro del programa). Se agrega al compilar para que no quede escrito en el repositorio.
 const CLIENT_SECRET: Option<&str> = option_env!("HEALPER_GSECRET");
+
+/// El secreto sin espacios ni saltos de línea que se hayan colado al pegarlo en GitHub.
+fn secreto() -> Option<&'static str> {
+    CLIENT_SECRET.map(str::trim).filter(|s| !s.is_empty())
+}
 pub const SCOPE: &str = "https://www.googleapis.com/auth/drive.appdata";
 /// Tiempo máximo para aceptar en el navegador.
 const ESPERA: Duration = Duration::from_secs(300);
@@ -83,7 +88,9 @@ impl Almacen for Credenciales {
 enum Fallo {
     /// Google ya no acepta el permiso guardado (se lo quitaron o venció).
     Rechazado,
-    /// Sin conexión o Google no respondió bien: se puede reintentar más tarde.
+    /// Google contestó con un error (p. ej. el cliente o el secreto no coinciden).
+    Google(String),
+    /// Sin conexión: se puede reintentar más tarde.
     Red(String),
 }
 
@@ -114,6 +121,7 @@ impl Google {
             match self.refrescar(&rt) {
                 Ok(t) => return Ok(t),
                 Err(Fallo::Rechazado) => self.almacen.borrar(),
+                Err(Fallo::Google(e)) => return Err(format!("GOOGLE: {e}")),
                 Err(Fallo::Red(e)) => return Err(format!("RED: {e}")),
             }
         }
@@ -136,11 +144,11 @@ impl Google {
 
     fn refrescar(&self, rt: &str) -> Result<Token, Fallo> {
         let mut f = vec![("client_id", CLIENT_ID), ("refresh_token", rt), ("grant_type", "refresh_token")];
-        if let Some(s) = CLIENT_SECRET {
+        if let Some(s) = secreto() {
             f.push(("client_secret", s));
         }
         let v = pedir(&self.cfg.token, &f)?;
-        token_de(&v).ok_or_else(|| Fallo::Red("respuesta sin permiso".into()))
+        token_de(&v).ok_or_else(|| Fallo::Google("respuesta sin permiso".into()))
     }
 
     fn iniciar_sesion(&self, abrir: &dyn Fn(&str) -> Result<(), String>) -> Result<Token, String> {
@@ -233,7 +241,11 @@ impl Google {
                 "200 OK",
                 &pagina("Falta el permiso", "Para sincronizar, Healper necesita acceso a su carpeta en Drive. Volvé a la app y conectá de nuevo marcando ese permiso."),
             ),
-            Err(_) => responder(&mut s, "200 OK", &pagina("No se pudo conectar", "Google no respondió bien. Volvé a Healper y probá de nuevo.")),
+            Err(e) => responder(
+                &mut s,
+                "200 OK",
+                &pagina("No se pudo conectar", &format!("Google no respondió bien. Volvé a Healper y probá de nuevo.<br><small style=\"opacity:.7\">Detalle: {}</small>", escapar(e))),
+            ),
         }
         Some(r)
     }
@@ -246,18 +258,19 @@ impl Google {
             ("grant_type", "authorization_code"),
             ("code_verifier", verificador),
         ];
-        if let Some(s) = CLIENT_SECRET {
+        if let Some(s) = secreto() {
             f.push(("client_secret", s));
         }
         let v = pedir(&self.cfg.token, &f).map_err(|e| match e {
-            Fallo::Rechazado => "RECHAZADO".to_string(),
+            Fallo::Rechazado => "GOOGLE: invalid_grant (el código no sirvió)".to_string(),
+            Fallo::Google(e) => format!("GOOGLE: {e}"),
             Fallo::Red(e) => format!("RED: {e}"),
         })?;
         let alcances = v.get("scope").and_then(Value::as_str).unwrap_or("");
         if !alcances.split(' ').any(|a| a == SCOPE) {
             return Err("SIN_PERMISO".into());
         }
-        let t = token_de(&v).ok_or("respuesta sin permiso")?;
+        let t = token_de(&v).ok_or("GOOGLE: respuesta sin permiso")?;
         if let Some(rt) = v.get("refresh_token").and_then(Value::as_str) {
             self.almacen.guardar(rt);
         }
@@ -284,10 +297,17 @@ fn pedir(url: &str, form: &[(&str, &str)]) -> Result<Value, Fallo> {
             let t = r.into_string().unwrap_or_default();
             let v: Value = serde_json::from_str(&t).unwrap_or(Value::Null);
             let e = v.get("error").and_then(Value::as_str).unwrap_or("");
-            if c == 400 && (e == "invalid_grant" || e == "unauthorized_client") || c == 401 {
+            let d = v.get("error_description").and_then(Value::as_str).unwrap_or("");
+            if c == 400 && e == "invalid_grant" {
                 Err(Fallo::Rechazado)
-            } else {
+            } else if c >= 500 {
                 Err(Fallo::Red(format!("{c} {e}")))
+            } else {
+                let mut m = format!("{c} {e}");
+                if !d.is_empty() {
+                    m.push_str(&format!(" ({})", d.chars().take(120).collect::<String>()));
+                }
+                Err(Fallo::Google(m))
             }
         }
         Err(e) => Err(Fallo::Red(e.to_string())),
@@ -305,6 +325,10 @@ fn aleatorio(n: usize) -> String {
     let mut b = vec![0u8; n];
     getrandom::getrandom(&mut b).expect("sin fuente de azar");
     URL_SAFE_NO_PAD.encode(b)
+}
+
+fn escapar(t: &str) -> String {
+    t.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
 fn responder(s: &mut TcpStream, estado: &str, html: &str) {
@@ -462,6 +486,25 @@ mod pruebas {
         let g = Google::new(cfg(&base), mem.clone());
         assert!(g.token(false, &|_| panic!()).unwrap_err().starts_with("RED"));
         assert_eq!(mem.leer().as_deref(), Some("R"));
+    }
+
+    #[test]
+    fn secreto_equivocado_explica_y_no_borra() {
+        let (base, _) = google_falso(vec![
+            (401, r#"{"error":"invalid_client","error_description":"Unauthorized"}"#.into()),
+            (401, r#"{"error":"invalid_client","error_description":"Unauthorized"}"#.into()),
+        ]);
+        let mem = Arc::new(Memoria::default());
+        mem.guardar("R");
+        let g = Google::new(cfg(&base), mem.clone());
+        assert_eq!(g.token(false, &|_| panic!()), Err("GOOGLE: 401 invalid_client (Unauthorized)".into()));
+        assert_eq!(mem.leer().as_deref(), Some("R"));
+        // al conectar: el detalle llega a la app y a la página del navegador
+        mem.borrar();
+        let (abrir, paginas) = navegador(|q| format!("state={}&code=C", q["state"]));
+        assert_eq!(g.token(true, &abrir), Err("GOOGLE: 401 invalid_client (Unauthorized)".into()));
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(paginas.lock().unwrap()[0].contains("Detalle: GOOGLE: 401 invalid_client (Unauthorized)"));
     }
 
     #[test]
